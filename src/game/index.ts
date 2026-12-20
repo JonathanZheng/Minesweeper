@@ -9,7 +9,6 @@ export function createGame(
   world: World,
   clock: Pick<BeatClock, "grade">,
   config = DEFAULT_GAME_CONFIG,
-  mineAt: (cell: Cell) => boolean | undefined = () => undefined,
 ) {
   const bus = createEventBus();
   const state = {
@@ -25,7 +24,6 @@ export function createGame(
     seconds: bank.START_BANK_SECONDS,
     feedback: "",
   };
-  const rewardedFlags = new Set<string>();
   let last = 0;
   let elapsed = 0;
   function advance(at: number) {
@@ -78,14 +76,6 @@ export function createGame(
     const { cell, type, at } = action;
     if (type === "flag") {
       const change = world.toggleFlag(cell);
-      if (change === "flagged") {
-        const mine = mineAt(cell);
-        const key = cell.x + "," + cell.y;
-        if (mine && !rewardedFlags.has(key)) {
-          rewardedFlags.add(key);
-          adjust(bank.CORRECT_FLAG_SECONDS);
-        } else if (mine === false) adjust(-bank.WRONG_FLAG_PENALTY_SECONDS);
-      }
       if (change !== "noop") bus.emit({ type: "flag", cell, placed: change === "flagged" });
       return;
     }

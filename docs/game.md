@@ -21,7 +21,7 @@ New run, Restart and Play again create a fresh world and session. Pause and wind
 
 The accent bar starts at 60 seconds and holds up to 90. Reduced motion shows whole seconds. The audio clock drains one second per second at first. The rate increases continuously by 0.1 per active minute, so an idle Medium run lasts about 57 seconds. Hard multiplies the current rate by 1.35. Pause and window blur freeze both time and growth. Daily uses the same curve and UTC seed rules.
 
-Tune these values in src/game/bank.ts. A safe reveal adds 1.5 seconds and a safe chord adds 2. Each additional cell adds 0.15. A mine costs 10 seconds and one life. Mixed chords only incur penalties. A correct flag adds 0.75 once per cell. A wrong flag costs 3. Removing a flag or marking a cell whose contents are still undecided has no effect on time.
+Tune these values in src/game/bank.ts. A safe reveal adds 1.5 seconds and a safe chord adds 2. Each additional cell adds 0.15. A mine costs 10 seconds and one life. Mixed chords only incur penalties. Placing or removing flags has no effect on the bank. A misplaced flag can cause a chord to open a mine.
 
 ## Scoring
 
@@ -48,6 +48,7 @@ New run always draws a random seed.
 ## Replay
 
 Replay on the results screen rebuilds the completed run and follows its moves.
+Only recorded timestamps drain the replay bank. A recorded timeout covers the gap after the last beat.
 Pause, resume and restart remain available. Watching again leaves history unchanged.
 The latest result uses its in-memory log. Local storage key `replays.v1` retains
 up to five completed runs newest first, capped at 262144 UTF-16 code units.

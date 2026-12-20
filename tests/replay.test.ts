@@ -29,6 +29,7 @@ it("reproduces a completed run after serialization and a late frame", () => {
   const tick = { audioTime: 21, beat: 80, bar: 20, beatInBar: 0 };
   record.beat(21, tick);
   game.beat(tick);
+  game.bus.on("gameOver", () => record.timeout(110));
   game.advance(110);
   expect(game.state.phase).toBe("over");
   expect(game.state.score).toBeGreaterThan(0);
@@ -39,11 +40,23 @@ it("reproduces a completed run after serialization and a late frame", () => {
   replay.start(100);
   expect(player.advance(100, 100, replay)).toBe(false);
   player.advance(112, 100, replay);
-  replay.advance(200);
+  player.advance(200, 100, replay);
   expect(replay.state).toEqual(game.state);
   const snapshot = (board: typeof world) => Array.from({ length: 6561 }, (_, i) =>
     board.view({ x: i % 81 - 40, y: Math.floor(i / 81) - 40 }));
   expect(snapshot(copy)).toEqual(snapshot(world));
+});
+
+it("ends an idle replay on the recorded timeout with all lives left", () => {
+  const log: Replay = { seed: 42, mode: "medium", difficulty: "standard", track: "test", events: [] };
+  recorder(log, 10).timeout(68);
+  const player = playback(log, () => {});
+  const game = createGame(createWorld(DEFAULT_GAME_CONFIG), player);
+  game.start(100);
+  player.advance(157, 100, game);
+  expect(game.state).toMatchObject({ phase: "playing", seconds: 60 });
+  player.advance(158, 100, game);
+  expect(game.state).toMatchObject({ phase: "over", seconds: 0, lives: 3 });
 });
 
 it("keeps five newest logs and evicts older runs to fit the cap", () => {

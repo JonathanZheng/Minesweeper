@@ -11,7 +11,7 @@ function setup() {
   const context = { currentTime: 1, baseLatency: 0, outputLatency: 0 };
   const clock = new Transport(context, TRACKS[0]!);
   clock.start(1);
-  const game = createGame(world, clock, DEFAULT_GAME_CONFIG, cell => inspectMineForTest(world, cell));
+  const game = createGame(world, clock);
   game.start(1);
   const safe = (at = 1) => game.act({ type: "reveal", cell: world.nextSafeMove(), at });
   const beat = (bar: number) =>
@@ -149,17 +149,20 @@ it("refills safe openings and caps the bank and multiplier in Easy", () => {
   expect(state.chain.multiplier).toBe(3);
 });
 
-it("charges wrong flags and rewards a mine only once", () => {
+it("keeps the bank unchanged when placing or removing flags across the frontier", () => {
   const { world, state, act } = setup();
-  const flag = (cell: { x: number; y: number }) => act({ type: "flag", cell, at: 1 });
-  flag(world.nextSafeMove());
-  expect(state.seconds).toBe(57);
-  const mine = Array.from({ length: 441 }, (_, i) => ({ x: i % 21 - 10, y: Math.floor(i / 21) - 10 }))
-    .find(cell => inspectMineForTest(world, cell))!;
-  flag(mine);
-  flag(mine);
-  flag(mine);
-  expect(state.seconds).toBe(57.75);
+  const { x, y } = world.origin;
+  for (let dx = -10; dx <= 10; dx++) {
+    for (let dy = -10; dy <= 10; dy++) {
+      const cell = { x: x + dx, y: y + dy };
+      if (world.view(cell).kind !== "hidden") continue;
+      for (const kind of ["flagged", "hidden"]) {
+        act({ type: "flag", cell, at: 1 });
+        expect(world.view(cell).kind).toBe(kind);
+        expect(state.seconds).toBe(60);
+      }
+    }
+  }
 });
 it("plays 200 safe moves with strictly increasing scores", () => {
   const { safe, state } = setup();

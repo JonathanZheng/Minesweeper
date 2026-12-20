@@ -5,7 +5,7 @@ import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
 import { createAudioEngine, TRACKS } from "./audio";
 import { DEFAULT_GAME_CONFIG, type BeatMode } from "./contracts/events";
-import { createWorld, inspectMineForTest } from "./engine";
+import { createWorld } from "./engine";
 import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
@@ -131,8 +131,9 @@ function frame() {
   requestAnimationFrame(frame);
   tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
-  if (player?.advance(clock.now(), started, game)) update();
-  game.advance(clock.now());
+  if (player) {
+    if (player.advance(clock.now(), started, game)) update();
+  } else game.advance(clock.now());
   if (game.state.phase !== "playing") return;
   showBank(game.state.seconds);
   if (clock.now() >= nextAnnouncement) {
@@ -221,7 +222,7 @@ async function start(isDaily = false, replay?: Replay) {
       view.setCursor(cell);
       view.follow(cell);
     });
-    const run = createGame(world, player ?? clock, config, cell => inspectMineForTest(world, cell));
+    const run = createGame(world, player ?? clock, config);
     game = run;
     feedback = mountFeel(
       board,
@@ -238,6 +239,7 @@ async function start(isDaily = false, replay?: Replay) {
     });
     const log: Replay = replay ?? { seed: config.seed, mode, difficulty, track: track.name, events: [] };
     run.bus.on("gameOver", (e) => {
+      if (!run.state.seconds) recording?.timeout(clock.now());
       lastRun = log;
       recording = undefined;
       if (!replay) saveReplay(log);
@@ -307,6 +309,7 @@ async function start(isDaily = false, replay?: Replay) {
         recording?.move(a, clock.grade(a.at));
       }
       if (a.type === "reveal") tapHint.dismiss();
+      if (replay && a.type === "pause") return run.pause(true);
       run.act(a);
       update();
     });
@@ -318,7 +321,7 @@ async function start(isDaily = false, replay?: Replay) {
     audio.start();
     update();
     board.focus();
-    if (!document.hasFocus()) run.pause(true, clock.now());
+    if (!document.hasFocus()) run.pause(true, player ? undefined : clock.now());
   } catch (error) {
     el("links").inert = el("menu").inert = false;
     menu();
@@ -334,7 +337,7 @@ async function resume() {
   try {
     await audio.resume();
     if (document.hasFocus()) {
-      game?.pause(false, clock.now());
+      game?.pause(false, player ? undefined : clock.now());
       board.focus();
     } else audio.pause();
   } catch {
@@ -351,8 +354,8 @@ el("replay").onclick = () => start(daily, lastRun);
 el("home").onclick = () => {
   if (!busy) menu();
 };
-el("pause").onclick = () => game?.pause(true, clock.now());
-window.addEventListener("blur", () => game?.pause(true, clock.now()));
+el("pause").onclick = () => game?.pause(true, player ? undefined : clock.now());
+window.addEventListener("blur", () => game?.pause(true, player ? undefined : clock.now()));
 window.addEventListener(
   "keydown",
   (e) => {
