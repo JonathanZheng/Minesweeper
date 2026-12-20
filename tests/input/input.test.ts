@@ -409,6 +409,27 @@ it("navigates the menu with arrow, Home and End keys and activates with Enter", 
   expect(menuRoot().hidden).toBe(true);
 });
 
+it.each(["touch", "mouse"])("pans from the %s press that dismisses the menu", pointerType => {
+  const { fire, actions, views } = setup();
+  openTouchMenu(fire);
+  fire("pointerup", { pointerType: "touch" });
+  const start = { pointerType, clientX: 90, clientY: 80 };
+  fire("pointerdown", start);
+  expect(menuRoot().hidden).toBe(true);
+  vi.advanceTimersByTime(450);
+  expect(menuRoot().hidden).toBe(true);
+  fire("pointermove", { ...start, clientX: 95 });
+  expect(views).toEqual([]);
+  const end = { ...start, clientX: 102, clientY: 77 };
+  fire("pointermove", end);
+  expect(views).toEqual([expect.objectContaining({ type: "pan", dxPx: 12, dyPx: -3 })]);
+  fire("pointerup", end);
+  expect(actions).toEqual([]);
+  fire("pointerdown", start);
+  fire("pointerup", start);
+  expect(actions.map(action => action.type)).toEqual(["reveal"]);
+});
+
 it("dismisses the menu on an outside tap without acting and on Escape without pausing", () => {
   const { fire, actions, board } = setup();
   openTouchMenu(fire);

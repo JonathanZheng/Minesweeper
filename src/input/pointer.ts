@@ -9,6 +9,7 @@ interface Contact {
   cell: Cell | null;
   start: PointerEvent;
   last: PointerEvent;
+  panOnly: boolean;
   dragged: boolean;
   consumed: boolean;
   chord: boolean;
@@ -52,12 +53,13 @@ export function attachPointers(
     if (blocked(event) || event.button > 2) return;
     board.setPointerCapture(event.pointerId);
     const contact = { cell: pick(event), start: event, last: event, dragged: false, consumed: false,
+      panOnly: event.defaultPrevented,
       chord: event.button === 1 || (event.buttons & 3) === 3 };
     contacts.set(event.pointerId, contact);
     if (contacts.size > 1) {
       clearTimeout(holdTimer);
       contacts.forEach(point => { point.consumed = true; });
-    } else if (event.pointerType === "touch") {
+    } else if (!contact.panOnly && event.pointerType === "touch") {
       holdTimer = setTimeout(() => {
         contact.consumed = true;
         if (!blocked()) onHold(event);
@@ -103,7 +105,7 @@ export function attachPointers(
     const at = stamp(event);
     if (contacts.size === 1) update(event, contact, at);
     release(event.pointerId);
-    if (contact.dragged || contact.consumed) return;
+    if (contact.panOnly || contact.dragged || contact.consumed) return;
     const touch = event.pointerType === "touch";
     // Camera follow and shake can move the canvas during a stationary press.
     const cell = event.pointerType === "mouse" ? contact.cell : pick(event);
