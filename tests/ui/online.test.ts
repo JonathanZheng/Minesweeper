@@ -28,6 +28,26 @@ it("requires a name to enable posting and saves trimmed names", () => {
   expect(JSON.parse(localStorage.getItem("sweep.online.v1")!)).toEqual({ enabled: true, name: "Jo" });
 });
 
+it("disables posting without taking focus back when leaving an invalid name", () => {
+  document.body.innerHTML = html;
+  setupPosting();
+  const field = el("display-name") as HTMLInputElement;
+  const toggle = el("post-online") as HTMLInputElement;
+  field.value = "Jo";
+  toggle.click();
+  expect(toggle.checked).toBe(true);
+
+  field.focus();
+  field.value = "x".repeat(21);
+  field.blur();
+  field.dispatchEvent(new Event("change"));
+  expect(document.activeElement).not.toBe(field);
+  expect(field.getAttribute("aria-invalid")).toBe("true");
+  expect(el("name-error").hidden).toBe(false);
+  expect(toggle.checked).toBe(false);
+  expect(JSON.parse(localStorage.getItem("sweep.online.v1")!)).toEqual({ enabled: false, name: "" });
+});
+
 it("skips playback, bounds failed sign-ins, retries transient errors and drops rejected runs", async () => {
   const api = { ...online, signIn: vi.fn().mockRejectedValue(new Error()), setName: vi.fn(), submitRun: vi.fn() };
   const post = outbox(() => "Jo", api);

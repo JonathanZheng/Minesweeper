@@ -57,3 +57,5 @@ also removes Daily records. No scores leave the device.
 Run history includes Global even with no local scores. It starts on Standard and keeps its difficulty separate from the local All filter. Daily uses today's UTC date across beat modes. Track uses the home track and beat mode. The top 50 rows show rank, name, score, cells and elapsed time. Your row uses the accent colour and says "(you)". Retry repeats a failed read.
 
 Settings stores the Global leaderboard switch and display name in `sweep.online.v1`. Posting defaults off and requires a trimmed name of 1 to 20 characters without controls. The switch describes the shared data including every replay move. Results report submission status without delaying play. See [leaderboard setup](leaderboard.md).
+
+Trying to enable posting with an invalid name focuses the display name field. Leaving an invalid name turns posting off and shows the error without moving focus back, so Tab and Shift+Tab work normally. [Focus after pressing Tab](screenshots/ui/display-name-focus.png)
