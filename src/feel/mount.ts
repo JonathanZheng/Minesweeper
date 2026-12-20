@@ -27,9 +27,8 @@ export function mountFeel(host: HTMLElement, view: FeelView, bus: EventBus,
     feel.sample(cellSize);
     view.setShakeOffset(feel.x, feel.y);
     edge.style.opacity = String(feel.light * .5);
-    layer.style.background = feel.wash && !feel.settings.reducedMotion ? feel.color +
+    layer.style.background = feel.wash ? feel.color +
       Math.round(feel.wash * 26).toString(16).padStart(2, "0") : "";
-    layer.style.boxShadow = feel.wash && feel.settings.reducedMotion ? "inset 0 0 0 2px " + feel.color : "";
     for (let i = 0; i < dots.length; i++) {
       const p = feel.particles[i]!;
       const style = dots[i]!;

@@ -6,7 +6,7 @@ import { createWorld } from "./engine";
 import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
-import { beatModeLabels } from "./ui/labels";
+import { beatModeLabels, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "./ui/labels";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 
@@ -71,12 +71,14 @@ function selectMode(next: BeatMode) {
 function update() {
   if (!game) return;
   const s = game.state;
-  el("health").ariaLabel = s.lives + (s.lives === 1 ? " life left" : " lives left");
+  el("health").ariaLabel = livesLabel(s.lives);
   el("hint-cost").textContent = " · Hint " + (s.hint ? "free" : DEFAULT_GAME_CONFIG.hintCost);
   el("health").innerHTML =
     "♥".repeat(s.lives) + "♡".repeat(DEFAULT_GAME_CONFIG.startingLives - s.lives) + "<small>Lives</small>";
   el("score").textContent = s.score.toLocaleString();
+  el("score").ariaLabel = scoreLabel(s.score);
   el("chain").innerHTML = "×" + s.chain.multiplier + "<small>" + s.chain.combo + " combo</small>";
+  el("chain").ariaLabel = chainLabel(s.chain.multiplier, s.chain.combo);
   el("difficulty").textContent =
     beatModeLabels[mode] +
     (mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + tracks.track.name);
@@ -112,8 +114,8 @@ function frame() {
   tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
   if (clock.now() >= nextAnnouncement) {
-    const { score, lives } = game.state;
-    const message = score + " points, " + lives + (lives === 1 ? " life" : " lives");
+    const { score, lives, chain: { multiplier, combo } } = game.state;
+    const message = hudAnnouncement(score, lives, multiplier, combo);
     if (el("announce").textContent !== message) el("announce").textContent = message;
     nextAnnouncement = clock.now() + 1;
   }
@@ -125,9 +127,10 @@ function frame() {
     if (cursor) renderer.follow(cursor);
   }
   const beat = Math.floor(clock.beatPosition()) % 4;
+  const reduced = document.documentElement.dataset.reducedMotion === "true";
   el("ticks")
     .querySelectorAll("i")
-    .forEach((tick, i) => tick.classList.toggle("active", i === beat));
+    .forEach((tick, i) => tick.classList.toggle("active", !reduced && i === beat));
   if (mode === "hard") {
     const { centre, cellSize } = renderer.viewport;
     const y = board.clientHeight / 2 + (game.state.line - centre.y + 0.5) * cellSize;

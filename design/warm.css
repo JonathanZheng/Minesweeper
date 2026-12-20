@@ -15,6 +15,7 @@ a,button,input { font: inherit; color: inherit; text-decoration: none; cursor: p
 button,input { padding: 0; background: none; border: 0; margin: 0 }
 button,a { transition: color .14s, background-color .14s, transform .14s, border-color .14s }
 button:active,a:active { transform: scale(.98) }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0 }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 4px }
 .icon { display: block; height: 22px; width: 22px; stroke: currentColor; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; flex: none }
 .bar,.palette,.wordmark,.back,.primary,.round,.segments,.chooser,.links,.links > *,.hud,.lives,.meter,.combo,.legend,.legend span,.row,.edit,dialog header {

@@ -57,6 +57,7 @@ canvas {
 #ticks {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 5px;
   margin-top: 6px;
 }
@@ -67,6 +68,7 @@ canvas {
 }
 #ticks i.active {
   background: var(--accent);
+  height: 7px;
 }
 #overlay {
   position: fixed;

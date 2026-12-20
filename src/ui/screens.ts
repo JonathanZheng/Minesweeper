@@ -162,9 +162,13 @@ export function setupTracks(audio: AudioEngine, tracks: readonly (TrackMeta & { 
     stop,
     pulse() {
       if (button.ariaPressed !== "true") return;
+      if (document.documentElement.dataset.reducedMotion === "true") {
+        echo.style.opacity = "0";
+        echo.style.transform = "";
+        return;
+      }
       const phase = Math.max(0, audio.clock.beatPhase());
-      echo.style.opacity =
-        document.documentElement.dataset.reducedMotion === "true" ? "0" : String(0.65 * (1 - phase) ** 2);
+      echo.style.opacity = String(0.65 * (1 - phase) ** 2);
       echo.style.transform = "scale(" + (0.96 + 0.13 * phase) + ")";
     },
   };

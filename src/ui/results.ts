@@ -10,6 +10,7 @@ const time = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2
 export function finish(run: Run) {
   el("record").hidden = !history.record(run);
   el("final-score").textContent = format(run.score);
+  el("final-score").ariaLabel = "Final score " + format(run.score);
   el("final-track").textContent = run.track + " · " + beatModeLabels[run.mode];
   el("stats").innerHTML = [
     ["Cells opened", format(run.cells)],

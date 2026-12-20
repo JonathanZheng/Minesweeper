@@ -34,15 +34,53 @@ it("drops motion and pending effects when paused", () => {
   expect(feel.particles.every(p => !p.alpha)).toBe(true);
 });
 
-it("retains only a colour cue with reduced motion", () => {
+it("drops flash, shake, pulse and particles with reduced motion", () => {
   const feel = new Feel(() => 0);
   feel.setReducedMotion(true);
   feel.event(mine);
   feel.pulse(1);
   feel.sample(52);
-  expect(feel.wash).toBe(1);
+  expect(feel.wash).toBe(0);
   expect([feel.x, feel.y, feel.light]).toEqual([0, 0, 0]);
   expect(feel.particles.every(p => !p.alpha)).toBe(true);
+});
+
+it("caps flashes below three per second and suppresses all flashes with reduced motion", () => {
+  let time = 0;
+  const feel = new Feel(() => time);
+  feel.flash(tokens.color.burst, 180);
+  feel.sample(52);
+  expect(feel.wash).toBe(1);
+  time = .2;
+  feel.flash(tokens.color.accent, 160);
+  feel.sample(52);
+  expect(feel.color).toBe(tokens.color.burst);
+  time = 1 / 3;
+  feel.flash(tokens.color.accent, 160);
+  feel.sample(52);
+  expect(feel.color).toBe(tokens.color.burst);
+  time = .34;
+  feel.flash(tokens.color.accent, 160);
+  feel.sample(52);
+  expect(feel.color).toBe(tokens.color.accent);
+  time = .67;
+  feel.flash(tokens.color.burst, 180);
+  expect(feel.color).toBe(tokens.color.accent);
+  time = .68;
+  feel.flash(tokens.color.burst, 180);
+  expect(feel.color).toBe(tokens.color.burst);
+  time = 1;
+  feel.flash(tokens.color.accent, 160);
+  expect(feel.color).toBe(tokens.color.burst);
+  time = 1.02;
+  feel.flash(tokens.color.accent, 160);
+  expect(feel.color).toBe(tokens.color.accent);
+  feel.configure({ reducedMotion: true });
+  time = 2;
+  feel.flash(tokens.color.burst, 180);
+  feel.sample(52);
+  expect(feel.wash).toBe(0);
+  expect(feel.color).toBe(tokens.color.accent);
 });
 
 it("samples beat timestamps and distinguishes downbeats and perfect chords", () => {
