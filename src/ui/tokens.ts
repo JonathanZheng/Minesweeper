@@ -7,7 +7,7 @@ export interface TileGradient {
 }
 
 /** Lunaria. Lengths are CSS pixels and durations are milliseconds. */
-export const tokens = {
+const lunaria = {
   color: {
     base: "#101925",
     ink: "#faf0d9",
@@ -53,8 +53,8 @@ export const tokens = {
   weight: { display: 450, body: 500, key: 550, label: 650, number: 700 },
   space: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 7: 28, 8: 32 },
   tileSize: 62.4,
-  pipMinTileSize: 32,
   tileInset: 1,
+  tileGap: 0,
   controlSize: 44,
   radius: { tile: 4, key: 5, button: 6, panel: 14, pill: 999 },
   shadow: {
@@ -73,11 +73,78 @@ export const tokens = {
   reducedMotion: { shakeDistance: 0, meterScale: 1, impact: 0, reveal: 0 },
 } as const;
 
-/** All themes inherit the same geometry, input timings and motion policy. */
+/** RGB values for the renderer. The number inks and danger line stay fixed. */
+export const warmAccents = {
+  ochre: 0xc3a45e,
+  sage: 0x9db39a,
+  clay: 0xd98c6a,
+  dustyBlue: 0x8fb0c0,
+  bone: 0xece5d6,
+} as const;
+
+export type WarmAccent = keyof typeof warmAccents;
+
+function flat(ink: string): TileGradient {
+  return { from: ink, to: ink, angle: 0 };
+}
+
+/** Keep hex colour roles compatible with the other three themes. */
+export function warmTheme(accentName: WarmAccent = "ochre") {
+  const accent = "#" + warmAccents[accentName].toString(16).padStart(6, "0");
+  return {
+    ...lunaria,
+    accents: warmAccents,
+    color: {
+      base: "#161514",
+      surface: "#1e1c1a",
+      ink: "#ece5d6",
+      sub: "#9a9183",
+      accent,
+      rule: "#38332d",
+      veil: "#ece5d609",
+      grid: "#161514",
+      open: "#1c1a18",
+      cover: flat("#2b2825"),
+      hover: "#35312c",
+      point: "#9a9183",
+      flag: flat("#2b2825"),
+      cursor: flat("#3a352f"),
+      focus: "#ece5d6",
+      hint: "#201e1b",
+      safe: accent,
+      life: accent,
+      spent: "#625b50",
+      burst: "#c0654a",
+      hit: "#161514",
+      danger: "#c0654a",
+      wash: "#c0654a12",
+      numbers: {
+        1: "#d9cfb9", 2: "#c3a45e", 3: "#d17c60", 4: "#b1c6a8",
+        5: "#83a2b4", 6: "#dba7ca", 7: "#f4de86", 8: "#f2ece0",
+      },
+    },
+    font: { display: '"Space Grotesk", sans-serif', ui: '"Inter", sans-serif' },
+    size: {
+      label: 12, key: 13, legend: 14, body: 16, multiplier: 22,
+      number: 24, score: 36, heading: 36, brand: 44,
+    },
+    weight: { display: 600, body: 400, key: 500, label: 600, number: 700 },
+    tileSize: 52,
+    tileInset: 0,
+    tileGap: 4,
+    radius: { tile: 8, key: 6, button: 999, panel: 18, pill: 999 },
+    shadow: { tile: "none", focus: "none", panel: "none" },
+  } as const;
+}
+
+export const tokens = warmTheme();
+
+/** All themes share input timings and a reduced motion policy. */
 export const themes = {
-  lunaria: tokens,
+  warm: tokens,
+  lunaria,
   sounding: {
-    ...tokens,
+    ...lunaria,
     color: {
       base: "#062831",
       ink: "#e1fff3",
@@ -112,18 +179,18 @@ export const themes = {
         8: "#eefff8",
       },
     },
-    font: { ...tokens.font, display: tokens.font.ui },
-    weight: { ...tokens.weight, display: 700 },
+    font: { ...lunaria.font, display: lunaria.font.ui },
+    weight: { ...lunaria.weight, display: 700 },
     tileInset: 1.8,
-    radius: { ...tokens.radius, tile: 6 },
+    radius: { ...lunaria.radius, tile: 6 },
     shadow: {
-      ...tokens.shadow,
+      ...lunaria.shadow,
       tile: "inset 0 1px #86ded24a, inset 0 0 0 1px #34727d, inset 0 -3px #0a3b47",
       focus: "inset 0 0 0 2px #062831",
     },
   },
   opaline: {
-    ...tokens,
+    ...lunaria,
     color: {
       base: "#e4eee9",
       ink: "#162c39",
@@ -161,12 +228,12 @@ export const themes = {
         8: "#182430",
       },
     },
-    font: { ...tokens.font, display: tokens.font.ui },
-    weight: { ...tokens.weight, display: 700 },
+    font: { ...lunaria.font, display: lunaria.font.ui },
+    weight: { ...lunaria.weight, display: 700 },
     tileInset: 2,
-    radius: { ...tokens.radius, tile: 12 },
+    radius: { ...lunaria.radius, tile: 12 },
     shadow: {
-      ...tokens.shadow,
+      ...lunaria.shadow,
       tile: "inset 1px 2px 1px #ffffffdc, inset -1px -2px 2px #648b9652, inset 0 -5px 9px #fcffffa6, 0 2px 4px #486b793b",
       focus: "inset 0 0 0 2px #e4eee9",
     },

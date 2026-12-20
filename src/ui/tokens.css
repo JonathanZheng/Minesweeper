@@ -13,7 +13,14 @@
   font-display: swap;
 }
 
-:root {
+@font-face {
+  font-family: "Inter";
+  src: url("../../design/fonts/Inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root[data-theme="lunaria"] {
   --base: #101925;
   --ink: #faf0d9;
   --sub: #c5c5bd;
@@ -44,7 +51,9 @@
   --six: #7be6f2;
   --seven: #ff9dbb;
   --eight: #f9efd5;
+}
 
+:root {
   --font-display: "Fraunces", serif;
   --font-ui: "Space Grotesk", sans-serif;
   --size-label: 12px;
@@ -71,8 +80,8 @@
   --space-7: 28px;
   --space-8: 32px;
   --tile-size: 62.4px;
-  --pip-min-tile-size: 32px;
   --tile-inset: 1px;
+  --tile-gap: 0px;
   --control-size: 44px;
   --radius-tile: 4px;
   --radius-key: 5px;
@@ -94,6 +103,71 @@
   --shake-distance: 5px;
   --meter-scale: 0.59;
 }
+
+:root:not([data-theme]), :root[data-theme="warm"] {
+  --ochre: #c3a45e;
+  --sage: #9db39a;
+  --clay: #d98c6a;
+  --dusty-blue: #8fb0c0;
+  --bone: #ece5d6;
+  --accent: var(--ochre);
+  --base: #161514;
+  --surface: #1e1c1a;
+  --ink: #ece5d6;
+  --sub: #9a9183;
+  --rule: #38332d;
+  --veil: #ece5d609;
+  --grid: #161514;
+  --open: #1c1a18;
+  --cover: #2b2825;
+  --hover: #35312c;
+  --point: #9a9183;
+  --flag: #2b2825;
+  --cursor: #3a352f;
+  --focus: #ece5d6;
+  --hint: #201e1b;
+  --safe: var(--accent);
+  --life: var(--accent);
+  --spent: #625b50;
+  --burst: #c0654a;
+  --hit: #161514;
+  --danger: #c0654a;
+  --wash: #c0654a12;
+  --one: #d9cfb9;
+  --two: #c3a45e;
+  --three: #d17c60;
+  --four: #b1c6a8;
+  --five: #83a2b4;
+  --six: #dba7ca;
+  --seven: #f4de86;
+  --eight: #f2ece0;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-ui: "Inter", sans-serif;
+  --size-body: 16px;
+  --size-number: 24px;
+  --size-score: 36px;
+  --size-heading: 36px;
+  --size-brand: 44px;
+  --weight-display: 600;
+  --weight-body: 400;
+  --weight-key: 500;
+  --weight-label: 600;
+  --tile-size: 52px;
+  --tile-inset: 0px;
+  --tile-gap: 4px;
+  --radius-tile: 8px;
+  --radius-key: 6px;
+  --radius-button: 999px;
+  --radius-panel: 18px;
+  --shadow-tile: none;
+  --shadow-focus: none;
+  --shadow-panel: none;
+}
+
+:root:is(:not([data-theme]), [data-theme="warm"])[data-accent="sage"] { --accent: var(--sage); }
+:root:is(:not([data-theme]), [data-theme="warm"])[data-accent="clay"] { --accent: var(--clay); }
+:root:is(:not([data-theme]), [data-theme="warm"])[data-accent="dustyBlue"] { --accent: var(--dusty-blue); }
+:root:is(:not([data-theme]), [data-theme="warm"])[data-accent="bone"] { --accent: var(--bone); }
 
 @media (prefers-reduced-motion: reduce) {
   :root {

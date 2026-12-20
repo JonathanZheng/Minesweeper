@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" data-theme="warm">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Infinite Minesweeper | Sweep</title>
+ <link rel="stylesheet" href="../src/ui/tokens.css">
+ <link rel="stylesheet" href="warm.css">
+ <script src="warm.js" defer></script>
+</head>
+<body class="home">
+ <header class="bar">
+  <span class="wordmark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3" d="M3 15V9m6 11V4m6 13V7m6 7v-4"/></svg>Sweep</span>
+  <div class="palette" role="group" aria-label="Accent colour">
+   <button data-colour="ochre" title="Ochre" aria-label="Ochre" aria-pressed="true" style="--swatch:var(--ochre)"></button>
+   <button data-colour="sage" title="Sage" aria-label="Sage" aria-pressed="false" style="--swatch:var(--sage)"></button>
+   <button data-colour="clay" title="Clay" aria-label="Clay" aria-pressed="false" style="--swatch:var(--clay)"></button>
+   <button data-colour="dustyBlue" title="Dusty blue" aria-label="Dusty blue" aria-pressed="false" style="--swatch:var(--dusty-blue)"></button>
+   <button data-colour="bone" title="Bone" aria-label="Bone" aria-pressed="false" style="--swatch:var(--bone)"></button>
+  </div>
+ </header>
+ <main class="launch">
+  <svg class="crest" aria-hidden="true" viewBox="-115 -115 230 230">
+    <circle r="104" fill="none" stroke="currentColor" class="echo"/>
+    <circle r="91" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="1.19 7.744" opacity=".4"/>
+    <g stroke="currentColor" stroke-linecap="round" stroke-width="3">
+     <path d="M0-99v16M0 99V83M-99 0h16M99 0H83"/>
+    </g>
+    <g fill="currentColor">
+     <circle r="48"/>
+     <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(0)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(45)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(90)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(135)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(180)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(225)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(270)"/><rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(315)"/>
+    </g>
+    <rect x="-10" y="-10" width="20" height="20" rx="5" fill="var(--base)"/>
+   </svg>
+  <h1>Infinite Minesweeper</h1>
+  <p>Clear an endless field in time with the music.</p>
+  <div class="chooser">
+   <button class="round" aria-label="Previous track" data-step="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+   <div aria-live="polite"><h2 id="track">Prism</h2><p id="tempo">118 BPM · A Dorian</p></div>
+   <button class="round" aria-label="Next track" data-step="1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+  </div>
+  <div class="segments" role="group" aria-label="Beat mode"><button aria-pressed="false">Soft</button><button aria-pressed="true">Medium</button><button aria-pressed="false">Hard</button></div>
+  <p class="help" id="mode" aria-live="polite">Reveal on the beat to build a combo.</p>
+  <a class="primary" href="warm-game.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>New run</a>
+ </main>
+ <nav class="links" aria-label="More options">
+   <a href="warm-settings.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h4m5 0h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Settings</a>
+   <a href="warm-history.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 14l4-5 4 3 6-8"/></svg>Run history</a>
+   <button data-show="keys"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="3"/><path stroke-width="2.2" d="M5.5 10h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 14.5h8"/></svg>Keys</button>
+  </nav>
+ <dialog id="keys" aria-labelledby="keys-heading">
+  <header><h2 id="keys-heading">Key bindings</h2><button aria-label="Close" class="round" data-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></header>
+  <label class="row">Move up<input type="text" value="↑ W I"></label>
+  <label class="row">Move down<input type="text" value="↓ S K"></label>
+  <label class="row">Move left<input type="text" value="← A J"></label>
+  <label class="row">Move right<input type="text" value="→ D L"></label>
+  <label class="row">Leap<input type="text" value="Left Shift / Right Shift"></label>
+  <label class="row">Reveal<input type="text" value="Space / Enter"></label>
+  <label class="row">Flag<input type="text" value="F E Q"></label>
+  <label class="row">Chord<input type="text" value="C R"></label>
+  <label class="row">Frontier<input type="text" value="Tab"></label>
+  <label class="row">Hint<input type="text" value="H"></label>
+  <label class="row">Pause<input type="text" value="Esc / P"></label>
+  <label class="row">Restart<input type="text" value="N"></label>
+  <button class="primary" data-close>Done</button>
+ </dialog>
+</body>
+</html>
