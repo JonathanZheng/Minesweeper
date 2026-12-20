@@ -54,6 +54,17 @@ History saves the completion date, track name, finishing beat mode, starting boa
 
 Daily run captures the UTC date before loading audio. The pure dailyRun helper converts
 that date to a numeric YYYYMMDD seed. The world uses the saved difficulty, so players
-should choose the same difficulty to compare boards. Restart and replay keep Daily
+should choose the same difficulty to compare boards. Restart and Play again keep Daily
 selected and sample the date again. A run crossing midnight scores against its start date.
 New run always draws a random seed.
+
+## Replay
+
+Replay on the results screen rebuilds the completed run and follows its moves.
+Pause, resume and restart remain available. Watching again leaves history unchanged.
+The latest result uses its in-memory log. Local storage key `replays.v1` retains
+up to five completed runs newest first, capped at 262144 UTF-16 code units.
+Runs over this cap are not stored. Instant playback still works when a run exceeds
+the cap or storage is unavailable. Playback of saved runs after a reload is deferred
+to a later release. Treat stored logs as untrusted and validate them before playback.
+Camera gestures are omitted. Clip export is unavailable.

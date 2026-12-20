@@ -49,3 +49,14 @@ Each worker edits only the folders it owns, to keep parallel branches mergeable.
 - Prose, comments and docs contain no em dashes, no en dashes, no timelines and no cryptic abbreviations or labels.
 - macOS: use `python3` if Python is needed.
 - Open a pull request ready for review against `main` when done. Do not merge it.
+
+## Replay
+
+`src/replay` consumes the existing input, board, event and audio contracts. A Replay
+contains seed, board difficulty, initial beat mode, track name and ordered tuples.
+Each starts with audio seconds since start and an action name. Cell actions add
+x, y and the original timing result. Beat callbacks add beat, bar and beat in bar.
+Mode changes add the new mode. Hints have no payload. The suspended audio context
+excludes pauses. Playback advances on audio time, dispatching due entries in order
+to act, beat, setMode and hint. Live beats and moves stay out of playback.
+Only the renderer follows cells and drains dirty state.
