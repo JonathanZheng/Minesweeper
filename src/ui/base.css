@@ -81,6 +81,8 @@ button:active,a:active { transform: scale(.98) }
 .launch h1 { font-size: clamp(30px,5vw,var(--size-brand)); margin: 12px 0 9px }
 .launch p { color: var(--sub); font-size: 15px }
 .launch :is(.chooser,.segments,.primary) { width: min(352px,100%) }
+.launch .mode-label { margin-bottom: 6px }
+.launch .mode-label ~ .mode-label { margin-top: 22px }
 .chooser { justify-content: space-between; margin: 40px 0 30px }
 .chooser h2 { font-size: 30px; margin-bottom: 5px }
 .chooser p { font-size: 14px; color: var(--accent) }
