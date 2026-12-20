@@ -15,7 +15,7 @@ An endless Minesweeper that you play to the beat. The board never ends, every mo
 
 ## Play
 
-Play in the browser at https://jonathanzheng.github.io/Minesweeper/ (pending the first workflow run).
+Play in the browser at https://jonathanzheng.github.io/Minesweeper/.
 
 To run locally, you need Node.js and npm.
 
