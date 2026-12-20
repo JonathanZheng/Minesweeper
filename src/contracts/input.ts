@@ -40,8 +40,8 @@ export interface KeyBindings {
 
 /**
  * Default bindings. Both hands layouts must work without reaching:
- * right hand: arrows or IJKL move, Space or Enter reveal, F flag, D chord.
- * left hand: WASD moves, Space reveal, Q or E flag, R chord, Shift leaps.
+ * right hand: arrows or IJKL move, Space or Enter reveal, F flag, C chord.
+ * left hand: WASD moves (D moves right), Space reveal, Q or E flag, R chord, Shift leaps.
  */
 export const DEFAULT_BINDINGS: KeyBindings = {
   moveUp: ["ArrowUp", "KeyW", "KeyI"],
@@ -73,7 +73,14 @@ export const DEFAULT_KEYBOARD_TUNING: KeyboardTuning = {
   leapDistance: 4,
 };
 
+export type ViewAction = (
+  | { type: "pan"; dxPx: number; dyPx: number }
+  | { type: "zoom"; factor: number; anchorClientX: number; anchorClientY: number }
+  | { type: "resetZoom"; anchorClientX: number; anchorClientY: number }
+) & { at: number };
+
 export interface InputSource {
+  onView(listener: (action: ViewAction) => void): () => void;
   readonly cursor: CursorState;
   onAction(listener: (action: InputAction) => void): () => void;
   setBindings(bindings: KeyBindings): void;

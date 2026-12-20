@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input lab</title>
+<style>
+  body { margin: 4vh auto; width: min(900px, 92vw); background: #10171f; color: #edf4fc; font: 16px/1.5 system-ui }
+  h1 { margin: 0; font-size: 28px }
+  p { color: #b6c7da }
+  canvas { width: 100%; height: 46vh; display: block; cursor: crosshair }
+  output { color: #79ebcb }
+  pre { overflow: auto; max-height: 23vh; color: #b6c7da }
+</style>
+<h1>Input lab</h1>
+<p>Move with arrows, WASD or IJKL. Hold Shift to leap. Try Space, F, C, Tab and H.
+Drag or scroll to pan. Pinch or press + or - to zoom. Home resets zoom.
+Tap the 1 to chord. This sample board stays fixed while actions are logged.</p>
+<canvas aria-label="Input test board"></canvas>
+<output></output>
+<pre></pre>
+<script type="module" src="/src/input/lab.ts"></script>
+</html>
