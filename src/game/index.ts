@@ -1,3 +1,4 @@
+import { trace, tracing } from "../trace";
 import * as bank from "./bank";
 import type { BeatClock, BeatTick } from "../contracts/audio";
 import type { Cell, World } from "../contracts/board";
@@ -69,6 +70,7 @@ export function createGame(
     bus.emit({ type: "paused", paused });
   }
   function act(action: Exclude<InputAction, { type: "restart" }>) {
+    if (tracing) trace("act", `${action.type} phase=${state.phase}`);
     if (state.phase !== "playing") return;
     advance(action.at);
     if (state.phase !== "playing") return;
@@ -76,6 +78,7 @@ export function createGame(
     const { cell, type, at } = action;
     if (type === "flag") {
       const change = world.toggleFlag(cell);
+      trace("result", change);
       if (change !== "noop") bus.emit({ type: "flag", cell, placed: change === "flagged" });
       return;
     }
@@ -83,6 +86,7 @@ export function createGame(
     const results = chord ? world.chord(cell) : [world.reveal(cell)];
     const opened = results.reduce((n, r) => (r.type === "safe" ? n + r.opened.length : n), 0);
     const mines = results.filter((r) => r.type === "mine");
+    if (tracing) trace("result", `opened=${opened} mines=${mines.length}${!opened && !mines.length ? " noop" : ""}`);
     if (!opened && !mines.length) return;
     state.hint = null;
     state.cellsRevealed += opened;

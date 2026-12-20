@@ -1,3 +1,4 @@
+import { trace, tracing } from "../trace";
 import type { Cell } from "../contracts/board";
 import type { ViewAction } from "../contracts/input";
 import type { InputOptions } from "./index";
@@ -50,6 +51,7 @@ export function attachPointers(
 
   board.addEventListener("contextmenu", event => event.preventDefault(), { signal });
   board.addEventListener("pointerdown", event => {
+    if (tracing) trace("down", `btn=${event.button} x=${event.clientX} y=${event.clientY}`);
     if (blocked(event) || event.button > 2) return;
     board.setPointerCapture(event.pointerId);
     const contact = { cell: pick(event), start: event, last: event, dragged: false, consumed: false,
@@ -100,16 +102,23 @@ export function attachPointers(
 
   board.addEventListener("pointerup", event => {
     const contact = contacts.get(event.pointerId);
-    if (!contact) return;
-    if (blocked(event)) return reset();
+    if (!contact) return trace("up no contact");
+    if (blocked(event)) {
+      trace("up blocked");
+      return reset();
+    }
     const at = stamp(event);
     if (contacts.size === 1) update(event, contact, at);
     release(event.pointerId);
-    if (contact.panOnly || contact.dragged || contact.consumed) return;
+    if (contact.panOnly || contact.dragged || contact.consumed) {
+      if (tracing) trace("up swallowed", `dragged=${contact.dragged} panOnly=${contact.panOnly} consumed=${contact.consumed}`);
+      return;
+    }
     const touch = event.pointerType === "touch";
     // Camera follow and shake can move the canvas during a stationary press.
     const cell = event.pointerType === "mouse" ? contact.cell : pick(event);
-    if (!cell) return;
+    if (!cell) return trace("up no cell");
+    if (tracing) trace("up click", `cell=${cell.x},${cell.y}`);
     const primary = contact.start.button === 0;
     if (contact.chord || (options.easyDig !== false && primary && satisfied(cell))) click("chord", cell, at);
     else if (options.easyFlag !== false && primary && flaggable(cell)) click("easyFlag", cell, at);
@@ -118,11 +127,13 @@ export function attachPointers(
   }, { signal });
 
   board.addEventListener("pointercancel", event => {
+    trace("pointercancel");
     if (contacts.has(event.pointerId)) release(event.pointerId);
   }, { signal });
   // The browser can drop capture mid-press (focus changes, re-layout). Keep the
   // press alive and take capture back so the release still completes the click.
   board.addEventListener("lostpointercapture", event => {
+    trace("lostpointercapture");
     if (!contacts.has(event.pointerId)) return;
     try { board.setPointerCapture(event.pointerId); } catch { /* pointer already gone */ }
   }, { signal });
