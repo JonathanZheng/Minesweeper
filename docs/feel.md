@@ -6,7 +6,7 @@ The renderer exposes FeelView.setShakeOffset in CSS pixels. Translating its canv
 
 A downbeat or perfect move brightens the ochre edge. Perfect chords add a small kick. Cascades emit warm flecks and openings of 12 or more cells shake the board. Mine hits use a clay wash and a stronger burst. The danger line costs a life with a vertical kick. Game over replaces the previous shake. Every fourth consecutive perfect move adds an ochre wash. Flashes are separated by at least one third of an audio second.
 
-Use `mountFeel(...).feel.configure({ shakeEnabled, animationSpeed, reducedMotion })` for settings. Speed clamps to 0.5 through 1.5 and affects cosmetics only. The system motion preference applies at mount and on changes. Reduced motion clears moving effects and replaces washes with a stationary coloured edge. The pool has 32 reusable records and matching DOM nodes. Excess particles are skipped.
+Use `mountFeel(...).feel.configure({ shakeEnabled, animationSpeed, reducedMotion })` for settings. Speed clamps to 0.5 through 1.5 and affects cosmetics only. The lab follows the system motion preference. The game passes null for the motion query to mountFeel and configures reduced motion from both the system and player preferences at mount and on changes. Reduced motion clears moving effects and replaces washes with a stationary coloured edge. The pool has 32 reusable records and matching DOM nodes. Excess particles are skipped.
 
 ## Frame cadence
 

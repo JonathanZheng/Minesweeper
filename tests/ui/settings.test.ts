@@ -1,0 +1,91 @@
+import { expect, it } from "vitest";
+import { DEFAULT_BINDINGS } from "../../src/contracts/input";
+import { createSettings, defaults, feelOptions, rebind, storageKey } from "../../src/ui/settings";
+
+function memory() {
+  const data = new Map<string, string>();
+  return () => ({
+    getItem: (key: string) => data.get(key) ?? null,
+    setItem: (key: string, value: string) => data.set(key, value),
+  });
+}
+it("keeps session changes and publishes them even without storage", () => {
+  const store = createSettings(() => {
+    throw Error("blocked");
+  });
+  const values: number[] = [];
+  const unsubscribe = store.subscribe((s) => values.push(s.animationSpeed));
+  store.set({ animationSpeed: 0 });
+  unsubscribe();
+  store.set({ animationSpeed: 150 });
+  expect(values).toEqual([100, 0]);
+  expect(store.value.animationSpeed).toBe(150);
+});
+it("imports previous preferences and ignores invalid settings", () => {
+  const storage = memory();
+  storage().setItem("accent", "sage");
+  storage().setItem("track", "tripwire");
+  expect(createSettings(storage).value).toMatchObject({ accent: "sage", track: "tripwire" });
+  storage().setItem(storageKey, "{");
+  expect(createSettings(storage).value).toEqual(defaults);
+  storage().setItem(
+    storageKey,
+    JSON.stringify({
+      accent: "constructor",
+      master: 101,
+      music: 0,
+      easyDig: "false",
+      bindings: { ...DEFAULT_BINDINGS, hint: ["KeyN"] },
+    }),
+  );
+  expect(createSettings(storage).value).toEqual({ ...defaults, music: 0 });
+});
+it("rejects duplicate and reserved keys", () => {
+  expect(rebind(DEFAULT_BINDINGS, "flag", 0, "KeyH").conflict).toBe("hint");
+  expect(rebind(DEFAULT_BINDINGS, "flag", 0, "KeyE").conflict).toBe("flag");
+  for (const code of ["Home", "Minus", "ControlLeft", ""])
+    expect(rebind(DEFAULT_BINDINGS, "flag", 0, code).error).toBeTruthy();
+});
+it("persists one replacement, preserves alternatives and resets only bindings", () => {
+  const storage = memory();
+  const next = rebind(DEFAULT_BINDINGS, "flag", 0, "KeyZ");
+  createSettings(storage).set({ bindings: next.bindings!, screenShake: false, touchDefault: "flag" });
+  const restored = createSettings(storage);
+  expect(restored.value.bindings.flag).toEqual(["KeyZ", "KeyE", "KeyQ"]);
+  restored.resetBindings();
+  expect(createSettings(storage).value).toEqual({ ...defaults, screenShake: false, touchDefault: "flag" });
+});
+
+it("converts speed percentages to the feel range and forwards shake", () => {
+  for (const [animationSpeed, expected] of [
+    [0, 0.5],
+    [50, 0.5],
+    [100, 1],
+    [125, 1.25],
+    [150, 1.5],
+    [200, 1.5],
+  ] as const) {
+    expect(feelOptions({ ...defaults, animationSpeed, screenShake: false }, false)).toEqual({
+      animationSpeed: expected,
+      shakeEnabled: false,
+      reducedMotion: false,
+    });
+  }
+});
+
+it("keeps reduced motion active when either preference requires it", () => {
+  expect(feelOptions(defaults, false).reducedMotion).toBe(false);
+  expect(feelOptions(defaults, true).reducedMotion).toBe(true);
+  const reduced = { ...defaults, reducedMotion: true };
+  expect(feelOptions(reduced, true).reducedMotion).toBe(true);
+  expect(feelOptions(reduced, false).reducedMotion).toBe(true);
+});
+
+it("defaults existing saves to standard and persists board difficulty", () => {
+  const storage = memory();
+  storage().setItem(storageKey, JSON.stringify({ music: 50 }));
+  const store = createSettings(storage);
+  expect(store.value.difficulty).toBe("standard");
+  store.set({ difficulty: "tricky" });
+  expect(createSettings(storage).value.difficulty).toBe("tricky");
+});
