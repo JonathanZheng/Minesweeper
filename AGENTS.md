@@ -44,5 +44,8 @@ An infinite Minesweeper web game with music. Every move is graded against the be
 - Requested changes go back to the author, who fixes them on the same branch. Re-review the new commits before merging.
 
 ## Orchestration
-- Claude plans, specs, reviews and merges. Codex workers write the code in their own worktrees. Use low effort for new workers.
+- Claude plans, specs, reviews and merges.
+- Astra (Codex) is the default worker and writes the code in its own worktree. Use low effort for new workers.
+- OpenCode with deepseek/deepseek-flash is only for easy tasks.
+- GitHub Copilot coding agent is unavailable on the Free plan.
 - Create the worktree with `orca worktree create --branch <type>/<name>` and start the worker inside it.
