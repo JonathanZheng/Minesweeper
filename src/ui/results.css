@@ -1,0 +1,96 @@
+#history {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--base);
+}
+#history header {
+  margin: 0;
+}
+#history button:not(.primary),
+#confirm-clear button,
+#overlay button {
+  min-height: 44px;
+}
+#history .segments {
+  margin-bottom: 18px;
+}
+#history-start {
+  max-width: 360px;
+  margin-inline: auto;
+}
+#empty,
+#confirm-clear {
+  text-align: center;
+}
+#confirm-clear p {
+  margin: 16px 0;
+  color: var(--sub);
+}
+#confirm-clear button {
+  padding-inline: 14px;
+}
+#erase,
+#record,
+#final-score {
+  color: var(--accent);
+}
+#table-wrap {
+  max-height: 390px;
+  overflow: auto;
+  padding-right: 4px;
+}
+#table-wrap thead {
+  position: sticky;
+  top: 0;
+  background: var(--base);
+}
+#rows small {
+  display: block;
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 400;
+}
+#rows th {
+  overflow-wrap: anywhere;
+}
+#announce {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+#final-score {
+  font: 700 48px/1.1 var(--font-display);
+}
+#stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+#stats dd {
+  font-size: 24px;
+  margin-top: 4px;
+}
+#overlay #final-track {
+  margin: 0 0 12px;
+}
+#hint-cost {
+  color: var(--accent);
+  white-space: nowrap;
+}
+#status #feedback {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#health {
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}

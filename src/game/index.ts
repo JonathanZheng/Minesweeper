@@ -12,6 +12,7 @@ export function createGame(world: World, clock: Pick<BeatClock, "grade">, config
     lives: config.startingLives,
     score: 0,
     bestCombo: 0,
+    perfectCount: 0,
     cellsRevealed: 0,
     chain: initialChain,
     hint: null as Cell | null,
@@ -105,6 +106,7 @@ export function createGame(world: World, clock: Pick<BeatClock, "grade">, config
         ]
           .filter(Boolean)
           .join(" · ");
+        if (move.chain.perfect) state.perfectCount++;
         chain(move.chain);
         score(move.points);
       }

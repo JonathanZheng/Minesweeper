@@ -1,3 +1,4 @@
+import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
 import { createAudioEngine, TRACKS } from "./audio";
 import { DEFAULT_GAME_CONFIG, type BeatMode } from "./contracts/events";
@@ -35,6 +36,8 @@ for (const event of ["pointerdown", "keydown"])
   );
 
 setupSettings(audio);
+setupHistory(start);
+let nextAnnouncement = 0;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let feedback: ReturnType<typeof mountFeel> | undefined;
 function applyMotion() {
@@ -68,6 +71,8 @@ function selectMode(next: BeatMode) {
 function update() {
   if (!game) return;
   const s = game.state;
+  el("health").ariaLabel = s.lives + (s.lives === 1 ? " life left" : " lives left");
+  el("hint-cost").textContent = " · Hint " + (s.hint ? "free" : DEFAULT_GAME_CONFIG.hintCost);
   el("health").innerHTML =
     "♥".repeat(s.lives) + "♡".repeat(DEFAULT_GAME_CONFIG.startingLives - s.lives) + "<small>Lives</small>";
   el("score").textContent = s.score.toLocaleString();
@@ -84,6 +89,10 @@ function update() {
   el("run").inert = over || paused;
   if (!over && !paused) return;
   el("heading").textContent = over ? "Game over" : "Paused";
+  el("heading").parentElement!.setAttribute("aria-describedby", over ? "result" : "summary");
+  el("result").hidden = !over;
+  el("summary").hidden = over;
+  el("home").textContent = over ? "Menu" : "Choose track";
   el("summary").textContent =
     s.score.toLocaleString() +
     " points · " +
@@ -102,6 +111,12 @@ function frame() {
   requestAnimationFrame(frame);
   tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
+  if (clock.now() >= nextAnnouncement) {
+    const { score, lives } = game.state;
+    const message = score + " points, " + lives + (lives === 1 ? " life" : " lives");
+    if (el("announce").textContent !== message) el("announce").textContent = message;
+    nextAnnouncement = clock.now() + 1;
+  }
   const { active, cell } = input.cursor;
   const cursor = active ? cell : null;
   if (cursor !== lastCursor) {
@@ -170,13 +185,34 @@ async function start() {
     await view.mount(board);
     const run = createGame(world, clock, config);
     game = run;
-    feedback = mountFeel(board, view, run.bus, () => clock.now(), () => run.state.chain.perfect, null);
+    feedback = mountFeel(
+      board,
+      view,
+      run.bus,
+      () => clock.now(),
+      () => run.state.chain.perfect,
+      null,
+    );
     applyMotion();
     run.bus.on("paused", (e) => {
       if (e.paused) audio.pause();
       update();
     });
-    run.bus.on("gameOver", () => {
+    const difficulty = settings.value.difficulty;
+    let started = 0;
+    run.bus.on("gameOver", (e) => {
+      finish({
+        date: new Date().toISOString(),
+        track: tracks.track.name,
+        mode: run.state.mode,
+        difficulty,
+        score: e.score,
+        cells: e.cellsRevealed,
+        combo: e.bestCombo,
+        perfect: run.state.perfectCount,
+        duration: Math.max(0, Math.floor(clock.now() - started)),
+      });
+      el("announce").textContent = "Game over, zero lives, " + e.score + " points";
       audio.stop();
       audio.playSfx("gameOver");
       update();
@@ -225,6 +261,8 @@ async function start() {
       run.act(a);
       update();
     });
+    started = nextAnnouncement = clock.now();
+    el("ticks").ariaLabel = tracks.track.bpm + " BPM, four beats per bar";
     run.start();
     audio.start();
     update();
