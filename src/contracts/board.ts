@@ -40,10 +40,12 @@ export interface WorldConfig {
  *
  * LOCALITY: after a successful reveal() or chord(), the returned cell lies
  * within Chebyshev distance 12 of that action, so the player is never forced
- * to guess where they are playing. A reveal on a cell that touches no revealed
- * or exploded cell (a fresh start in untouched territory) is always safe and
- * opens at least a 3 by 3 area with no mines. After a flag action, a noop, or
- * an action inside a fully revealed area, the previous hint is kept while it
+ * to guess where they are playing. A reveal in a neighbourhood with no earlier
+ * mine commitments, revealed cells or exploded cells (a fresh start in
+ * untouched territory) is always safe and opens a 3 by 3 area with no mines.
+ * Beside earlier commitments an undecided cell is still revealed safely, but
+ * the 3 by 3 opening is not required and flagged cells stay covered. After a
+ * flag action, a noop, or an action inside a fully revealed area, the previous hint is kept while it
  * is still valid, otherwise the nearest proven safe cell to the last
  * successful reveal or chord is returned. Flags never reveal anything.
  *
