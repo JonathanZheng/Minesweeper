@@ -291,6 +291,42 @@ kbd{box-shadow:0 1px 0 #2345}
 .case:after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:0 0 40px 10px #fff4e6;animation:light var(--beat-ms) ease-out infinite;border-radius:18px}
 @keyframes light{0%,100%{opacity:.55}70%{opacity:.16}}
 </style>
+<style>
+/* The board is always 16 columns. 512 px across means a 32 px cell. */
+@container (width <= 640px){
+ .tile b{font-size:3.125cqw;transform:translateY(-.28cqw)}
+ .tile i{height:2px;bottom:12%;gap:1.5px}
+ .tile s{width:2px}
+ .tile em{width:2.5px}
+}
+@container (width < 512px){
+ .tile i{display:none}
+ .tile b{font-size:3.57cqw;transform:none}
+}
+.no-pips .tile i{display:none}
+.no-pips .tile b{transform:none}
+.slider output{width:52px;white-space:nowrap}
+.slider input{width:44%}
+.compact main{width:min(var(--preview-width),100vw - 40px);grid-template-columns:100%;grid-template-rows:80px auto auto;gap:0}
+.compact .hud{height:auto;flex-direction:row;align-items:center;justify-content:start;gap:12px;padding:0 0 18px}
+.compact .score{order:0}
+.compact .lives{gap:3px;padding:0}
+.compact .lives .icon{width:19px;height:19px}
+.compact .hud strong{font-size:24px}
+.compact .combo{margin-left:auto;text-align:right}
+.compact .mult{height:32px;padding:0 8px}
+.compact .mult strong{font-size:18px}
+.compact .pulse{position:absolute;inset:0 35% 18px;width:30%;padding:0;justify-content:center}
+.compact .wave.vinyl{width:46px;height:46px}
+.compact footer{grid-column:1;display:grid;grid-template-columns:repeat(3,auto);gap:10px 26px;padding:28px 0 0;font-size:13px}
+@media(max-width:490px){
+ .compact main{grid-template-rows:100px auto auto}
+ .compact .hud{padding-bottom:42px;gap:8px}
+ .compact .pulse{inset:auto 35% 8px}
+ .compact .wave.vinyl{width:28px;height:28px}
+ .compact footer{grid-template-columns:repeat(2,auto)}
+}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="g-heart" viewBox="0 0 24 24"><path d="M12 21 3.7 13C-2 6.8 5 0 10.3 4.6L12 6.2l1.7-1.6C19 0 26 6.8 20.3 13Z" fill="currentColor" stroke="none"/><path d="M5 9q0-2.6 2.4-2.6" stroke="var(--base)" opacity=".6"/></symbol><symbol id="g-flag" viewBox="0 0 24 24"><path d="M5 21V3m-2 18h9"/><path d="M5 4Q9 1 14 4T22 4L20 14Q17 16 13 13T5 13Z" fill="currentColor" stroke="none"/></symbol><symbol id="g-mine" viewBox="0 0 24 24"><path d="M12 1v22M1 12h22M4 4l16 16M4 20 20 4"/><circle cx="12" cy="12" r="7.4" fill="currentColor" stroke="none"/><path d="M8.5 11q0-2 2.5-2.5" stroke="var(--burst)"/></symbol><symbol id="g-hint" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2Q13 11 21 12Q13 13 12 22Q11 13 3 12Q11 11 12 2Z" stroke-width="1.4"/><path d="M19 3v4m-2-2h4M3 17v3m-1.5-1.5h3" stroke-width="1.4"/></symbol><symbol id="g-pause" viewBox="0 0 24 24"><path stroke-width="4" stroke-linecap="butt" d="M8 4v16M16 4v16"/></symbol><symbol id="g-settings" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 17h9m5 0h4"/><circle cx="9" cy="6" r="2.6"/><circle cx="15" cy="17" r="2.6"/></symbol><symbol id="g-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13-1q4 4 0 8m3-11q7 7 0 14"/></symbol><symbol id="g-mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Zm13 1 6 6m0-6-6 6"/></symbol><symbol id="g-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol><symbol id="g-beat" viewBox="0 0 24 24"><path d="M1 12h5l3-9 5 18 3-9h6"/></symbol><symbol id="g-history" viewBox="0 0 24 24"><path d="M3 4v16h18M7 15l4-5 4 2 6-8"/><circle cx="21" cy="4" r="1"/></symbol></defs></svg>
@@ -355,12 +391,16 @@ kbd{box-shadow:0 1px 0 #2345}
  <span class="sample" aria-hidden="true"><span></span><b>1</b><svg class="icon " aria-hidden="true" viewBox="0 0 24 24"><use href="#g-flag"/></svg><b>2</b></span>Opaline</label></div></fieldset>
  <div class="groups">
  <div><fieldset><legend>Audio</legend>
- <label class="slider">Master<input type="range" min="0" max="100" step="5" value="80"><output>80%</output></label><label class="slider">Music<input type="range" min="0" max="100" step="5" value="70"><output>70%</output></label><label class="slider">Effects<input type="range" min="0" max="100" step="5" value="85"><output>85%</output></label></fieldset>
+ <label class="slider">Master<input type="range" min="0" max="100" step="5" value="80"><output>80%</output></label><label class="slider">Music<input type="range" min="0" max="100" step="5" value="70"><output>70%</output></label><label class="slider">Effects<input type="range" min="0" max="100" step="5" value="85"><output>85%</output></label>
+ <label class="slider">Sound timing<input type="range" id="wait" min="0" max="150" step="5" value="70" aria-describedby="wait-help"><output>70 ms</output></label>
+ <p id="wait-help">Maximum wait for a sound to land on the beat.</p></fieldset>
  <fieldset><legend>Motion</legend>
- <label class="slider">Speed<input type="range" min="0" max="150" step="5" value="100"><output>100%</output></label>
+ <label class="slider">Speed<input id="speed" type="range" min="0" max="150" step="5" value="100"><output>100%</output></label>
  <label>Reduce motion<input type="checkbox" id="reduce" role="switch"></label>
  <p>Stops shake and pulses. Tempo stays fixed.</p></fieldset></div>
  <div><fieldset><legend>Controls</legend>
+ <label>Number pips<input type="checkbox" id="pips" role="switch" aria-describedby="pip-help" checked></label>
+ <p id="pip-help">Show marks under digits on tiles 32 px or larger.</p>
  <label>Easy dig<input type="checkbox" role="switch" checked></label>
  <p>Clear neighbours when flags match the number.</p>
  <details><summary>Key bindings</summary><label>Move up<input type="text" aria-label="Move up keys" value="↑ W I"></label><label>Move down<input type="text" aria-label="Move down keys" value="↓ S K"></label><label>Move left<input type="text" aria-label="Move left keys" value="← A J"></label><label>Move right<input type="text" aria-label="Move right keys" value="→ D L"></label><label>Leap<input type="text" aria-label="Leap keys" value="Left Shift / Right Shift"></label><label>Reveal<input type="text" aria-label="Reveal keys" value="Space / Enter"></label><label>Flag<input type="text" aria-label="Flag keys" value="F E Q"></label><label>Chord<input type="text" aria-label="Chord keys" value="C R"></label><label>Next frontier<input type="text" aria-label="Next frontier keys" value="Tab"></label><label>Hint<input type="text" aria-label="Hint keys" value="H"></label><label>Pause<input type="text" aria-label="Pause keys" value="Esc / P"></label><label>Restart<input type="text" aria-label="Restart keys" value="N"></label></details></fieldset>
@@ -594,6 +634,13 @@ board.onkeydown=e=>{
  }
  if(e.key===" "||e.key==="Enter"){e.preventDefault();shake()}
 }
+// The optional cell size is a visual inspection mode for this static board.
+const cellSize=Number(new URLSearchParams(location.search).get("cell"))
+if([28,32,36].includes(cellSize)){
+ document.body.classList.add("compact")
+ document.body.style.setProperty("--preview-width",16*cellSize+"px")
+}
+document.getElementById("pips").onchange=e=>board.classList.toggle("no-pips",!e.target.checked)
 document.getElementById("reduce").onchange=e=>document.body.classList.toggle("reduce",e.target.checked)
 document.addEventListener("keydown",e=>{
  if(!dialog.open&&["Escape","p","P"].includes(e.key)){e.preventDefault();showPanel("pause")}
@@ -627,8 +674,8 @@ for(const radio of document.querySelectorAll("[name=skin]")){
 }
 for(const slider of document.querySelectorAll(".slider input")){
  slider.oninput=()=>{
-  slider.nextElementSibling.value=slider.value+"%"
-  if(slider.max==="150"){
+  slider.nextElementSibling.value=slider.value+(slider.id==="wait"?" ms":"%")
+  if(slider.id==="speed"){
    const scale=slider.valueAsNumber?100/slider.valueAsNumber:0
    document.body.style.setProperty("--impact",240*scale+"ms")
    document.body.style.setProperty("--press",80*scale+"ms")

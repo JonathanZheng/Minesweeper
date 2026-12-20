@@ -32,6 +32,20 @@ Select the wordmark for track selection. The rising line opens history, the slid
 
 Use [CSS tokens](../src/ui/tokens.css) in the DOM and [the typed theme map](../src/ui/tokens.ts) for renderer inputs. Import the CSS once. `tokens` and `themes.lunaria` are the default. Use `themes[themeName]` and set the document root's `data-theme` to `lunaria`, `sounding` or `opaline`. All three resolve the same roles, including all eight numbers, material, focus and error colours, font, geometry, shadows and timing. Shared spacing and motion rules keep the controls predictable. The direction studies also change the masthead, background and meter art. A release can retain a single public game name across themes.
 
+#### Tile fills for the renderer
+
+`tokens.ts` is the source of truth. In each theme, `color.cover`, `color.flag` and `color.cursor` are `TileGradient` records. Angles run clockwise from up. Draw `from` at 0 and `to` at 1. Preserve the alpha channel in eight digit hex colours. When present, add `via.color` at `via.offset`. Equal endpoints with no middle stop mean a solid fill.
+
+Mirror these three records in `tokens.css` as `--cover`, `--flag` and `--cursor` under the corresponding theme selector. Write the angle in degrees followed by the colours in order, as in `linear-gradient(155deg, #314963, #263a50)`. Insert the middle colour with its percentage when present. Use a single hex value for solid fills. Check these pairs together whenever the palette changes.
+
+| Theme | Cover | Flag | Cursor |
+| --- | --- | --- | --- |
+| Lunaria | 155°, `#314963` to `#263a50` | 145°, `#494842` to `#393844` | 145°, `#8a673d` to `#534534` |
+| Sounding | 165°, `#12606a` to `#0e4854` | Same as cover | Solid `#425f42` |
+| Opaline | 150°, `#fcffffaa` through `#c1e2de40` at 52% to `#eefffdaa` | 150°, `#fff5dc` to `#ffbd94` | Solid `#ff9464` |
+
+#### Lunaria colours
+
 | Role | Default | Use |
 | --- | --- | --- |
 | Base, open, grid | `#101925`, `#152231`, `#293340` | Page, flat paper and hairline cell seams |
@@ -66,7 +80,17 @@ Use tabular figures where available. Labels track at 0.16 em and the wordmark at
 
 ### Numeral system
 
-One dot represents one. A leading diamond counts as four additional dots. Draw the diamond only for five through eight. At reference size dots are 2.8 px across with 2.5 px gaps. Rotate a 4 px square by 45 degrees for the diamond. Preserve a minimum of 1.6 px per dot at small scale.
+One dot represents one. A leading diamond counts as four additional dots. Draw the diamond only for five through eight. At reference size dots are 2.8 px across with 2.5 px gaps. Rotate a 4 px square by 45 degrees for the diamond.
+
+**Pips drop first.** Keep the digit at every zoom. Number pips is on by default. Draw marks only when it is on and the rendered cell width is at least `pipMinTileSize` (32 CSS px). Below that threshold, or when the player turns the setting off, hide the entire row and centre the numeral vertically. Keep the selected preference when zoom changes. The keyboard frame and hint stay visible.
+
+Append `?cell=28`, `?cell=32` or `?cell=36` to any local prototype to inspect the same board at a fixed cell size. Use a desktop viewport and 100% zoom for a one to one comparison. Check the eight in row 2, column 2.
+
+| Cell | Digit | Marks |
+| --- | --- | --- |
+| [28 px](screenshots/lunaria-28px.png) | Centred 16 px eight with both counters open | None |
+| 32 px | 16 px | A 2.5 px diamond and four 2 px dots, with 1.5 px gaps |
+| [36 px](screenshots/lunaria-36px.png) | 18 px | Same marks, with 4.3 px of clearance below the digit box |
 
 | Digit | Ink | Marks below | Contrast on open paper |
 | --- | --- | --- | --- |
@@ -91,6 +115,8 @@ Use the arrays in `DEFAULT_BINDINGS` as the source of truth. Move with arrows, W
 
 ### Rhythm and feedback
 
+**The tiles light in time with the track.** Each kick catches the raised lips of the covered plates. Revealed paper stays matte, so the pulse traces the playable frontier without disturbing the digits. Reduced motion leaves the contrast between plate and paper intact.
+
 Set `--beat-ms` to `60000 / bpm` with the ms suffix. The reference pulse is 500 ms. For 96, 118, 140 and 160 BPM the respective periods are 625, 508.47, 428.57 and 375 ms. The studies animate in CSS alone. In the game, drive the phase from `BeatClock.beatPhase()` and align the bar to the audio tick. Use the audio clock after pause, resume and track changes. Never let an independent CSS loop determine input grading or game time.
 
 | Trigger | Response |
@@ -112,7 +138,9 @@ The left group shows three heart slots and score. The middle stays clear for the
 | [Start](screenshots/lunaria-start.png) | A slow reflection crosses the unplayed field over eight beats. Show the name, four track waveforms and a three way mode selector. Bedrock 96, Prism 118, Switchback 140 and Tripwire 160 follow the audio track metadata. Soft has no timing penalty. Medium rewards on beat reveals. Hard adds the advancing boundary. Use Medium for a new player per the config. The review fixture selects Hard. |
 | [Pause](screenshots/lunaria-pause.png) | Freeze the run and present Resume first. Keep new run, settings and history accessible. Preserve track position and return the cursor to its cell. |
 | [Game over](screenshots/lunaria-over.png) | At zero lives show final score, revealed tiles and best combo. Offer Try again, Choose track and Run history. |
-| [Settings](screenshots/lunaria-settings.png) | Compare actual tile samples in three themes. Group master, music and effects sliders with visible percentages. Group speed and reduced motion together. Easy dig invokes a chord when flags satisfy the number. Expand Key bindings for all twelve actions. On integration capture individual keys and surface collisions inline. Dig or Flag and vibration preview the future touch layout. |
+| [Settings](screenshots/lunaria-settings.png) | Compare tile samples in three themes. Group master, music, effects and Sound timing under Audio. Group speed and reduced motion together. Number pips toggles the marks under the digits. Easy dig invokes a chord when flags satisfy the number. Expand Key bindings for all twelve actions. On integration capture individual keys and surface collisions inline. Dig or Flag and vibration preview the future touch layout. |
 | [Run history](screenshots/lunaria-history.png) | Lead with highest score, best combo and most tiles. Plot the last twelve scores in run order, enlarge the best point and label its row Best. Include exact values for assistive technology. For an empty history show “Finish a run to see your first score” and New run. |
+
+**Sound timing** limits how long a sound effect can wait for the next grid point. Show 0 to 150 ms in 5 ms steps, starting at 70 ms. On integration pass `milliseconds / 1000` to `setMaxQuantiseWait`. If the next grid point is too far away, the effect plays immediately. This control leaves tempo, grading and animation speed unchanged.
 
 **Copy** should fit between beats. Lead with the action, use sentence case and show a cost before accepting it. Prefer “Hint (250)”, “One life left” and “Try again”. Give the player a clear recovery action on a miss. Keep technical timing grades and internal event names out of the controls.
