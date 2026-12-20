@@ -105,3 +105,13 @@ it("persists board preferences and falls back independently for invalid fields",
   store.set({ boardLook: { tileSize: Infinity, numberScale: 49, gap: -1, fadeWidth: 31 } });
   expect(store.value.boardLook).toEqual(defaults.boardLook);
 });
+
+it("defaults easy flag on and persists its setting", () => {
+  const storage = memory();
+  const store = createSettings(storage);
+  expect(store.value.easyFlag).toBe(true);
+  store.set({ easyFlag: false });
+  expect(createSettings(storage).value.easyFlag).toBe(false);
+  storage().setItem(storageKey, JSON.stringify({ easyFlag: "false" }));
+  expect(createSettings(storage).value.easyFlag).toBe(true);
+});

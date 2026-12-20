@@ -3,7 +3,7 @@ import type { InputOptions } from "./index";
 
 const holdMs = 450;
 
-type Click = "reveal" | "flag" | "chord";
+type Click = "reveal" | "flag" | "chord" | "easyFlag";
 interface Contact {
   start: PointerEvent;
   last: PointerEvent;
@@ -24,6 +24,7 @@ export function attachPointers(
   view: (action: ViewAction) => void,
   click: (type: Click | null, event: PointerEvent, at: number) => void,
   satisfied: (event: PointerEvent) => boolean,
+  flaggable: (event: PointerEvent) => boolean,
 ) {
   const { board } = options;
   const previous = board.style.touchAction;
@@ -100,7 +101,9 @@ export function attachPointers(
     release(event.pointerId);
     if (contact.dragged || contact.consumed) return;
     const touch = event.pointerType === "touch";
-    if (contact.chord || (options.easyDig !== false && contact.start.button === 0 && satisfied(event))) click("chord", event, at);
+    const primary = contact.start.button === 0;
+    if (contact.chord || (options.easyDig !== false && primary && satisfied(event))) click("chord", event, at);
+    else if (options.easyFlag !== false && primary && flaggable(event)) click("easyFlag", event, at);
     else if (touch) click(options.touchDefault ?? "reveal", event, at);
     else click(contact.start.button === 2 ? "flag" : "reveal", event, at);
   }, { signal });

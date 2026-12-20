@@ -236,3 +236,53 @@ it("can disable easy dig without disabling explicit chords", () => {
   fire("pointerup");
   expect(actions.map(a => a.type)).toEqual(["reveal", "chord"]);
 });
+
+it("flags every hidden neighbour from a primary click and tap when easy flag matches", () => {
+  const view: InputOptions["view"] = ({ x, y }) =>
+    x === 10 && y === 5 ? { kind: "revealed", adjacentMines: 2 }
+      : (x === 11 && y === 5) || (x === 10 && y === 6) ? { kind: "hidden" }
+        : { kind: "revealed", adjacentMines: 0 };
+  const { fire, actions } = setup({ view });
+  fire("pointerdown", { button: 0 });
+  fire("pointerup");
+  expect(actions).toEqual([
+    { type: "flag", cell: { x: 10, y: 6 }, at: 12 },
+    { type: "flag", cell: { x: 11, y: 5 }, at: 12 },
+  ]);
+  actions.length = 0;
+  fire("pointerdown", { pointerType: "touch" });
+  fire("pointerup", { pointerType: "touch" });
+  expect(actions.map(a => a.type)).toEqual(["flag", "flag"]);
+});
+
+it("counts flagged neighbours for easy flag but only flags hidden ones", () => {
+  const view: InputOptions["view"] = ({ x, y }) =>
+    x === 10 && y === 5 ? { kind: "revealed", adjacentMines: 2 }
+      : x === 11 && y === 5 ? { kind: "flagged" }
+        : x === 10 && y === 6 ? { kind: "hidden" }
+          : { kind: "revealed", adjacentMines: 0 };
+  const { fire, actions } = setup({ view });
+  fire("pointerdown", { button: 0 });
+  fire("pointerup");
+  expect(actions).toEqual([{ type: "flag", cell: { x: 10, y: 6 }, at: 12 }]);
+});
+
+it("can disable easy flag and prefers easy dig when both apply", () => {
+  const plain: InputOptions["view"] = ({ x, y }) =>
+    x === 10 && y === 5 ? { kind: "revealed", adjacentMines: 1 }
+      : x === 11 && y === 5 ? { kind: "hidden" }
+        : { kind: "revealed", adjacentMines: 0 };
+  const disabled = setup({ view: plain, easyFlag: false });
+  disabled.fire("pointerdown", { button: 0 });
+  disabled.fire("pointerup");
+  expect(disabled.actions.map(a => a.type)).toEqual(["reveal"]);
+  const bothView: InputOptions["view"] = ({ x, y }) =>
+    x === 10 && y === 5 ? { kind: "revealed", adjacentMines: 1 }
+      : x === 11 && y === 5 ? { kind: "hidden" }
+        : x === 9 && y === 5 ? { kind: "exploded" }
+          : { kind: "revealed", adjacentMines: 0 };
+  const both = setup({ view: bothView });
+  both.fire("pointerdown", { button: 0 });
+  both.fire("pointerup");
+  expect(both.actions.map(a => a.type)).toEqual(["chord"]);
+});
