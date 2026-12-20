@@ -6,7 +6,7 @@ import { createWorld } from "./engine";
 import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
-import { beatModeLabels, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "./ui/labels";
+import { beatModeLabels, boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "./ui/labels";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 
@@ -48,11 +48,15 @@ function applyMotion() {
 }
 motion.addEventListener("change", applyMotion);
 const tracks = setupTracks(audio, TRACKS);
+function applyBindings() {
+  input?.setBindings(settings.value.bindings);
+  el("board-help").textContent = boardHelp(settings.value.bindings);
+}
 settings.subscribe((s) => {
   renderer?.setAccent(s.accent);
   renderer?.setLook(s.boardLook);
   applyMotion();
-  input?.setBindings(s.bindings);
+  applyBindings();
 });
 function selectMode(next: BeatMode) {
   mode = next;
@@ -252,7 +256,7 @@ async function start() {
         };
       },
     });
-    input.setBindings(settings.value.bindings);
+    applyBindings();
     input.setCellPicker((x, y) => view.pickCell(x, y));
     input.onView((a) => {
       if (a.type === "pan") view.panBy(a.dxPx, a.dyPx);

@@ -310,8 +310,8 @@
     <div id="announce" aria-live="polite" aria-atomic="true"></div>
     <section id="run" hidden aria-label="Game">
       <p id="board-help" class="sr-only">
-        Use arrow keys to move, Space or Enter to reveal, F to flag, C to chord, H for a hint, Tab
-        for the next safe cell, and Escape to pause.
+        Use the configured move keys to move, Space or Enter to reveal, F, E or Q to flag, C or R
+        to chord, Tab for the next safe cell, H for a hint, and Escape or P to pause.
       </p>
       <header id="status">
         <button class="round" id="pause" aria-label="Pause" title="Pause">
@@ -319,10 +319,10 @@
         </button>
         <div id="health" role="img"></div>
         <div>
-          <strong id="score"></strong>
+          <strong id="score" role="group" aria-label="Score 0"></strong>
           <div id="ticks" role="img"><i></i><i></i><i></i><i></i></div>
         </div>
-        <div id="chain"></div>
+        <div id="chain" role="group" aria-label="Score multiplier 1, 0 combo"></div>
         <div id="details">
           <span id="difficulty"></span><span id="hint-cost"></span><small id="feedback"></small>
         </div>
@@ -341,7 +341,7 @@
         <p id="summary"></p>
         <div id="result" hidden>
           <p id="final-track"></p>
-          <strong id="final-score"></strong>
+          <strong id="final-score" role="group"></strong>
           <div id="record">New personal best</div>
           <dl id="stats"></dl>
         </div>

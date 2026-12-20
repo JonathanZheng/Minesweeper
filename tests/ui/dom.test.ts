@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { expect, it } from "vitest";
 import html from "../../index.html?raw";
-import { chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "../../src/ui/labels";
+import { DEFAULT_BINDINGS } from "../../src/contracts/input";
+import { boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "../../src/ui/labels";
 
 const doc = new DOMParser().parseFromString(html, "text/html");
 
@@ -69,11 +70,37 @@ it("provides dialog roles, labels and live regions for the HUD and results", () 
 
   expect(doc.getElementById("health")!.getAttribute("role")).toBe("img");
   expect(doc.getElementById("ticks")!.getAttribute("role")).toBe("img");
+  const score = doc.getElementById("score")!;
+  expect(score.getAttribute("role")).toBe("group");
+  expect(score.getAttribute("aria-label")).toBe(scoreLabel(0));
+  const chain = doc.getElementById("chain")!;
+  expect(chain.getAttribute("role")).toBe("group");
+  expect(chain.getAttribute("aria-label")).toBe(chainLabel(1, 0));
+  expect(doc.getElementById("final-score")!.getAttribute("role")).toBe("group");
   expect(doc.getElementById("run")!.getAttribute("aria-label")).toBe("Game");
   const board = doc.getElementById("board")!;
   expect(board.getAttribute("role")).toBe("application");
   expect(board.getAttribute("aria-label")).toBe("Minesweeper board");
-  expect(doc.getElementById(board.getAttribute("aria-describedby")!)!.textContent).toContain("arrow keys");
+  const help = doc.getElementById(board.getAttribute("aria-describedby")!)!.textContent!.replace(/\s+/g, " ").trim();
+  expect(help).toBe(boardHelp(DEFAULT_BINDINGS));
+});
+
+it("labels the final score in the results dialog through a nameable role", async () => {
+  document.body.innerHTML = doc.body.innerHTML;
+  const { finish } = await import("../../src/ui/results");
+  finish({
+    date: "2026-12-20T00:00:00.000Z",
+    track: "Prism",
+    mode: "medium",
+    score: 1234,
+    cells: 10,
+    combo: 4,
+    perfect: 2,
+    duration: 65,
+  });
+  const final = document.getElementById("final-score")!;
+  expect(final.getAttribute("role")).toBe("group");
+  expect(final.getAttribute("aria-label")).toBe("Final score " + (1234).toLocaleString());
 });
 
 it("builds specific labels for score, lives, combo and the live announcement", () => {

@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { DEFAULT_BINDINGS } from "../../src/contracts/input";
+import { boardHelp } from "../../src/ui/labels";
 import { themes } from "../../src/ui/tokens";
 
 function luminance(hex: string) {
@@ -24,6 +26,29 @@ it("keeps every digit readable on every theme without relying on colour", () => 
     expect(theme.weight.number, name).toBeGreaterThanOrEqual(700);
     expect(theme.size.number, name).toBeGreaterThanOrEqual(22);
   }
+});
+
+it("builds the board instructions from the current key bindings", () => {
+  const defaults = boardHelp(DEFAULT_BINDINGS);
+  expect(defaults).toContain("Space or Enter to reveal");
+  expect(defaults).toContain("F, E or Q to flag");
+  expect(defaults).toContain("C or R to chord");
+  expect(defaults).toContain("Tab for the next safe cell");
+  expect(defaults).toContain("H for a hint");
+  expect(defaults).toContain("Escape or P to pause");
+  const rebound = boardHelp({
+    ...DEFAULT_BINDINGS,
+    flag: ["KeyZ", "KeyE", "KeyQ"],
+    chord: ["KeyX"],
+    hint: ["KeyG"],
+    pause: ["KeyB", "KeyP"],
+  });
+  expect(rebound).toContain("Z, E or Q to flag");
+  expect(rebound).toContain("X to chord");
+  expect(rebound).toContain("G for a hint");
+  expect(rebound).toContain("B or P to pause");
+  expect(rebound).not.toContain("H for a hint");
+  expect(rebound).not.toContain("F, E or Q to flag");
 });
 
 it("keeps focus and text contrast above the threshold on every theme", () => {
