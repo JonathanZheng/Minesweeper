@@ -27,7 +27,41 @@ export function createAudioEngine(
   let frame: number;
   let step = 0;
 
+  let paused = false;
+  let resuming: Promise<void> | undefined;
+
+  function pause() {
+    if (wake === undefined || (paused && !resuming)) return;
+    paused = true;
+    resuming = undefined;
+    clock.pause();
+    // Web Audio processes suspend and resume requests in order, even on a quick toggle.
+    void context.suspend().catch(() => {
+      if (context.state === "running" && !resuming) unfreeze();
+    });
+  }
+
+  function unfreeze() {
+    paused = false;
+    resuming = undefined;
+    clock.resume();
+  }
+
+  function resume() {
+    if (!paused) return Promise.resolve();
+    if (resuming) return resuming;
+    const pending = context.resume().then(() => {
+      if (resuming === pending) unfreeze();
+    }, error => {
+      if (resuming === pending) resuming = undefined;
+      throw error;
+    });
+    resuming = pending;
+    return pending;
+  }
+
   function schedule() {
+    if (paused) return;
     const now = context.currentTime;
     // Skip missed steps after background throttling instead of replaying a burst.
     step = Math.max(step, Math.ceil((now - clock.timeAt(0)) * 4 / clock.period));
@@ -39,13 +73,17 @@ export function createAudioEngine(
 
   function notify() {
     frame = requestAnimationFrame(notify);
-    clock.dispatch();
+    if (!paused) clock.dispatch();
   }
 
   function stop() {
     window.clearInterval(wake);
     wake = undefined;
     cancelAnimationFrame(frame);
+    if (paused) {
+      if (!resuming) void context.resume().catch(() => {});
+      unfreeze();
+    }
     clock.stop(track);
     // Fade pending notes and their tails, including any scheduled for the future.
     for (const node of [layers.bus, sounds]) {
@@ -65,6 +103,7 @@ export function createAudioEngine(
   return {
     clock,
     async unlock() {
+      if (paused) return;
       if (context.state !== "running") await context.resume();
       if (context.state !== "running") throw new Error("Audio could not start. Try unlocking again.");
     },
@@ -87,8 +126,11 @@ export function createAudioEngine(
       wake = window.setInterval(schedule, 25);
       notify();
     },
+    pause,
+    resume,
     stop,
     playSfx(name, options = {}) {
+      if (paused) return;
       const now = context.currentTime;
       let time = now;
       if (wake !== undefined && options.quantise !== "none") {

@@ -13,6 +13,8 @@ Run `npm run dev` and open `/audio-lab.html`. Unlock audio, select a track and p
 
 Import `createAudioEngine` and `TRACKS` from `src/audio`. Call `await engine.unlock()` from a user gesture. The first track is loaded by default. To switch, call `await engine.loadTrack(track)` followed by `engine.start()`. Loading stops the previous track and preserves clock subscriptions. Stop fades out scheduled music and effects. Effects also work between runs.
 
+During playback, call `engine.pause()` to freeze music and `clock.now()` together. Web Audio suspension keeps scheduled notes, the track origin and the next beat intact. Effects requested during the pause are discarded. Call `await engine.resume()` from a user gesture before accepting input again. Repeated calls are safe. Stopping or loading a track clears the pause. Suspension affects the whole audio context, so use a dedicated context if other audio must keep playing.
+
 ## Timing
 
 The scheduler wakes every 25 ms and queues 150 ms of sixteenths. Each step starts at the audio origin plus its integer index times `15 / bpm`. A throttled scheduler skips expired notes. The interval only wakes the scheduler. All oscillators, noise and envelopes use Web Audio time.
