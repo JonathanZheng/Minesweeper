@@ -151,6 +151,7 @@ input:checked::before { background: var(--base); transform: translateX(19px) }
 .opaline { --bg: #e4eee9; --ground: #f4f8ed; --key: #b0d1cf; --first: #115388; --second: #04604f; --pennant: #ae3713 }
 .history .sheet { margin-top: 60px }
 .history h1 { margin-bottom: 76px }
+.history .columns > section:first-child { container-type: inline-size }
 .records { display: flex; justify-content: space-between; gap: 14px; margin-bottom: 58px }
 dd { margin-top: 9px; font-size: clamp(34px,3.3vw,48px) }
 .records div:first-child dd,.peak { color: var(--accent) }
@@ -235,19 +236,28 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
   .sheet h1 { font-size: 30px }
   .records { gap: 4px }
   dd { font-size: 30px }
-  dt { font-size: 10px; letter-spacing: .07em }
+  dt { text-transform: none; letter-spacing: normal }
   table { font-size: 14px }
   td:last-child { width: 26px }
   tbody td:nth-child(3) { font-size: 12px }
-  thead th { font-size: 10px }
+  thead th { letter-spacing: .05em }
+}
+/* The chart's 530 unit viewBox scales its labels along with the plot. */
+@container (width < 490px) {
   .chart { font-size: 17px }
+  .chart .peak { font-size: inherit }
+}
+@container (width < 375px) {
+  .chart { font-size: 20px }
+}
+@container (width < 320px) {
+  .chart { font-size: 23px }
 }
 @media(max-width:370px) {
   .legend { grid-template-columns: repeat(2,auto) }
   .links { gap: 12px; font-size: 12px }
   .wordmark .icon { display: none }
   dd { font-size: 26px }
-  dt { font-size: 9px }
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation: none !important; transition: none !important }
