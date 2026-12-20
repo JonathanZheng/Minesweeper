@@ -2,7 +2,7 @@
 
 An endless Minesweeper that you play to the beat. The board never ends, every move is graded against the music, and there is always a provably safe move nearby, so you never have to guess.
 
-![Game board with the heads up display](docs/screenshots/game-hud.png)
+![Game board with the heads up display](docs/screenshots/game/game-hud.png)
 
 ## What makes it different
 
@@ -78,9 +78,11 @@ All music is synthesised in the browser with Web Audio, so there are no audio fi
 | `src/render` | PixiJS board, camera and picking |
 | `src/input` | Keyboard, pointer and touch with audio clock timestamps |
 | `src/game` | Rules, lives, scoring and beat modes |
-| `src/ui` | Design tokens and labels |
+| `src/ui` | Design tokens, base stylesheet and labels |
 | `src/contracts` | Shared interfaces between modules |
-| `design/` | Approved design direction and prototypes |
+| `labs/` | Test pages for audio, feel, input, render and frame measurement |
+| `public/fonts` | Local webfonts and their licence files |
+| `design/` | Approved design direction, screenshots and prototypes in `design/prototypes/` |
 | `docs/` | One document per area |
 
 ## Scripts
@@ -93,7 +95,7 @@ All music is synthesised in the browser with Web Audio, so there are no audio fi
 | `npm test` | Run the unit tests (about 10 seconds) |
 | `npm run test:stress` | Run the full engine stress test (200 seeds per density) |
 
-Small test pages for each area are served by `npm run dev`: `audio-lab.html`, `render-lab.html` and `input-lab.html`.
+Small test pages for each area are served by `npm run dev`: `labs/audio-lab.html`, `labs/render-lab.html`, `labs/input-lab.html`, `labs/feel-lab.html` and `labs/perf-lab.html`.
 
 ## Status
 

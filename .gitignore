@@ -230,3 +230,6 @@ node_modules/
 dist/
 *.tsbuildinfo
 coverage/
+
+# Tool state
+.impeccable/

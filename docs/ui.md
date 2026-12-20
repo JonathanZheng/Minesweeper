@@ -16,7 +16,7 @@ Start and Settings share the saved board difficulty. Relaxed (12% mines), Standa
 
 Board size sets the normal tile pitch from 24 to 96 CSS pixels, including the gap. Number size scales digits from 50% to 150% of the Warm design. Both sliders update the saved `boardLook` and preserve relative zoom. The defaults are 52 px and 100%.
 
-[Start](screenshots/look-start.png) · [Settings](screenshots/look-settings.png)
+[Start](screenshots/ui/look-start.png) · [Settings](screenshots/ui/look-settings.png)
 
 The versioned local storage key is `sweep.settings.v1`. Existing track and accent choices are imported when the key is absent. Invalid settings fall back to defaults. Blocked storage keeps session changes in memory.
 
@@ -26,4 +26,4 @@ The local storage key `sweep.history.v1` holds the 50 most recent completed runs
 
 The HUD sits above the board. Its four segments follow the audio beat, and the active segment is taller as well as brighter so colour is not the only cue. Digits are painted as glyphs with at least 4.5 to 1 contrast against the open tile on every theme. The hint label shows the point cost or indicates that the current hint is free to revisit. Lives, score and combo carry accessible labels. A polite live region reports changed scores, remaining lives and the current combo at most once per audio second during play. Game over announces the final score immediately and labels the final score in the results dialog as the score. Values in the results and history dialogs are grouped under labelled headings.
 
-[Keyboard HUD](screenshots/accessibility-hud.png) · [Game over results](screenshots/accessibility-game-over.png)
+[Keyboard HUD](screenshots/accessibility/accessibility-hud.png) · [Game over results](screenshots/accessibility/accessibility-game-over.png)

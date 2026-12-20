@@ -4,13 +4,13 @@
 
 **Recommendation.** Use Warm as the default, with ochre selected. The charcoal field gives the eyes a quiet place to rest. The score sits directly above the cursor's playing area. Four ticks mark the beat while the numbers stay still. The player can change the accent without relearning the number colours. Lunaria, Sounding and Opaline remain available as alternatives.
 
-[Home](warm-home.html) · [Board](warm-game.html) · [Settings](warm-settings.html) · [Run history](warm-history.html)
+[Home](prototypes/warm-home.html) · [Board](prototypes/warm-game.html) · [Settings](prototypes/warm-settings.html) · [Run history](prototypes/warm-history.html)
 
 ![Warm board, with the four beat meter above the field](screenshots/warm-game.png)
 
 ### Review the screens
 
-Open `design/warm-home.html` in the checkout. These four static pages share local styles, scripts and fonts. They work offline. The mine on the home screen carries the same four beat marks as the meter in play. Choose a track with the arrows and a mode with the pill control. Open the [accent popover](screenshots/warm-palette.png) from the circular palette button at top right. Its icon uses the current accent. The labelled native popover focuses the selected swatch, marked by a ring and a pressed state. Use Tab or arrow keys to navigate the five colours and Enter or Space to select. Selection, Escape and outside clicks dismiss it. Save the choice in local storage and pass it through local links for offline browsing.
+Open `design/prototypes/warm-home.html` in the checkout. These four static pages share local styles, scripts and fonts. They work offline. The mine on the home screen carries the same four beat marks as the meter in play. Choose a track with the arrows and a mode with the pill control. Open the [accent popover](screenshots/warm-palette.png) from the circular palette button at top right. Its icon uses the current accent. The labelled native popover focuses the selected swatch, marked by a ring and a pressed state. Use Tab or arrow keys to navigate the five colours and Enter or Space to select. Selection, Escape and outside clicks dismiss it. Save the choice in local storage and pass it through local links for offline browsing.
 
 The game screen always shows a fixed 120 BPM Hard mode example for comparison. Click the board to preview an impact. Pan the field under the centre cursor with the arrow keys. Escape opens Pause. The scores, history and board position are samples. The prototypes preview settings and movement without running the audio engine, saving runs, rebinding game inputs or vibrating the device.
 
@@ -51,7 +51,7 @@ Use 4 px spacing increments and 1 px hairlines. Keep fills flat. A 44 px circle 
 | Inter | 16 / 400, 14 / 500, 13 / 400 | Control names, actions and short explanations |
 | Inter | 12 / 600 | Group names with 0.15 em tracking |
 
-Use tabular figures for measurements, scores and rows of history. The two local variable fonts are [Space Grotesk](fonts/SpaceGrotesk-OFL.txt) and [Inter](fonts/Inter-OFL.txt), under the SIL Open Font License 1.1. The [Inter source](https://github.com/google/fonts/tree/main/ofl/inter) and [Space Grotesk source](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) are available upstream. Only the alternate Lunaria study uses [Fraunces](fonts/Fraunces-OFL.txt).
+Use tabular figures for measurements, scores and rows of history. The two local variable fonts are [Space Grotesk](../public/fonts/SpaceGrotesk-OFL.txt) and [Inter](../public/fonts/Inter-OFL.txt), under the SIL Open Font License 1.1. The [Inter source](https://github.com/google/fonts/tree/main/ofl/inter) and [Space Grotesk source](https://github.com/google/fonts/tree/main/ofl/spacegrotesk) are available upstream. Only the alternate Lunaria study uses [Fraunces](../public/fonts/Fraunces-OFL.txt).
 
 ### The field
 
@@ -66,7 +66,7 @@ Intersect horizontal and vertical CSS gradient masks on the viewport with `mask-
 - Use a solid 2 px ivory outline for the keyboard cursor. Deepen it to 3 px on keyboard focus. Preserve the underlying symbol or number. A hint has a dashed accent outline and an outlined four point star. Both indications can occupy one tile.
 - The flag has a notched end and upright mast. A hit replaces the cover with a burnt orange cell and a dark eight spoke mine. Remove one life, clear the combo and keep the crater visible. At zero lives show final score, revealed count, best combo and retry.
 - Omit the danger line in this static example. A stationary boundary would suggest a last row in an endless field. In live Hard mode the boundary advances on the bar.
-- Inspect the eight three columns left and two rows above centre at `warm-game.html?cell=28` or `?cell=36`. Both openings stay visible.
+- Inspect the eight three columns left and two rows above centre at `prototypes/warm-game.html?cell=28` or `?cell=36`. Both openings stay visible.
 
 ### Beat, input and motion
 
@@ -84,9 +84,9 @@ The three earlier studies share the same board controls and typed token structur
 
 | Study | Static prototype | Full size |
 | --- | --- | --- |
-| 1. Sounding | [Open the sonar study](prototype-1.html) | [1440 × 900](screenshots/sounding.png) |
-| 2. Lunaria | [Open the lunar chart](prototype-2.html) | [1440 × 900](screenshots/lunaria.png) |
-| 3. Opaline | [Open the glass study](prototype-3.html) | [1440 × 900](screenshots/opaline.png) |
+| 1. Sounding | [Open the sonar study](prototypes/prototype-1.html) | [1440 × 900](screenshots/sounding.png) |
+| 2. Lunaria | [Open the lunar chart](prototypes/prototype-2.html) | [1440 × 900](screenshots/lunaria.png) |
+| 3. Opaline | [Open the glass study](prototypes/prototype-3.html) | [1440 × 900](screenshots/opaline.png) |
 
 **Sounding** treats each reveal as a reading of the seabed. Fine depth contours and calibrated rails surround pressure moulded teal keys. The bevel catches light along the upper edge. Space Grotesk sets the widely spaced name and the high contrast figures. The palette pairs deep water `#062831` with petrol `#12606a`, lime `#c9f881` and shrimp `#ff936e`. The kick sends a thin wave out from the keyboard target. Higher notes leave a faint glow behind the numbers, while a cascade would travel outwards like a return echo. This gives the clearest local beat cue.
 

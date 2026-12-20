@@ -1,6 +1,6 @@
-import type { Cell } from "../contracts/board";
-import { createWorld } from "../engine";
-import { createBoardRenderer } from "./index";
+import type { Cell } from "../src/contracts/board";
+import { createWorld } from "../src/engine";
+import { createBoardRenderer } from "../src/render";
 
 export interface FrameMeasurement {
   width: number;

@@ -1,6 +1,6 @@
 # Board input
 
-Run `npm run dev` and open `/input-lab.html`. The sample number has one flagged neighbour. The log shows the latest action first.
+Run `npm run dev` and open `/labs/input-lab.html`. The sample number has one flagged neighbour. The log shows the latest action first.
 
 | Operation | Physical keys |
 | --- | --- |
