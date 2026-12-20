@@ -1,4 +1,5 @@
 import { dailyRun } from "./game/daily";
+import { recorder, playback, saveReplay, type Replay } from "./replay";
 import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
 import { createAudioEngine, TRACKS } from "./audio";
@@ -40,7 +41,11 @@ for (const event of ["pointerdown", "keydown"])
 
 setupSettings(audio);
 const tapHint = setupTapHint(el("tap-hint"));
-setupHistory(start);
+setupHistory(() => start());
+let recording: ReturnType<typeof recorder> | undefined;
+let lastRun: Replay | undefined;
+let player: ReturnType<typeof playback> | undefined;
+let started = 0;
 let nextAnnouncement = 0;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let feedback: ReturnType<typeof mountFeel> | undefined;
@@ -64,6 +69,7 @@ settings.subscribe((s) => {
 });
 setupSettingsMotion();
 function selectMode(next: BeatMode) {
+  recording?.mode(clock.now(), next);
   mode = next;
   game?.setMode(mode);
   el("mode").textContent = help[mode];
@@ -89,15 +95,17 @@ function update() {
   el("chain").innerHTML = "×" + s.chain.multiplier + "<small>" + s.chain.combo + " combo</small>";
   el("chain").ariaLabel = chainLabel(s.chain.multiplier, s.chain.combo);
   el("difficulty").textContent =
-    beatModeLabels[mode] +
-    (mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + tracks.track.name);
+    (player ? "Replay · " : "") + beatModeLabels[s.mode] +
+    (s.mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + tracks.track.name);
   el("feedback").textContent = s.feedback;
   renderer?.setHint(s.hint);
-  el("line").hidden = mode !== "hard";
+  el("line").hidden = s.mode !== "hard";
   const over = s.phase === "over";
   const paused = s.phase === "paused";
   el("overlay").hidden = !over && !paused;
   el("run").inert = over || paused;
+  el("replay").hidden = !over || !lastRun;
+  el("options").hidden = over || !!player;
   if (!over && !paused) return;
   el("heading").textContent = over ? "Game over" : "Paused";
   el("heading").parentElement!.setAttribute("aria-describedby", over ? "result" : "summary");
@@ -111,7 +119,7 @@ function update() {
     (s.cellsRevealed === 1 ? " cell" : " cells") +
     " · Best combo " +
     s.bestCombo;
-  el("keys").hidden = el("restart").hidden = el("options").hidden = over;
+  el("keys").hidden = el("restart").hidden = over;
   el("continue").textContent = over ? "Play again" : "Resume";
   if (paused) el("options").append(el("modes"), el("mode"));
   if (!el("overlay").contains(document.activeElement)) el("continue").focus();
@@ -122,6 +130,7 @@ function frame() {
   requestAnimationFrame(frame);
   tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
+  if (player?.advance(clock.now(), started, game)) update();
   if (clock.now() >= nextAnnouncement) {
     const { score, lives, chain: { multiplier, combo } } = game.state;
     const message = hudAnnouncement(score, lives, multiplier, combo);
@@ -129,7 +138,7 @@ function frame() {
     nextAnnouncement = clock.now() + 1;
   }
   const { active, cell } = input.cursor;
-  const cursor = active ? cell : null;
+  const cursor = !player && active ? cell : null;
   if (cursor !== lastCursor) {
     lastCursor = cursor;
     renderer.setCursor(cursor);
@@ -140,7 +149,7 @@ function frame() {
   el("ticks")
     .querySelectorAll("i")
     .forEach((tick, i) => tick.classList.toggle("active", !reduced && i === beat));
-  if (mode === "hard") {
+  if (game.state.mode === "hard") {
     const { centre, cellSize } = renderer.viewport;
     const y = board.clientHeight / 2 + (game.state.line - centre.y + 0.5) * cellSize;
     el("line").style.transform = "translateY(calc(" + y + "px - 100%))";
@@ -148,11 +157,14 @@ function frame() {
 }
 frame();
 clock.onBeat((tick) => {
+  if (player) return;
+  if (game?.state.phase === "playing") recording?.beat(clock.now(), tick);
   game?.beat(tick);
   if (mode === "hard" && game?.state.phase === "playing") update();
 });
 clock.onSection((name) => game?.bus.emit({ type: "section", name }));
 function dispose() {
+  player = recording = undefined;
   feedback?.dispose();
   feedback = undefined;
   input?.dispose();
@@ -170,7 +182,7 @@ function menu() {
   el("start").focus();
 }
 let daily = false;
-async function start(isDaily = false) {
+async function start(isDaily = false, replay?: Replay) {
   if (busy) return;
   daily = isDaily;
   const challenge = daily ? dailyRun(new Date()) : undefined;
@@ -181,15 +193,17 @@ async function start(isDaily = false) {
     el("links").inert = el("menu").inert = true;
     dispose();
     await audio.unlock();
-    await audio.loadTrack(tracks.track);
+    const track = TRACKS.find(t => t.name === replay?.track) ?? tracks.track;
+    await audio.loadTrack(track);
     await document.fonts.load("700 28px 'Space Grotesk'");
     const config = {
       ...DEFAULT_GAME_CONFIG,
-      beatMode: mode,
-      seed: challenge?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!,
+      beatMode: replay?.mode ?? mode,
+      seed: replay?.seed ?? challenge?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!,
       reducedMotion: feelOptions(settings.value, motion.matches).reducedMotion,
     };
-    const world = createWorld({ ...config, difficulty: settings.value.difficulty });
+    const difficulty = replay?.difficulty ?? settings.value.difficulty;
+    const world = createWorld({ ...config, difficulty });
     el("brand").hidden = el("links").hidden = el("menu").hidden = el("overlay").hidden = true;
     el("run").hidden = false;
     renderer = createBoardRenderer(world);
@@ -198,7 +212,11 @@ async function start(isDaily = false) {
     view.setLook(settings.value.boardLook);
     view.setReducedMotion(config.reducedMotion);
     await view.mount(board);
-    const run = createGame(world, clock, config);
+    if (replay) player = playback(replay, cell => {
+      view.setCursor(cell);
+      view.follow(cell);
+    });
+    const run = createGame(world, player ?? clock, config);
     game = run;
     feedback = mountFeel(
       board,
@@ -213,10 +231,12 @@ async function start(isDaily = false) {
       if (e.paused) audio.pause();
       update();
     });
-    const difficulty = settings.value.difficulty;
-    let started = 0;
+    const log: Replay = replay ?? { seed: config.seed, mode, difficulty, track: track.name, events: [] };
     run.bus.on("gameOver", (e) => {
-      finish({
+      lastRun = log;
+      recording = undefined;
+      if (!replay) saveReplay(log);
+      if (!replay) finish({
         date: new Date().toISOString(),
         track: tracks.track.name,
         mode: run.state.mode,
@@ -254,7 +274,9 @@ async function start(isDaily = false) {
       now: () => clock.now(),
       view: (c) => world.view(c),
       disabled: () => busy || run.state.phase !== "playing",
-      hint: () => {
+      hint: (at) => {
+        if (replay) return null;
+        recording?.hint(at);
         const cell = run.hint();
         update();
         return cell;
@@ -277,12 +299,17 @@ async function start(isDaily = false) {
     });
     input.onAction((a) => {
       if (a.type === "restart") return void start(daily);
+      if ("cell" in a) {
+        if (replay || run.state.phase !== "playing") return;
+        recording?.move(a, clock.grade(a.at));
+      }
       if (a.type === "reveal") tapHint.dismiss();
       run.act(a);
       update();
     });
     started = nextAnnouncement = clock.now();
-    el("ticks").ariaLabel = tracks.track.bpm + " BPM, four beats per bar";
+    if (!replay) recording = recorder(log, started);
+    el("ticks").ariaLabel = track.bpm + " BPM, four beats per bar";
     run.start();
     audio.start();
     update();
@@ -316,6 +343,7 @@ el("start").onclick = () => start();
 el("daily").onclick = () => start(true);
 el("restart").onclick = () => start(daily);
 el("continue").onclick = () => (game?.state.phase === "paused" ? resume() : start(daily));
+el("replay").onclick = () => start(daily, lastRun);
 el("home").onclick = () => {
   if (!busy) menu();
 };
