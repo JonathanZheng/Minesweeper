@@ -90,10 +90,8 @@ export function attachPointers(
     if (contact.consumed) return;
     if (!contact.dragged) {
       const mouse = contact.start.pointerType === "mouse" && !contact.panOnly;
-      const dist = distance(contact.start, event);
-      if (mouse) {
-        if (dist <= CLICK_SLOP_PX && event.timeStamp - contact.start.timeStamp <= CLICK_MAX_MS) return;
-      } else if (dist <= 5) return;
+      const shortClick = mouse && event.timeStamp - contact.start.timeStamp <= CLICK_MAX_MS;
+      if (distance(contact.start, event) <= (shortClick ? CLICK_SLOP_PX : 5)) return;
     }
     contact.dragged = true;
     clearTimeout(holdTimer);

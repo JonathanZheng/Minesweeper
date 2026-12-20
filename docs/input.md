@@ -36,7 +36,7 @@ Mouse clicks target the cell under the press even if camera follow or shake move
 
 ## Camera
 
-Subscribe separately with `onView`. A mouse press counts as a click while it stays within 14 CSS pixels of the press point and lasts at most 300 ms. Crossing either limit cancels the click. The first pan includes the full displacement from the press point. Touch drags and presses that dismiss the menu still pan beyond five CSS pixels. Wheel scrolling sends the opposite of scroll deltas. Subtract pan deltas divided by cell size from the viewport centre. Control or Command plus wheel and two contact pinches send a zoom factor and client anchor. Multiply cell size by the factor or restore the initial size for `resetZoom`. Adjust the centre to keep the world point under the anchor fixed, then call `setViewport`. The lab demonstrates this transform.
+Subscribe separately with `onView`. A mouse press within five CSS pixels of the press point clicks at any duration. For the first 300 ms, the allowance expands to 14 CSS pixels. Moving or releasing beyond the current allowance starts a pan and cancels the click. The first pan includes the full displacement from the press point. Touch drags and presses that dismiss the menu still pan beyond five CSS pixels. Wheel scrolling sends the opposite of scroll deltas. Subtract pan deltas divided by cell size from the viewport centre. Control or Command plus wheel and two contact pinches send a zoom factor and client anchor. Multiply cell size by the factor or restore the initial size for `resetZoom`. Adjust the centre to keep the world point under the anchor fixed, then call `setViewport`. The lab demonstrates this transform.
 
 ## Diagnosing missed clicks
 

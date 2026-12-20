@@ -151,12 +151,13 @@ it("distinguishes clicks, button combinations, context menus and drag", () => {
 it.each([
   { ms: 100, dx: 9, clicks: true },
   { ms: 100, dx: 20, clicks: false },
+  { ms: 400, dx: 2, clicks: true },
   { ms: 400, dx: 9, clicks: false },
   { ms: 300, dx: 14, clicks: true },
 ])("handles a $ms ms mouse press moving $dx px", ({ ms, dx, clicks }) => {
   const { fire, actions, views } = setup();
   fire("pointerdown", { timestamp: 100 });
-  fire("pointermove", { timestamp: 150, clientX: 19 });
+  fire("pointermove", { timestamp: 150, clientX: 10 + Math.min(dx, 9) });
   expect(views).toEqual([]);
   fire("pointermove", { timestamp: 175, clientX: 10 + dx });
   if (dx > 14) expect(views).toHaveLength(1);
@@ -533,13 +534,13 @@ it("clamps the menu inside the viewport and flips below when there is no room ab
   }
 });
 
-it("ignores a long mouse press without opening the menu", () => {
+it("leaves desktop mouse bindings unchanged and does not open the menu", () => {
   const { fire, actions } = setup();
   fire("pointerdown", { timestamp: 100 });
   vi.advanceTimersByTime(600);
   fire("pointerup", { timestamp: 700 });
   expect(menuRoot().hidden).toBe(true);
-  expect(actions).toEqual([]);
+  expect(actions.map(a => a.type)).toEqual(["reveal"]);
 });
 
 // Seed 1 has adjacent twos sharing two mines. Only the lower two borders a safe hidden cell.
