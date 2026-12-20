@@ -11,6 +11,7 @@ export function setupPalette(root: HTMLElement, select: (accent: WarmAccent) => 
     open = next;
     toggle.setAttribute("aria-expanded", String(open));
     panel.hidden = !open;
+    if (open) panel.scrollIntoView?.({ block: "nearest" });
   }
   function selected() {
     return swatches.find((button) => button.getAttribute("aria-pressed") === "true");
