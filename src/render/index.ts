@@ -1,6 +1,6 @@
 import { Application, Container, Sprite, type Texture } from "pixi.js";
 import { CHUNK_SIZE, type CellView, type Cell, type World } from "../contracts/board";
-import type { BoardRenderer, Viewport } from "../contracts/render";
+import type { BoardRenderer, FeelView, Viewport } from "../contracts/render";
 import { warmTheme, type WarmAccent } from "../ui/tokens";
 import { BASE_SIZE, clampSize, pick, visible, zoomAt } from "./camera";
 import { Chunks } from "./chunks";
@@ -37,7 +37,7 @@ export function createChunks(world: World, field: Container, lookup: (state: Cel
   });
 }
 
-export function createBoardRenderer(world: World): BoardRenderer & {
+export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
   setAccent(name: WarmAccent): void;
   panBy(dxPx: number, dyPx: number): void;
   zoomBy(clientX: number, clientY: number, factor: number): void;
@@ -190,6 +190,9 @@ export function createBoardRenderer(world: World): BoardRenderer & {
 
   return {
     mount, setViewport,
+    setShakeOffset(x, y) {
+      if (app) app.canvas.style.translate = x || y ? x + "px " + y + "px" : "";
+    },
     get viewport() { return view; },
     pickCell(x, y) {
       return app ? pick(view, app.canvas.getBoundingClientRect(), x, y, app.screen.width, app.screen.height) : null;

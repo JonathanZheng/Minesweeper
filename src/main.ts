@@ -1,3 +1,4 @@
+import { mountFeel } from "./feel/mount";
 import { createAudioEngine, TRACKS } from "./audio";
 import { DEFAULT_GAME_CONFIG, type BeatMode } from "./contracts/events";
 import { createWorld } from "./engine";
@@ -141,7 +142,13 @@ clock.onBeat((tick) => {
   if (mode === "hard" && game?.state.phase === "playing") update();
 });
 clock.onSection((name) => game?.bus.emit({ type: "section", name }));
+let detachFeel: (() => void) | undefined;
+function attachFeel(run: ReturnType<typeof createGame>, view: ReturnType<typeof createBoardRenderer>) {
+  detachFeel = mountFeel(board, view, run.bus, () => clock.now(), () => run.state.chain.perfect).dispose;
+}
 function dispose() {
+  detachFeel?.();
+  detachFeel = undefined;
   input?.dispose();
   renderer?.dispose();
   lastCursor = null;
@@ -181,6 +188,7 @@ async function start() {
     await view.mount(board);
     const run = createGame(world, clock, config);
     game = run;
+    attachFeel(run, view);
     run.bus.on("paused", (e) => {
       if (e.paused) audio.pause();
       update();

@@ -40,3 +40,9 @@ export interface FeelLayer {
   flash(color: string, durationMs: number): void;
   setReducedMotion(reduced: boolean): void;
 }
+
+/** Temporary CSS pixel translation, independent of logical camera position. */
+export interface FeelView {
+  readonly viewport: Viewport;
+  setShakeOffset(x: number, y: number): void;
+}
