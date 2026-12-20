@@ -36,7 +36,7 @@ Mouse clicks target the cell under the press even if camera follow or shake move
 
 ## Camera
 
-Subscribe separately with `onView`. Dragging beyond five CSS pixels cancels the click and pans by content displacement. Wheel scrolling sends the opposite of scroll deltas. Subtract pan deltas divided by cell size from the viewport centre. Control or Command plus wheel and two contact pinches send a zoom factor and client anchor. Multiply cell size by the factor or restore the initial size for `resetZoom`. Adjust the centre to keep the world point under the anchor fixed, then call `setViewport`. The lab demonstrates this transform.
+Subscribe separately with `onView`. A mouse press counts as a click while it stays within 14 CSS pixels of the press point and lasts at most 300 ms. Crossing either limit cancels the click. The first pan includes the full displacement from the press point. Touch drags and presses that dismiss the menu still pan beyond five CSS pixels. Wheel scrolling sends the opposite of scroll deltas. Subtract pan deltas divided by cell size from the viewport centre. Control or Command plus wheel and two contact pinches send a zoom factor and client anchor. Multiply cell size by the factor or restore the initial size for `resetZoom`. Adjust the centre to keep the world point under the anchor fixed, then call `setViewport`. The lab demonstrates this transform.
 
 ## Diagnosing missed clicks
 
@@ -49,6 +49,6 @@ at startup. Logs stay in the console.
 - `t` is milliseconds from the browser performance time origin. Gameplay still uses audio time.
 - `down` records the button and client coordinates. `blocked` names the event and the condition that rejected it.
 - `lostpointercapture` can occur after a normal release. Between down and up it can indicate interrupted capture. `pointercancel` ends the contact.
-- `up click` gives the chosen board cell. Other releases show a missing contact, a blocked event, a missing cell or a swallowed gesture with drag, pan and consumption flags.
+- `up click` gives the chosen board cell. Both `up click` and `up swallowed` include press duration (`ms`) and release distance from the press point (`dist`, in CSS pixels). Other releases show a missing contact, a blocked event, a missing cell or a swallowed gesture with drag, pan and consumption flags.
 - `emit` shows each input action, including individual easy flags. `act` shows the game phase on receipt. `result` gives the flag change or counts of opened cells and mines. `noop` means nothing changed.
 - Compare blur, focus and visibility changes with the press. Where supported, `longtask` gives the start time and duration of main thread tasks over 50 ms. These entries can arrive after the events they overlap.

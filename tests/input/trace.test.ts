@@ -45,9 +45,11 @@ it("traces a click through capture loss and a swallowed drag with the query enab
   });
   input.setCellPicker(() => ({ x: 3, y: 4 }));
   function fire(type: string, clientX = 10) {
-    board.dispatchEvent(Object.assign(new MouseEvent(type, { clientX, clientY: 5 }), {
+    const event = Object.assign(new MouseEvent(type, { clientX, clientY: 5 }), {
       pointerType: "mouse", pointerId: 1,
-    }));
+    });
+    Object.defineProperty(event, "timeStamp", { value: type === "pointerup" ? 212 : 100 });
+    board.dispatchEvent(event);
   }
   fire("pointerdown");
   fire("lostpointercapture");
@@ -56,7 +58,7 @@ it("traces a click through capture loss and a swallowed drag with the query enab
   fire("pointerup", 80);
   input.dispose();
   expect(log.mock.calls.map(([line]) => line.replace(/^\[trace\] t=\d+\.\d /, ""))).toEqual([
-    "down btn=0 x=10 y=5", "lostpointercapture", "up click cell=3,4", "emit reveal cell=3,4",
-    "down btn=0 x=10 y=5", "up swallowed dragged=true panOnly=false consumed=false",
+    "down btn=0 x=10 y=5", "lostpointercapture", "up click cell=3,4 ms=112 dist=0.0", "emit reveal cell=3,4",
+    "down btn=0 x=10 y=5", "up swallowed dragged=true ms=112 dist=70.0 panOnly=false consumed=false",
   ]);
 });
