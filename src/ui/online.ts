@@ -8,13 +8,13 @@ export function setupPosting() {
   const hint = document.getElementById("name-error")!;
   field.value = typeof stored.name === "string" ? stored.name : "";
   toggle.checked = stored.enabled === true && validName(field.value);
-  function update() {
+  function update(event: Event) {
     const invalid = !validName(field.value);
     const showError = invalid && (toggle.checked || !!field.value);
     if (invalid) toggle.checked = false;
     field.setAttribute("aria-invalid", String(showError));
     hint.hidden = !showError;
-    if (showError) field.focus();
+    if (showError && event.currentTarget === toggle) field.focus();
     field.value = field.value.trim();
     save(key, { enabled: toggle.checked, name: invalid ? "" : field.value });
   }
