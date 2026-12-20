@@ -1,0 +1,189 @@
+/* Lunaria. Keep these public names in sync with tokens.ts. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("../../design/fonts/Fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("../../design/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+:root {
+  --base: #101925;
+  --ink: #faf0d9;
+  --sub: #c5c5bd;
+  --accent: #f6ca81;
+  --rule: #85745c;
+  --veil: #cfb58012;
+  --grid: #293340;
+  --open: #152231;
+  --cover: linear-gradient(155deg, #314963, #263a50);
+  --hover: #48637d;
+  --point: #91a6b478;
+  --flag: linear-gradient(145deg, #494842, #393844);
+  --cursor: linear-gradient(145deg, #8a673d, #534534);
+  --focus: #fff4c5;
+  --hint: #204548;
+  --safe: #9cf2d2;
+  --life: #ff9986;
+  --spent: #dcc6b9;
+  --burst: #6c302f;
+  --hit: #ffc2a6;
+  --danger: #ff806e;
+  --wash: #ef6d5920;
+  --one: #97ccf8;
+  --two: #85dec3;
+  --three: #ffab8e;
+  --four: #dfbafa;
+  --five: #ffd57e;
+  --six: #7be6f2;
+  --seven: #ff9dbb;
+  --eight: #f9efd5;
+
+  --font-display: "Fraunces", serif;
+  --font-ui: "Space Grotesk", sans-serif;
+  --size-label: 12px;
+  --size-key: 13px;
+  --size-legend: 14px;
+  --size-body: 15px;
+  --size-multiplier: 22px;
+  --size-number: 28px;
+  --size-score: 32px;
+  --size-heading: 34px;
+  --size-brand: 38px;
+  --weight-display: 450;
+  --weight-body: 500;
+  --weight-key: 550;
+  --weight-label: 650;
+  --weight-number: 700;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --tile-size: 62.4px;
+  --tile-inset: 1px;
+  --control-size: 44px;
+  --radius-tile: 4px;
+  --radius-key: 5px;
+  --radius-button: 6px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+  --shadow-tile: inset 0 1px #ffffff25, inset 0 0 0 1px #8498aa30, inset 0 -3px #182738;
+  --shadow-focus: inset 0 0 0 2px var(--base), 0 0 13px #ffe69c70;
+  --shadow-panel: 0 18px 100px #0007;
+
+  /* Override with the current track period, including the ms unit. */
+  --beat-ms: 500ms;
+  --duration-hover: 80ms;
+  --duration-reveal: 120ms;
+  --duration-control: 180ms;
+  --duration-impact: 240ms;
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --ease-control: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --shake-distance: 5px;
+  --meter-scale: 0.59;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --shake-distance: 0px;
+    --meter-scale: 1;
+    --duration-impact: 0ms;
+    --duration-reveal: 0ms;
+  }
+}
+
+[data-reduced-motion="true"] {
+  --shake-distance: 0px;
+  --meter-scale: 1;
+  --duration-impact: 0ms;
+  --duration-reveal: 0ms;
+}
+
+:root[data-theme="sounding"] {
+  --base: #062831;
+  --ink: #e1fff3;
+  --sub: #aad1c7;
+  --accent: #c9f881;
+  --rule: #4c807d;
+  --veil: #8bd9cc12;
+  --grid: #0f414c;
+  --open: #082f39;
+  --cover: linear-gradient(165deg, #12606a, #0e4854);
+  --hover: #26818a;
+  --point: #6baea9;
+  --flag: linear-gradient(165deg, #12606a, #0e4854);
+  --cursor: #425f42;
+  --focus: #ecffa4;
+  --hint: #0e4854;
+  --safe: #83f7ff;
+  --life: #fe9477;
+  --spent: #c6d8c3;
+  --burst: #74362a;
+  --hit: #ffddbc;
+  --danger: #ff936e;
+  --wash: #fa84522b;
+  --one: #90eafa;
+  --two: #9af6bd;
+  --three: #ffae88;
+  --four: #e1c3ff;
+  --five: #f7dc81;
+  --six: #68fff0;
+  --seven: #fdb5df;
+  --eight: #eefff8;
+  --font-display: var(--font-ui);
+  --weight-display: 700;
+  --tile-inset: 1.8px;
+  --radius-tile: 6px;
+  --shadow-tile: inset 0 1px #86ded24a, inset 0 0 0 1px #34727d, inset 0 -3px #0a3b47;
+  --shadow-focus: inset 0 0 0 2px #062831;
+}
+
+:root[data-theme="opaline"] {
+  --base: #e4eee9;
+  --ink: #162c39;
+  --sub: #3d5862;
+  --accent: #ae3713;
+  --rule: #51686b60;
+  --veil: #ffffff66;
+  --grid: #98afad7a;
+  --open: #f4f8ed;
+  --cover: linear-gradient(150deg, #fcffffaa, #c1e2de40 52%, #eefffdaa);
+  --hover: #fff;
+  --point: #49748399;
+  --flag: linear-gradient(150deg, #fff5dc, #ffbd94);
+  --cursor: #ff9464;
+  --focus: #172f40;
+  --hint: #90dfc9;
+  --safe: #065755;
+  --life: #c84420;
+  --spent: #335368;
+  --burst: #ae341b;
+  --hit: #ffffff;
+  --danger: #b83613;
+  --wash: #df4e1724;
+  --one: #115388;
+  --two: #04604f;
+  --three: #ab320f;
+  --four: #703970;
+  --five: #81490a;
+  --six: #14606c;
+  --seven: #912955;
+  --eight: #182430;
+  --font-display: var(--font-ui);
+  --weight-display: 700;
+  --tile-inset: 2px;
+  --radius-tile: 12px;
+  --shadow-tile: inset 1px 2px 1px #ffffffdc, inset -1px -2px 2px #648b9652, inset 0 -5px 9px #fcffffa6, 0 2px 4px #486b793b;
+  --shadow-focus: inset 0 0 0 2px #e4eee9;
+}
