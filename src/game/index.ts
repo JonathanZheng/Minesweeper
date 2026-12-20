@@ -20,7 +20,7 @@ export function createGame(world: World, clock: Pick<BeatClock, "grade">, config
     line: world.origin.y - 6,
     feedback: "",
   };
-  let lastBar = 0;
+  let lastBar: number | null = null;
   function score(delta: number) {
     state.score += delta;
     bus.emit({ type: "scoreChanged", score: state.score, delta });
@@ -49,7 +49,7 @@ export function createGame(world: World, clock: Pick<BeatClock, "grade">, config
   function beat(tick: BeatTick) {
     if (state.phase !== "playing") return;
     bus.emit({ type: "beat", tick });
-    const bars = tick.bar - lastBar;
+    const bars = lastBar === null ? 0 : tick.bar - lastBar;
     lastBar = tick.bar;
     if (state.mode !== "hard") return;
     for (let i = 0; i < bars && state.lives; i++) {

@@ -23,7 +23,7 @@ Change modes in Pause. Switching clears timing streaks and keeps score, lives, h
 
 * Easy follows the music visually. Only base, extra cells and hint-free bonuses score.
 * Medium grades successful reveals and chords using BeatClock.grade at the input audio timestamp. Off-beat moves still open cells and earn base and extra cell points. They break the timing chain. Flags, ignored moves and waiting do not change the chain.
-* Hard adds a horizontal line starting six rows above the origin or last successful action. Each new musical bar moves it down one row, including skipped bars. Reveal or chord farther down to keep ahead. The action target sets your position. Panning and cursor movement do not count. At a bar boundary, if the line reaches or passes your row you lose a life and the line resets six rows above you.
+* Hard adds a horizontal line starting six rows above the origin or last successful action. Each new musical bar moves it down one row, including skipped bars. The first playing beat only sets the bar reference, so starting mid-bar does not advance the line. Reveal or chord farther down to keep ahead. The action target sets your position. Panning and cursor movement do not count. At a bar boundary, if the line reaches or passes your row you lose a life and the line resets six rows above you.
 
 ## Scoring
 
