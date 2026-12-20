@@ -21,6 +21,9 @@ function setup() {
   });
   const context = {
     currentTime: 1, sampleRate: 8000, baseLatency: 0, outputLatency: 0,
+    state: "running",
+    suspend: vi.fn(async () => { context.state = "suspended"; }),
+    resume: vi.fn(async () => { context.state = "running"; }),
     get destination() { return node(); },
     createGain: vi.fn(() => ({ ...node(), gain: parameter() })),
     createOscillator: vi.fn(source),
@@ -128,4 +131,72 @@ it("rejects an unknown preset, invalid tempo and unsupported meter without chang
   expect(engine.clock.bpm).toBe(TRACKS[0]!.bpm);
   await engine.loadTrack(track);
   expect(engine.clock.bpm).toBe(track.bpm);
+});
+
+it.each([1, 1234, 3600000])("preserves fractional beats across a %i ms pause", async duration => {
+  const { context, engine, starts } = setup();
+  const beats: number[] = [];
+  engine.clock.onBeat(tick => beats.push(tick.beat));
+  engine.start();
+  const frame = () => vi.mocked(requestAnimationFrame).mock.lastCall![0](0);
+  const origin = starts[0]!;
+  const period = 60 / engine.clock.bpm;
+  function advance(seconds: number) {
+    if (context.state === "running") context.currentTime += seconds;
+    frame();
+  }
+  advance(origin + period * 0.75 - context.currentTime);
+  const now = engine.clock.now();
+  const grade = engine.clock.grade(now);
+  engine.pause();
+  vi.advanceTimersByTime(duration);
+  advance(duration / 1000);
+  expect(engine.clock.now()).toBe(now);
+  expect(engine.clock.grade(engine.clock.now())).toEqual(grade);
+  expect(engine.clock.beatPosition()).toBeCloseTo(0.75);
+  expect(beats).toEqual([0]);
+  await engine.resume();
+  expect(engine.clock.beatPosition()).toBeCloseTo(0.75);
+  advance(period * 0.24);
+  expect(beats).toEqual([0]);
+  advance(period * 0.02);
+  frame();
+  advance(period);
+  expect(beats).toEqual([0, 1, 2]);
+});
+
+it("ignores redundant transitions and drops effects during pause and resume", async () => {
+  const { engine, context, starts } = setup();
+  engine.start();
+  await engine.resume();
+  engine.pause();
+  engine.pause();
+  starts.length = 0;
+  engine.playSfx("flag");
+  const pending = engine.resume();
+  engine.playSfx("uiMove", { quantise: "none" });
+  await Promise.all([pending, engine.resume()]);
+  await engine.resume();
+  expect(context.suspend).toHaveBeenCalledOnce();
+  expect(context.resume).toHaveBeenCalledOnce();
+  expect(starts).toEqual([]);
+  engine.playSfx("flag");
+  expect(starts.length).toBeGreaterThan(0);
+});
+
+it("keeps a new pause active when a previous resume settles", async () => {
+  const { engine, context, starts } = setup();
+  engine.start();
+  engine.pause();
+  const pending = engine.resume();
+  engine.pause();
+  await pending;
+  starts.length = 0;
+  engine.playSfx("flag");
+  expect(starts).toEqual([]);
+  expect(context.state).toBe("suspended");
+  engine.stop();
+  expect(context.state).toBe("running");
+  engine.playSfx("flag");
+  expect(starts.length).toBeGreaterThan(0);
 });

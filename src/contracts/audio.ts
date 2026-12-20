@@ -88,6 +88,10 @@ export interface AudioEngine {
   unlock(): Promise<void>;
   loadTrack(meta: TrackMeta): Promise<void>;
   start(): void;
+  /** Freeze music and grading time. Effects requested while paused are discarded. */
+  pause(): void;
+  /** Continue from the paused beat, or do nothing if playback is already active. */
+  resume(): Promise<void>;
   stop(): void;
   playSfx(name: SfxName, options?: SfxOptions): void;
   /** 0 calm to 1 danger. Drives layer mixing. */

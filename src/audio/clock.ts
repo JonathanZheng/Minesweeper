@@ -17,6 +17,7 @@ export function sectionAt(track: TrackMeta, bar: number) {
 export class Transport implements BeatClock {
   private origin = 0;
   private playing = false;
+  private frozenTime?: number;
   private nextBeat = 0;
   private section?: SectionName;
   private beats = new Set<(tick: BeatTick) => void>();
@@ -40,7 +41,16 @@ export class Transport implements BeatClock {
     this.origin = 0;
   }
 
+  pause() {
+    this.frozenTime = this.now();
+  }
+
+  resume() {
+    this.frozenTime = undefined;
+  }
+
   now() {
+    if (this.frozenTime !== undefined) return this.frozenTime;
     // The device is playing samples rendered a little earlier.
     return this.context.currentTime - (this.context.outputLatency || this.context.baseLatency || 0);
   }
