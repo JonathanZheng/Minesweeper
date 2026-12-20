@@ -37,7 +37,7 @@ export function setupSettings(audio: AudioEngine) {
     };
   }
   el("back").onclick = () => dialog.close();
-  for (const input of dialog.querySelectorAll("input")) {
+  for (const input of dialog.querySelectorAll<HTMLInputElement>("input[name]")) {
     const key = input.name;
     const lookKey = key === "tileSize" || key === "numberScale" ? key : null;
     if (lookKey) {

@@ -94,3 +94,21 @@
   font-family: var(--font-ui);
   white-space: nowrap;
 }
+#history-data:has(#local-chart[hidden]) {
+  grid-template-columns: minmax(0, 640px);
+  justify-content: center;
+}
+#board-table {
+  max-height: 390px;
+  overflow: auto;
+}
+#board-rows th {
+  overflow-wrap: anywhere;
+}
+#post-info, #name-error, #post-status {
+  font-size: 14px;
+  color: var(--sub);
+}
+#display-name {
+  cursor: text;
+}
