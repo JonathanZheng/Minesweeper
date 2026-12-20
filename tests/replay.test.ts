@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createWorld } from "../src/engine";
 import { createGame } from "../src/game";
+import { START_BANK_SECONDS } from "../src/game/bank";
 import { DEFAULT_GAME_CONFIG } from "../src/contracts/events";
 import { playback, recorder, saveReplay, type Replay } from "../src/replay";
 
@@ -49,13 +50,13 @@ it("reproduces a completed run after serialization and a late frame", () => {
 
 it("ends an idle replay on the recorded timeout with all lives left", () => {
   const log: Replay = { seed: 42, mode: "medium", difficulty: "standard", track: "test", events: [] };
-  recorder(log, 10).timeout(68);
+  recorder(log, 10).timeout(10 + START_BANK_SECONDS);
   const player = playback(log, () => {});
   const game = createGame(createWorld(DEFAULT_GAME_CONFIG), player);
   game.start(100);
-  player.advance(157, 100, game);
-  expect(game.state).toMatchObject({ phase: "playing", seconds: 60 });
-  player.advance(158, 100, game);
+  player.advance(100 + START_BANK_SECONDS - 1, 100, game);
+  expect(game.state).toMatchObject({ phase: "playing", seconds: START_BANK_SECONDS });
+  player.advance(100 + START_BANK_SECONDS, 100, game);
   expect(game.state).toMatchObject({ phase: "over", seconds: 0, lives: 3 });
 });
 

@@ -4,6 +4,10 @@ import { TRACKS } from "../../src/audio/tracks";
 import { createWorld, inspectMineForTest } from "../../src/engine";
 import { DEFAULT_GAME_CONFIG } from "../../src/contracts/events";
 import { createGame } from "../../src/game";
+import {
+  DRAIN_GROWTH_PER_MINUTE, HARD_DRAIN_FACTOR, MAX_BANK_SECONDS, MINE_PENALTY_SECONDS,
+  ON_BEAT_SECONDS, PER_EXTRA_CELL_SECONDS, REVEAL_SECONDS, START_BANK_SECONDS,
+} from "../../src/game/bank";
 import { initialChain, scoreMove } from "../../src/game/scoring";
 
 function setup() {
@@ -113,18 +117,18 @@ it("drains by active audio time and skips the pause gap", () => {
   const { state, advance, pause } = setup();
   pause(true, 11);
   advance(101);
-  expect(state.seconds).toBeCloseTo(60 - 10 - 100 / 1200);
+  expect(state.seconds).toBeCloseTo(START_BANK_SECONDS - 10 - 10 ** 2 * DRAIN_GROWTH_PER_MINUTE / 120);
   pause(false, 101);
-  advance(121);
-  expect(state.seconds).toBeCloseTo(29.25);
+  advance(106);
+  expect(state.seconds).toBeCloseTo(START_BANK_SECONDS - 15 - 15 ** 2 * DRAIN_GROWTH_PER_MINUTE / 120);
 });
 
 it("ends once before a late reveal even with lives remaining", () => {
   const { state, safe, advance, bus } = setup();
   const end = vi.fn();
   bus.on("gameOver", end);
-  safe(61);
-  advance(90);
+  safe(1 + START_BANK_SECONDS);
+  advance(1 + MAX_BANK_SECONDS);
   expect(state).toMatchObject({ phase: "over", lives: 3, seconds: 0, score: 0 });
   expect(end).toHaveBeenCalledTimes(1);
 });
@@ -134,18 +138,18 @@ it("applies Hard drain independently of frame cadence", () => {
   const hard = setup();
   hard.setMode("hard");
   hard.advance(11);
-  hard.advance(31);
-  normal.advance(31);
-  expect(60 - hard.state.seconds).toBeCloseTo((60 - normal.state.seconds) * 1.35);
+  hard.advance(16);
+  normal.advance(16);
+  expect(START_BANK_SECONDS - hard.state.seconds).toBeCloseTo((START_BANK_SECONDS - normal.state.seconds) * HARD_DRAIN_FACTOR);
 });
 
 it("refills safe openings and caps the bank and multiplier in Easy", () => {
   const { safe, state, setMode } = setup();
   setMode("soft");
   safe();
-  expect(state.seconds).toBeCloseTo(61.5 + (state.cellsRevealed - 1) * 0.15);
-  for (let i = 0; i < 25; i++) safe();
-  expect(state.seconds).toBe(90);
+  expect(state.seconds).toBeCloseTo(START_BANK_SECONDS + REVEAL_SECONDS + (state.cellsRevealed - 1) * PER_EXTRA_CELL_SECONDS);
+  for (let i = 0; i < Math.max(8, Math.ceil((MAX_BANK_SECONDS - START_BANK_SECONDS) / REVEAL_SECONDS)); i++) safe();
+  expect(state.seconds).toBe(MAX_BANK_SECONDS);
   expect(state.chain.multiplier).toBe(3);
 });
 
@@ -159,7 +163,7 @@ it("keeps the bank unchanged when placing or removing flags across the frontier"
       for (const kind of ["flagged", "hidden"]) {
         act({ type: "flag", cell, at: 1 });
         expect(world.view(cell).kind).toBe(kind);
-        expect(state.seconds).toBe(60);
+        expect(state.seconds).toBe(START_BANK_SECONDS);
       }
     }
   }
@@ -195,10 +199,10 @@ it("adds the same flat beat reward at triple score and keeps off-beat combos", (
 it("adds beat time once and deducts a mine penalty", () => {
   const { state, world, safe, act } = setup();
   safe();
-  expect(state.seconds).toBeCloseTo(61.75 + (state.cellsRevealed - 1) * 0.15);
+  expect(state.seconds).toBeCloseTo(START_BANK_SECONDS + REVEAL_SECONDS + ON_BEAT_SECONDS + (state.cellsRevealed - 1) * PER_EXTRA_CELL_SECONDS);
   const before = state.seconds;
   const mine = Array.from({ length: 441 }, (_, i) => ({ x: i % 21 - 10, y: Math.floor(i / 21) - 10 }))
     .find(cell => inspectMineForTest(world, cell))!;
   act({ type: "reveal", cell: mine, at: 1 });
-  expect(state.seconds).toBeCloseTo(before - 10);
+  expect(state.seconds).toBeCloseTo(before - MINE_PENALTY_SECONDS);
 });

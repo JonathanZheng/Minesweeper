@@ -45,10 +45,10 @@ Open the address that Vite prints. Pick a track and a mode, then choose New run.
 ## Beat modes and scoring
 
 - **Easy** uses the standard time bank without timing bonuses.
-- **Medium** adds 5 points and 0.25 seconds for openings within 90 ms of the beat.
+- **Medium** adds 5 points and 0.2 seconds for openings within 90 ms of the beat.
 - **Hard** uses Medium scoring and drains time 35% faster.
 
-The bank starts at 60 seconds and drains faster as you play. See [game rules](docs/game.md) for refills, penalties and scoring.
+The bank starts at 30 seconds and holds up to 45. Drain starts at one second per second and increases by 0.15 per active minute, so an idle Medium run lasts about 29 seconds. A safe reveal adds 0.8 seconds, a safe chord adds 1.2 and each extra cell adds 0.08. A mine costs 8 seconds. See [game rules](docs/game.md) for refills, penalties and scoring.
 
 ## Tracks
 
