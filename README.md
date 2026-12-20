@@ -2,7 +2,7 @@
 
 An endless Minesweeper that you play to the beat. The board never ends, every move is graded against the music, and there is always a provably safe move nearby, so you never have to guess.
 
-![Game board with the heads up display](docs/screenshots/game/game-hud.png)
+![Game board with the heads up display](docs/screenshots/history/hud-1440.png)
 
 ## What makes it different
 
@@ -99,11 +99,15 @@ Small test pages for each area are served by `npm run dev`: `labs/audio-lab.html
 
 ## Status
 
-Playable today: the infinite board, music and beat scoring, lives, hints, pause and restart.
+Merged:
+- Audio, engine, input, renderer and the game loop.
+- Feel layer, start and settings, board difficulty, board look and run history.
+- Accessibility, performance and deploy.
+- Easy dig and flag, settings motion, long press menu and tap hint.
 
-In progress: a full start screen and settings with key rebinding, screen shake and beat pulses, and board difficulty presets.
+The game is playable in the browser. The feel layer has lab coverage and automated checks, but playing with sound has not been playtested.
 
-Planned: run history and personal bests, board size and number size settings, picking your own song, then desktop and Android builds.
+Planned: bring your own track or connect a music app, adaptive music layers and biomes, daily seeded runs and a leaderboard, replays and shareable clips, a theme system, contract follow-ups, desktop and Android builds.
 
 ## Contributing
 
