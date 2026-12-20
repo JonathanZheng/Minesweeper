@@ -3,13 +3,15 @@ import { CHUNK_SIZE, type Cell, type CellView, type RevealOutcome, type World, t
 import { cellKey, neighbours } from "./coordinates";
 import { readConstraints, singleCellRules, solveFrontier, type Deductions, type SolverView } from "./solver";
 import { canCommitMines, MINE, SAFE, seededFraction, UNDECIDED } from "./terrain";
+import { boardDifficultyPresets } from "./difficulty";
+
+export { boardDifficultyLabels, boardDifficultyPresets } from "./difficulty";
 
 const HIDDEN = 0;
 const FLAGGED = 1;
 const EXPLODED = 2;
 const REVEALED = 3;
 const CASCADE_LIMIT = 4096;
-const CASCADE_RADIUS = 8;
 const HINT_RADIUS = 12;
 const CHUNK_AREA = CHUNK_SIZE * CHUNK_SIZE;
 
@@ -44,8 +46,13 @@ class ChunkedWorld implements World, SolverView {
   private committedMines = 0;
   private hint: Cell = this.origin;
 
+  private readonly preset: typeof boardDifficultyPresets[keyof typeof boardDifficultyPresets];
+
   constructor(config: WorldConfig) {
-    this.config = Object.freeze({ ...config });
+    const difficulty = config.difficulty ?? "standard";
+    this.preset = boardDifficultyPresets[difficulty];
+    const density = difficulty === "standard" ? config.density : this.preset.density;
+    this.config = Object.freeze({ ...config, density });
     this.revealCell(this.origin, this.origin, CASCADE_LIMIT, 2);
     this.ensureMove(this.origin);
   }
@@ -105,7 +112,7 @@ class ChunkedWorld implements World, SolverView {
     const debt = this.config.density * this.committedCount - this.committedMines;
     const probability = Math.max(0, Math.min(0.9, this.config.density + debt / 24));
     const mine = !forceSafe && seededFraction(this.config.seed, clue) < probability &&
-      canCommitMines(unknown, cell => this.commitment(cell) === MINE);
+      canCommitMines(unknown, cell => this.commitment(cell) === MINE, this.preset.clusterLimit);
     for (const cell of unknown) this.commit(cell, mine);
     return { number: number + (mine ? unknown.length : 0), newGroup: true };
   }
@@ -168,6 +175,37 @@ class ChunkedWorld implements World, SolverView {
     }
   }
 
+  // Three collinear clues already queued by a zero will all open this turn.
+  // After subtracting older proofs their equations are ABC=1, BCD=2,
+  // CDE=1 (A or E may already be known). C=1 would force B=D=0,
+  // contradicting the middle clue. Thus only B and D are mines.
+  private tryStrip(first: Cell, scheduled: Set<string>, opening: Cell, radius: number): void {
+    for (const { x, y } of [{ x: 1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 0, y: -1 }]) {
+      const at = (along: number, across: number) => ({
+        x: first.x + along * x - across * y, y: first.y + along * y + across * x,
+      });
+      const clues = [first, at(1, 0), at(2, 0)];
+      if (!clues.every(c => scheduled.has(cellKey(c)) && this.state(c) === HIDDEN)) continue;
+      for (const side of [-1, 1]) {
+        const strip = [-1, 0, 1, 2, 3].map(i => at(i, side));
+        if (!strip.slice(1, 4).every(c => this.commitment(c) === UNDECIDED)) continue;
+        const fresh = strip.filter(c => this.commitment(c) === UNDECIDED);
+        if (fresh.some(c => distance(c, opening) <= radius + 1)) continue;
+        const keys = new Set(fresh.map(cellKey));
+        if (clues.some(c => neighbours(c).some(n =>
+          this.commitment(n) === UNDECIDED && !keys.has(cellKey(n))))) continue;
+        const mines = [strip[1]!, strip[3]!];
+        if (!canCommitMines(mines, c => this.commitment(c) === MINE, this.preset.clusterLimit)) continue;
+        for (const c of fresh) {
+          const mine = mines.includes(c);
+          this.commit(c, mine);
+          this.rememberProof(c, mine);
+        }
+        return;
+      }
+    }
+  }
+
   private revealCell(input: Cell, action: Cell, limit: number, openingRadius = -1): RevealOutcome {
     if (this.state(input) !== HIDDEN) return { type: "noop" };
     const cell = { ...input };
@@ -187,6 +225,10 @@ class ChunkedWorld implements World, SolverView {
     for (let i = 0; i < queue.length && opened.length < limit; i++) {
       const next = queue[i]!;
       const adjacent = neighbours(next);
+      if (this.preset.mixedClues && queue.length <= limit && i + 2 < queue.length &&
+          adjacent.some(c => this.commitment(c) === UNDECIDED)) {
+        this.tryStrip(next, scheduled, cell, openingRadius);
+      }
       const { number, newGroup } = this.commitNeighbours(next, adjacent, distance(next, cell) <= openingRadius);
       this.recordKnown(next, REVEALED + number, adjacent);
       // Every older commitment has a public proof. The new clue determines
@@ -195,7 +237,7 @@ class ChunkedWorld implements World, SolverView {
       opened.push({ ...next });
       if (number !== 0) continue;
       for (const neighbour of adjacent) {
-        if (distance(neighbour, action) > CASCADE_RADIUS || this.state(neighbour) !== HIDDEN) continue;
+        if (distance(neighbour, action) > this.preset.cascadeRadius || this.state(neighbour) !== HIDDEN) continue;
         const key = cellKey(neighbour);
         if (!scheduled.has(key)) {
           scheduled.add(key);

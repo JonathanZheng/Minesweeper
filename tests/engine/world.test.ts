@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Cell, World } from "../../src/contracts/board";
-import { createWorld, inspectMineForTest } from "../../src/engine";
+import { boardDifficultyPresets, createWorld, inspectMineForTest } from "../../src/engine";
 import { around, key, provablySafe } from "./verify";
 
 function random(seed: number): () => number {
@@ -117,8 +117,10 @@ describe("world", () => {
   });
 
   it("keeps mine clusters too small to surround a safe region at each target density", () => {
-    for (const density of [0.12, 0.18, 0.24]) {
-      const world = createWorld({ seed: 19, density });
+    for (const difficulty of ["relaxed", "standard", "tricky"] as const) {
+      const { density, clusterLimit } = boardDifficultyPresets[difficulty];
+      const world = createWorld({ seed: 19, density: 0.18, difficulty });
+      expect(world.config.density).toBe(density);
       const committed = new Map<string, Cell>();
       for (let i = 0; i < 400; i++) {
         const result = world.reveal(world.nextSafeMove());
@@ -139,13 +141,24 @@ describe("world", () => {
             if (mines.delete(key(neighbour))) cluster.push(neighbour);
           }
         }
-        expect(cluster.length).toBeLessThanOrEqual(6);
+        expect(cluster.length).toBeLessThanOrEqual(clusterLimit);
       }
     }
   });
 
-  it("is deterministic for equal seeds and action sequences", () => {
-    const config = { seed: 1209, density: 0.24 };
+  it("keeps custom densities and layouts when standard is omitted", () => {
+    const config = { seed: 43, density: 0.21 };
+    const legacy = createWorld(config);
+    const standard = createWorld({ ...config, difficulty: "standard" });
+    expect(standard.config.density).toBe(config.density);
+    for (let i = 0; i < 40; i++) {
+      expect(legacy.nextSafeMove()).toEqual(standard.nextSafeMove());
+      expect(legacy.reveal(legacy.nextSafeMove())).toEqual(standard.reveal(standard.nextSafeMove()));
+    }
+  });
+
+  it.each(["relaxed", "standard", "tricky"] as const)("is deterministic for equal seeds and actions on %s", difficulty => {
+    const config = { difficulty, seed: 1209, density: 0.24 };
     const first = createWorld(config), second = createWorld(config);
     const rng = random(5);
     expect(first.drainDirty()).toEqual(second.drainDirty());
@@ -236,9 +249,9 @@ describe("world", () => {
   it(`maintains local proved moves across ${seeds * 3} seeded field runs`, async () => {
     let moves = 0, flags = 0, placed = 0, mineHits = 0, minimumChain = Infinity, longestChain = 0;
     let distantHints = 0, exploredAreaActions = 0, unflags = 0;
-    for (const density of [0.12, 0.18, 0.24]) {
+    for (const difficulty of ["tricky", "standard", "relaxed"] as const) {
       for (let seed = 0; seed < seeds; seed++) {
-        const world = createWorld({ seed, density });
+        const world = createWorld({ seed, density: 0.18, difficulty });
         const rng = random(seed + 201);
         const frontier = new Frontier();
         assertMove(world);

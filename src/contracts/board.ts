@@ -22,7 +22,11 @@ export type RevealOutcome =
   | { type: "mine"; cell: Cell }
   | { type: "noop" };
 
+export type BoardDifficulty = "relaxed" | "standard" | "tricky";
+
 export interface WorldConfig {
+  /** Independent of beat mode. Standard preserves the supplied density. */
+  difficulty?: BoardDifficulty;
   seed: number;
   /** Target mine density in [0.12, 0.24]. Implementations may adapt locally to keep the world solvable. */
   density: number;
