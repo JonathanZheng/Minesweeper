@@ -368,3 +368,7 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
 }
 :root[data-reduced-motion=true] *, :root[data-reduced-motion=true] *::before { animation: none !important; transition: none !important }
 :root[data-reduced-motion=true] .meter i:first-child { background: var(--accent) }
+
+#run-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: min(352px,100%) }
+#daily { background: transparent; color: var(--accent); border: 1px solid var(--accent) }
+#daily:hover { background: var(--surface) }

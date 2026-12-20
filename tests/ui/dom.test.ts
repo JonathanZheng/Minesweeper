@@ -30,6 +30,7 @@ it("labels the start screen controls with no positive tabindex and a reachable o
     "Medium",
     "Hard",
     "New run",
+    "Daily run",
     "Settings",
     "Run history",
     "Keys",
