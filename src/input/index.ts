@@ -7,8 +7,7 @@ export interface InputOptions {
   board: HTMLElement;
   now(): number;
   view(cell: Cell): CellView;
-  /** Supply the finite set of revealed numbers, or an indexed equivalent. */
-  numbers(): Iterable<Cell>;
+  easyDig?: boolean;
   /** Game checks eligibility, charges the cost and returns the destination. */
   hint(at: number): Cell | null;
   cursorClient(cell: Cell): { x: number; y: number };
@@ -22,19 +21,33 @@ export function* neighbours({ x, y }: Cell) {
       if (i || j) yield { x: x + i, y: y + j };
 }
 
+// Visit each square perimeter once, starting at its cardinal points.
+function* ring({ x, y }: Cell, radius: number): Generator<Cell> {
+  for (let offset = 0; offset < radius; offset++) {
+    yield { x: x + radius, y: y + offset };
+    yield { x: x - offset, y: y + radius };
+    yield { x: x - radius, y: y - offset };
+    yield { x: x + offset, y: y - radius };
+    const remaining = radius - offset;
+    yield { x: x + radius, y: y - remaining };
+    yield { x: x + remaining, y: y + radius };
+    yield { x: x - radius, y: y + remaining };
+    yield { x: x - remaining, y: y - radius };
+  }
+}
+
 function frontier(options: InputOptions, from: Cell) {
-  let best = Infinity;
-  let target = from;
-  for (const number of options.numbers()) {
-    for (const cell of neighbours(number)) {
-      const distance = (cell.x - from.x) ** 2 + (cell.y - from.y) ** 2;
-      if (distance && distance < best && options.view(cell).kind === "hidden") {
-        target = cell;
-        best = distance;
+  // Bound work even if the cursor is in unexplored infinite space.
+  for (let radius = 1; radius <= 32; radius++) {
+    for (const cell of ring(from, radius)) {
+      if (options.view(cell).kind !== "hidden") continue;
+      for (const neighbour of neighbours(cell)) {
+        const view = options.view(neighbour);
+        if (view.kind === "revealed" && view.adjacentMines > 0) return cell;
       }
     }
   }
-  return target;
+  return from;
 }
 
 function channel<T>() {
@@ -52,7 +65,13 @@ function channel<T>() {
 const directions = {
   moveUp: [0, -1], moveDown: [0, 1], moveLeft: [-1, 0], moveRight: [1, 0],
 } as const;
-const ignored = 'input,textarea,select,button,[contenteditable]:not([contenteditable=false]),dialog,[role=dialog],[role=textbox],[data-settings],#settings';
+const focusBlockers = [
+  'input:not([type])', 'input[type=text]', 'input[type=email]', 'input[type=number]',
+  'input[type=password]', 'input[type=tel]', 'input[type=url]', 'input[type=search]',
+  'textarea', 'select', '[contenteditable]:not([contenteditable=false])',
+  'dialog', '[role=dialog]', '[role=textbox]',
+].join(",");
+const ignored = focusBlockers + ',[data-settings],#settings';
 
 export function createInput(options: InputOptions): InputSource {
   const { board, now } = options;
@@ -71,12 +90,15 @@ export function createInput(options: InputOptions): InputSource {
 
   function blocked(event?: Event) {
     const target = event?.target as Element | undefined;
-    return !!(options.disabled?.() || target?.closest?.(ignored) || document.activeElement?.closest(ignored));
+    if (options.disabled?.() || target?.closest?.(ignored) || document.activeElement?.closest(focusBlockers)) return true;
+    // A focused HUD button receives all keyboard events. Preserve native activation.
+    if (!target?.closest?.("button")) return false;
+    return !(event && "code" in event) || event.code === "Space" || event.code === "Enter";
   }
 
-  function stamp(event: Event) {
+  function stamp(event: Event, offsetMs = 0) {
     const audio = now();
-    const age = performance.now() - event.timeStamp;
+    const age = performance.now() - event.timeStamp - offsetMs;
     return event.timeStamp > 0 && age > 0 ? Math.max(0, audio - age / 1000) : audio;
   }
 
@@ -108,6 +130,7 @@ export function createInput(options: InputOptions): InputSource {
   win.addEventListener("keydown", event => {
     if (blocked(event) || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const { code } = event;
+    if (code === "Tab" && (!cursor.active || event.shiftKey)) return;
     const key = (Object.keys(bindings) as (keyof KeyBindings)[]).find(k => bindings[k].includes(code));
     const factor = zoomKeys.get(code);
     if (!key && factor === undefined) return;
@@ -115,7 +138,9 @@ export function createInput(options: InputOptions): InputSource {
     if (event.repeat || held.has(code)) return;
     const at = stamp(event);
     held.add(code);
-    cursor.active = true;
+    if (key === "leap") return;
+    if (key === "pause") resetKeys();
+    cursor.active = key !== "pause";
     if (!key) {
       const point = options.cursorClient(cursor.cell);
       const anchor = { at, anchorClientX: point.x, anchorClientY: point.y };
@@ -123,7 +148,6 @@ export function createInput(options: InputOptions): InputSource {
       return;
     }
     switch (key) {
-      case "leap": return;
       case "hint": cursor.cell = options.hint(at) ?? cursor.cell; return;
       case "nextFrontier": cursor.cell = frontier(options, cursor.cell); return;
       case "restart": case "pause": actions.emit({ type: key, at }); return;

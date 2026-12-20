@@ -18,18 +18,20 @@ Run `npm run dev` and open `/input-lab.html`. The sample number has one flagged 
 
 Call `createInput` from `src/input` with the board element, audio `now`, world `view`, and these callbacks.
 
-* `numbers()` yields revealed positive numbers from the game's dirty cell index. Tab checks their hidden neighbours, skipping the cursor itself and choosing the smallest squared distance. Iteration order breaks ties.
+* Tab checks square rings around the cursor using `view`. It stops at the first hidden cell beside a revealed positive number. If no match exists within 32 cells, the cursor stays put. No number index is needed.
 * `hint(at)` checks game state, charges the hint cost and returns the safe cell or null if denied.
 * `cursorClient(cell)` projects a cell centre to client pixels. Supply the inverse via `setCellPicker((x, y) => renderer.pickCell(x, y))`.
 * `disabled()` can block play behind menus. Fields, dialogs and settings marked with `data-settings` or `id="settings"` block input on focus. Dispose the source when unmounting.
+
+Move to activate the keyboard cursor. Only then does Tab jump to the frontier. Shift+Tab always navigates focus. Escape pauses and deactivates the cursor so the game can focus the pause dialog and Tab can navigate its controls. Space and Enter activate a focused HUD button.
 
 Read `cursor` each frame to update the renderer and follow the active keyboard cell. The first step is immediate. A shared timer samples held directions after 140 ms and every 28 ms thereafter. Native repeats are ignored. Changing bindings or tuning clears held keys.
 
 ## Actions and time
 
-Subscribe with `onAction`. Game actions dispatch synchronously on key down or pointer release. The handler subtracts the queue age in seconds, computed from `performance.now() - event.timeStamp`, from the injected audio clock. This assumes a running clock and a shared monotonic DOM time origin. Missing or future timestamps use the current audio sample. A long press samples audio when the hold qualifies. Timers govern gestures and key repeat only.
+Subscribe with `onAction`. Game actions dispatch synchronously on key down or pointer release. The handler subtracts the queue age in seconds, computed from `performance.now() - event.timeStamp`, from the injected audio clock. This assumes a running clock and a shared monotonic DOM time origin. Missing or future timestamps use the current audio sample. A long press grades when the 450 ms hold qualifies. The timer uses the pointer down event stamp plus the hold duration to subtract any timer delay, even if the finger lifts later. Timers govern gestures and key repeat only.
 
-Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms flags once. Primary clicks and taps chord a positive number when flags plus exploded mines match it.
+Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms performs the opposite action once. With `easyDig` enabled (the default), primary clicks and taps chord a positive number when flags plus exploded mines match it. Set `easyDig: false` to require an explicit chord.
 
 ## Camera
 

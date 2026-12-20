@@ -1,6 +1,8 @@
 import type { ViewAction } from "../contracts/input";
 import type { InputOptions } from "./index";
 
+const holdMs = 450;
+
 type Click = "reveal" | "flag" | "chord";
 interface Contact {
   start: PointerEvent;
@@ -18,7 +20,7 @@ export function attachPointers(
   options: InputOptions,
   signal: AbortSignal,
   blocked: (event?: Event) => boolean,
-  stamp: (event: Event) => number,
+  stamp: (event: Event, offsetMs?: number) => number,
   view: (action: ViewAction) => void,
   click: (type: Click | null, event: PointerEvent, at: number) => void,
   satisfied: (event: PointerEvent) => boolean,
@@ -53,8 +55,8 @@ export function attachPointers(
     } else if (event.pointerType === "touch") {
       hold = setTimeout(() => {
         contact.consumed = true;
-        if (!blocked()) click("flag", event, options.now());
-      }, 450);
+        if (!blocked()) click(options.touchDefault === "flag" ? "reveal" : "flag", event, stamp(event, holdMs));
+      }, holdMs);
     }
   }, { signal });
 
@@ -98,7 +100,7 @@ export function attachPointers(
     release(event.pointerId);
     if (contact.dragged || contact.consumed) return;
     const touch = event.pointerType === "touch";
-    if (contact.chord || (contact.start.button === 0 && satisfied(event))) click("chord", event, at);
+    if (contact.chord || (options.easyDig !== false && contact.start.button === 0 && satisfied(event))) click("chord", event, at);
     else if (touch) click(options.touchDefault ?? "reveal", event, at);
     else click(contact.start.button === 2 ? "flag" : "reveal", event, at);
   }, { signal });

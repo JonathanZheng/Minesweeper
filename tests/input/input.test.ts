@@ -23,7 +23,7 @@ function setup(extra: Partial<InputOptions> = {}) {
   });
   const input = createInput({
     board: board as unknown as HTMLElement, now: () => 12,
-    view: () => ({ kind: "hidden" }), numbers: () => [], hint: () => null,
+    view: () => ({ kind: "hidden" }), hint: () => null,
     cursorClient: () => ({ x: 80, y: 50 }), ...extra,
   });
   dispose.push(input.dispose);
@@ -37,6 +37,7 @@ function setup(extra: Partial<InputOptions> = {}) {
       pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 5, button: 0,
       buttons: 0, deltaMode: 0, deltaX: 1, deltaY: -20, ...props,
     });
+    if ("eventTarget" in props) Object.defineProperty(event, "target", { value: props.eventTarget });
     Object.defineProperty(event, "timeStamp", { value: performance.now() });
     (type.startsWith("key") || type === "blur" ? win : board).dispatchEvent(event);
     return event.defaultPrevented;
@@ -79,7 +80,9 @@ it("swaps bindings and tuning and clears previous movement", () => {
 
 it("selects the nearest frontier and requests a priced hint on the event clock", () => {
   const hint = vi.fn(() => ({ x: 30, y: 1 }));
-  const { input, down } = setup({ numbers: () => [{ x: 10, y: 0 }, { x: -3, y: 0 }], hint });
+  const { input, down } = setup({ hint,
+    view: ({ x, y }) => x === -3 && !y ? { kind: "revealed", adjacentMines: 1 } : { kind: "hidden" }, });
+  input.cursor.active = true;
   down("Tab");
   expect(input.cursor.cell).toEqual({ x: -2, y: 0 });
   down("KeyH");
@@ -170,4 +173,66 @@ it("ignores focused controls, clears on blur and removes handlers and pending ho
   expect(down("KeyD")).toBe(false);
   expect(input.cursor.cell.x).toBe(1);
   expect(captures.size).toBe(0);
+});
+
+it("keeps movement and repeat after HUD focus while preserving button activation", () => {
+  const { doc, input, down, fire } = setup();
+  const button = { closest: (selector: string) => selector === "button" };
+  doc.activeElement = button;
+  expect(down("ArrowRight")).toBe(true);
+  vi.advanceTimersByTime(140);
+  expect(input.cursor.cell.x).toBe(2);
+  expect(fire("keydown", { code: "KeyW", eventTarget: button })).toBe(true);
+  expect(fire("keydown", { code: "Space", eventTarget: button })).toBe(false);
+  expect(fire("keydown", { code: "Enter", eventTarget: button })).toBe(false);
+});
+
+it.each(["flag", "reveal"] as const)("inverts %s taps on hold and stamps the hold deadline", touchDefault => {
+  const { fire, actions } = setup({ touchDefault, now: () => 20 + performance.now() / 1000 });
+  vi.advanceTimersByTime(100);
+  const touch = { pointerType: "touch" };
+  fire("pointerdown", touch);
+  fire("pointerup", touch);
+  fire("pointerdown", touch);
+  vi.advanceTimersByTime(449);
+  expect(actions.map(a => a.type)).toEqual([touchDefault]);
+  vi.spyOn(performance, "now").mockReturnValue(600);
+  vi.advanceTimersByTime(1);
+  fire("pointerup", touch);
+  expect(actions.map(a => a.type)).toEqual([touchDefault, touchDefault === "flag" ? "reveal" : "flag"]);
+  expect(actions[1]?.at).toBeCloseTo(20.55);
+});
+
+it("keeps Tab native until movement and releases it on pause", () => {
+  const { down, up, fire } = setup();
+  expect(down("Tab")).toBe(false);
+  down("KeyD");
+  up("KeyD");
+  expect(down("Tab")).toBe(true);
+  up("Tab");
+  expect(fire("keydown", { code: "Tab", shiftKey: true })).toBe(false);
+  down("Escape");
+  expect(down("Tab")).toBe(false);
+});
+
+it("stops on the first local hit even with a large revealed set", () => {
+  const numbers = new Set(Array.from({ length: 100000 }, (_, i) => i + 2));
+  const view = vi.fn<InputOptions["view"]>(({ x, y }) =>
+    y === 0 && numbers.has(x) ? { kind: "revealed", adjacentMines: 1 } : { kind: "hidden" });
+  const { input, down } = setup({ view });
+  input.cursor.active = true;
+  down("Tab");
+  expect(input.cursor.cell).toEqual({ x: 1, y: 0 });
+  expect(view.mock.calls.length).toBeLessThan(10);
+});
+
+it("can disable easy dig without disabling explicit chords", () => {
+  const { fire, actions } = setup({ easyDig: false, view: ({ x, y }) =>
+    x === 10 && y === 5 ? { kind: "revealed", adjacentMines: 1 }
+      : { kind: x === 11 && y === 5 ? "flagged" : "hidden" } });
+  fire("pointerdown", { pointerType: "touch" });
+  fire("pointerup", { pointerType: "touch" });
+  fire("pointerdown", { button: 1 });
+  fire("pointerup");
+  expect(actions.map(a => a.type)).toEqual(["reveal", "chord"]);
 });

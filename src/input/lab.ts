@@ -22,7 +22,6 @@ const input = createInput({
     if (!x && !y) return { kind: "revealed", adjacentMines: 1 };
     return { kind: x === 1 && !y ? "flagged" : "hidden" };
   },
-  numbers: () => [{ x: 0, y: 0 }],
   hint(at) { record({ type: "hint", at }); return { x: -1, y: 0 }; },
   cursorClient({ x, y }) {
     const rect = board.getBoundingClientRect();
