@@ -1,0 +1,28 @@
+# Audio engine
+
+Run `npm run dev` and open `/audio-lab.html`. Unlock audio, select a track and press Start. Selecting a track during playback restarts at its intro. The peak readout holds the highest sampled level since Start. Lower intensity to hear the pad and hats alone.
+
+| Track | BPM | Key | Bars | Feel |
+| --- | ---: | --- | ---: | --- |
+| Bedrock | 96 | D minor | 20 | Heavy half-time snare |
+| Prism | 118 | A Dorian | 28 | Four on the floor with offbeat bass |
+| Switchback | 140 | F# minor | 32 | Syncopated bass and sawtooth lead |
+| Tripwire | 160 | E Phrygian | 36 | Rapid hats and tightly spaced lead notes |
+
+## Integration
+
+Import `createAudioEngine` and `TRACKS` from `src/audio`. Call `await engine.unlock()` from a user gesture. The first track is loaded by default. To switch, call `await engine.loadTrack(track)` followed by `engine.start()`. Loading stops the previous track and preserves clock subscriptions. Stop fades out scheduled music and effects. Effects also work between runs.
+
+## Timing
+
+The scheduler wakes every 25 ms and queues 150 ms of sixteenths. Each step starts at the audio origin plus its integer index times `15 / bpm`. A throttled scheduler skips expired notes. The interval only wakes the scheduler. All oscillators, noise and envelopes use Web Audio time.
+
+`clock.now()` subtracts output latency (falling back to base latency) from the render clock to estimate the sample currently playing. Capture this value in the input handler for `grade`. Each animation frame dispatches beats due on this audible clock, preserving their exact scheduled times. Sound effects use the next grid point still available to the render clock. Passing `quantise: "none"` starts immediately.
+
+Beat and bar counters start at zero and advance continuously. The lab displays them starting at one. After the outro, pattern and section lookup wrap to `loopStartBar`.
+
+## Adding a track
+
+Append a unique preset to `TRACKS` in `src/audio/tracks.ts`. Supply the bass tonic as a MIDI note, scale offsets in semitones, and a list of chord roots as zero-based scale degrees. Negative degrees descend into the previous octave. Reveal values use the same scale.
+
+Pass the five section lengths in bars to `arrangement`. It computes contiguous sections and loops from the build. Enter drum steps from 0 to 15 in a four-beat bar. Lead pairs give step and chord-relative scale degree. Bass triples add length in sixteenths. Choose a lead waveform, update the preset expectations in `tests/audio`, run `npm test` and audition both intensity extremes in the lab.
