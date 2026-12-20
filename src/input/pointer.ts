@@ -1,3 +1,4 @@
+import type { Cell } from "../contracts/board";
 import type { ViewAction } from "../contracts/input";
 import type { InputOptions } from "./index";
 
@@ -5,6 +6,7 @@ const holdMs = 450;
 
 type Click = "reveal" | "flag" | "chord" | "easyFlag";
 interface Contact {
+  cell: Cell | null;
   start: PointerEvent;
   last: PointerEvent;
   dragged: boolean;
@@ -22,9 +24,10 @@ export function attachPointers(
   blocked: (event?: Event) => boolean,
   stamp: (event: Event) => number,
   view: (action: ViewAction) => void,
-  click: (type: Click | null, event: PointerEvent, at: number) => void,
-  satisfied: (event: PointerEvent) => boolean,
-  flaggable: (event: PointerEvent) => boolean,
+  pick: (event: PointerEvent) => Cell | null,
+  click: (type: Click | null, cell: Cell | null, at: number) => void,
+  satisfied: (cell: Cell) => boolean,
+  flaggable: (cell: Cell) => boolean,
   onHold: (event: PointerEvent) => void,
 ) {
   const { board } = options;
@@ -48,7 +51,7 @@ export function attachPointers(
   board.addEventListener("pointerdown", event => {
     if (blocked(event) || event.button > 2) return;
     board.setPointerCapture(event.pointerId);
-    const contact = { start: event, last: event, dragged: false, consumed: false,
+    const contact = { cell: pick(event), start: event, last: event, dragged: false, consumed: false,
       chord: event.button === 1 || (event.buttons & 3) === 3 };
     contacts.set(event.pointerId, contact);
     if (contacts.size > 1) {
@@ -90,7 +93,7 @@ export function attachPointers(
     if (blocked(event)) return reset();
     const contact = contacts.get(event.pointerId);
     if (contact) update(event, contact, stamp(event));
-    else if (event.pointerType === "mouse") click(null, event, 0);
+    else if (event.pointerType === "mouse") click(null, pick(event), 0);
   }, { signal });
 
   board.addEventListener("pointerup", event => {
@@ -102,11 +105,14 @@ export function attachPointers(
     release(event.pointerId);
     if (contact.dragged || contact.consumed) return;
     const touch = event.pointerType === "touch";
+    // Camera follow and shake can move the canvas during a stationary press.
+    const cell = event.pointerType === "mouse" ? contact.cell : pick(event);
+    if (!cell) return;
     const primary = contact.start.button === 0;
-    if (contact.chord || (options.easyDig !== false && primary && satisfied(event))) click("chord", event, at);
-    else if (options.easyFlag !== false && primary && flaggable(event)) click("easyFlag", event, at);
-    else if (touch) click(options.touchDefault ?? "reveal", event, at);
-    else click(contact.start.button === 2 ? "flag" : "reveal", event, at);
+    if (contact.chord || (options.easyDig !== false && primary && satisfied(cell))) click("chord", cell, at);
+    else if (options.easyFlag !== false && primary && flaggable(cell)) click("easyFlag", cell, at);
+    else if (touch) click(options.touchDefault ?? "reveal", cell, at);
+    else click(contact.start.button === 2 ? "flag" : "reveal", cell, at);
   }, { signal });
 
   for (const type of ["pointercancel", "lostpointercapture"] as const) {
