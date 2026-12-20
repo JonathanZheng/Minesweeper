@@ -21,6 +21,10 @@ interface Equation {
 
 /** Independently refute the assumption that target contains a mine. */
 export function provablySafe(world: World, target: Cell): boolean {
+  return refuteMine(world, target);
+}
+
+function refuteMine(world: World, target: Cell, proved?: ReadonlyMap<string, number>): boolean {
   const targetKey = key(target);
   const cells = new Map([[targetKey, target]]);
   const equations = new Map<string, Equation>();
@@ -40,6 +44,12 @@ export function provablySafe(world: World, target: Cell): boolean {
         if (state.kind === "exploded") equation.count--;
         if (state.kind !== "hidden" && state.kind !== "flagged") continue;
         const variableKey = key(neighbour);
+        // Cut links through cells already proved by the independent rules.
+        const known = proved?.get(variableKey);
+        if (known !== undefined) {
+          equation.count -= known;
+          continue;
+        }
         cells.set(variableKey, neighbour);
         equation.variables.push(variableKey);
         const links = affected.get(variableKey);
@@ -173,7 +183,7 @@ export function assessMove(world: World, clues: Iterable<Cell>) {
   const depth = single ? "single" : assigned.get(hint) === 0 ? "subset" : "enumeration";
   let choices = 0;
   for (const [id, cell] of cells) {
-    const safe = assigned.has(id) ? assigned.get(id) === 0 : provablySafe(world, cell);
+    const safe = assigned.has(id) ? assigned.get(id) === 0 : refuteMine(world, cell, assigned);
     if (safe) choices++;
     else if (id === hint) throw new Error("Unproved hint");
   }
