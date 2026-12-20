@@ -38,11 +38,14 @@ export interface WorldConfig {
  * be one the player flagged. The engine never changes the player's flags.
  * The deduction must not need guessing.
  *
- * LOCALITY: the returned cell lies within Chebyshev distance 12 of the cell
- * most recently acted on (revealed, chorded or flagged), so the player is
- * never forced to guess where they are playing. A reveal on a cell that
- * touches no revealed or exploded cell (a fresh start in untouched territory)
- * is always safe and opens at least a 3 by 3 area with no mines.
+ * LOCALITY: after a successful reveal() or chord(), the returned cell lies
+ * within Chebyshev distance 12 of that action, so the player is never forced
+ * to guess where they are playing. A reveal on a cell that touches no revealed
+ * or exploded cell (a fresh start in untouched territory) is always safe and
+ * opens at least a 3 by 3 area with no mines. After a flag action, a noop, or
+ * an action inside a fully revealed area, the previous hint is kept while it
+ * is still valid, otherwise the nearest proven safe cell to the last
+ * successful reveal or chord is returned. Flags never reveal anything.
  *
  * reveal(), chord() and toggleFlag() never throw.
  *
