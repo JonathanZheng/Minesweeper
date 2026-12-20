@@ -8,7 +8,7 @@ When a cell is revealed, every older neighbouring commitment is fixed. The engin
 
 The engine reveals a clue only after deciding all its neighbours. The clue can never change afterwards. The solver subtracts the already proved neighbouring mines and safes from the number. The remaining group is forced to be all safe or all mined. This follows from the visible number and earlier deductions, so the player can make the same deduction without knowing the generation rule. An exploded mine supplies additional public evidence.
 
-An undecided cell has no revealed number constraining it. Revealing it starts safely, forcing undecided neighbours inside the opening to be safe as well. At the origin this creates a 5 by 5 zero area. In fresh territory the opening is at least 3 by 3. Commitments near an existing revealed clue remain fixed, and player flags prevent the flagged cells from being opened.
+An undecided cell has no revealed number constraining it. Revealing it starts safely, forcing undecided neighbours inside the opening to be safe as well. At the origin this creates a 5 by 5 zero area. A fresh opening is a neighbourhood with no previous mine commitments, revealed cells, or exploded cells. Its centre and the surrounding 3 by 3 area are safe zero cells, with any player-flagged cells left covered. A cell on the edge of earlier commitments can also be undecided and safe to reveal, but its opening depends on the fixed neighbouring mines. All previous commitments, numbers and flags remain intact.
 
 ## The guaranteed move
 
