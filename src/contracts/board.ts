@@ -32,10 +32,19 @@ export interface WorldConfig {
  * The infinite world.
  *
  * INVARIANT (guaranteed next safe move): after construction and after every
- * call to reveal(), chord() or toggleFlag(), nextSafeMove() returns a hidden
- * cell that is provably safe using ONLY the numbers on revealed cells and
- * known exploded mines. Player flags are never trusted. It must never return
- * null, and the deduction must not need guessing.
+ * call to reveal(), chord() or toggleFlag(), nextSafeMove() returns a cell
+ * that is provably safe using ONLY the numbers on revealed cells and known
+ * exploded mines. Player flags are never trusted, so the returned cell may
+ * be one the player flagged. The engine never changes the player's flags.
+ * The deduction must not need guessing.
+ *
+ * LOCALITY: the returned cell lies within Chebyshev distance 12 of the cell
+ * most recently acted on (revealed, chorded or flagged), so the player is
+ * never forced to guess where they are playing. A reveal on a cell that
+ * touches no revealed or exploded cell (a fresh start in untouched territory)
+ * is always safe and opens at least a 3 by 3 area with no mines.
+ *
+ * reveal(), chord() and toggleFlag() never throw.
  *
  * Determinism: the same seed plus the same sequence of calls yields the same
  * world. Mines far from the revealed region may be committed lazily.
@@ -47,7 +56,7 @@ export interface World {
   /** Reveal neighbours of a satisfied number. Returns every outcome produced. */
   chord(cell: Cell): RevealOutcome[];
   toggleFlag(cell: Cell): "flagged" | "unflagged" | "noop";
-  /** A hidden cell that is provably safe. See INVARIANT. */
+  /** A provably safe cell near the last action, hidden or player flagged. See INVARIANT and LOCALITY. */
   nextSafeMove(): Cell;
   /** Cells whose state changed since the last call. Used by the renderer. */
   drainDirty(): Cell[];
