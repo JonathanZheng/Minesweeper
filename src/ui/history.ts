@@ -86,7 +86,7 @@ export function createHistory(storage = (): Pick<Storage, "getItem" | "setItem">
       data.bestCombo = Math.max(data.bestCombo, run.combo);
       const best = data.bests.find((b) =>
         run.dailyDate
-          ? b.dailyDate === run.dailyDate
+          ? b.dailyDate === run.dailyDate && b.difficulty === run.difficulty
           : !b.dailyDate && b.track === run.track && b.mode === run.mode,
       );
       const improved = !best || run.score > best.score;

@@ -70,3 +70,14 @@ it("keeps one Daily best per UTC date independent of regular records", () => {
   history.record({ ...daily, dailyDate: run.date });
   expect(open().value.bests.map((b) => b.number)).toEqual([5, 4, 1]);
 });
+
+it("keeps a lower Tricky Daily best alongside a higher Relaxed score on the same date", () => {
+  const history = createHistory(() => ({ getItem: () => null, setItem: () => {} }));
+  const daily = { ...run, dailyDate: run.date };
+  history.record({ ...daily, difficulty: "relaxed", score: 500 });
+  expect(history.record({ ...daily, difficulty: "tricky", score: 100 })).toBe(true);
+  expect(history.value.bests).toMatchObject([
+    { difficulty: "tricky", score: 100 },
+    { difficulty: "relaxed", score: 500 },
+  ]);
+});

@@ -7,11 +7,17 @@ const history = createHistory();
 const format = (n: number) => n.toLocaleString();
 const time = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 
+function trackLabel(run: Run) {
+  if (!run.dailyDate) return run.track;
+  const level = run.difficulty ?? "standard";
+  return `Daily · ${level[0]!.toUpperCase() + level.slice(1)} · ${run.track}`;
+}
+
 export function finish(run: Run) {
   el("record").hidden = !history.record(run);
   el("final-score").textContent = format(run.score);
   el("final-score").ariaLabel = "Final score " + format(run.score);
-  el("final-track").textContent = (run.dailyDate ? "Daily · " : "") + run.track + " · " + beatModeLabels[run.mode];
+  el("final-track").textContent = trackLabel(run) + " · " + beatModeLabels[run.mode];
   el("stats").innerHTML = [
     ["Cells opened", format(run.cells)],
     ["Best combo", format(run.combo)],
@@ -72,7 +78,7 @@ export function setupHistory(start: () => void) {
       row.classList.toggle("best", best);
       row.innerHTML = `<td>${r.number}</td><th scope="row"></th><td>${beatModeLabels[r.mode]}</td><td>${format(r.score)}</td>
         <td>${best ? '<svg class="icon" role="img" aria-label="Personal best" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg>' : ""}</td>`;
-      row.cells[1]!.textContent = r.dailyDate ? "Daily · " + r.track : r.track;
+      row.cells[1]!.textContent = trackLabel(r);
       const date = document.createElement("small");
       date.textContent = r.dailyDate ? r.dailyDate + " UTC" : new Date(r.date).toLocaleDateString();
       row.cells[1]!.append(date);

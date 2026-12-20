@@ -47,7 +47,7 @@ Keep the gameTheme colours in src/ui/tokens.ts aligned with the root variables i
 ### Daily run
 
 Choose Daily run beside New run with the pointer or keyboard. Results and Run history
-label these attempts Daily. History shows the UTC start date and keeps the highest
-score per date across tracks, modes and difficulties in Personal bests. Ties keep
+show Daily and the difficulty. History shows the UTC start date and keeps the highest
+score per date and difficulty across tracks and modes in Personal bests. Ties keep
 the first entry. Regular track and mode records stay separate. Clearing local history
 also removes Daily records. No scores leave the device.
