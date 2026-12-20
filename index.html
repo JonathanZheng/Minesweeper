@@ -355,6 +355,13 @@
             <div class="segments">
               <button id="recent">Recent runs</button><button id="bests">Personal bests</button>
             </div>
+            <div class="segments" id="history-levels" role="group" aria-label="Board difficulty">
+              <button value="all" aria-pressed="true">All</button>
+              <button value="relaxed" aria-pressed="false">Relaxed</button>
+              <button value="standard" aria-pressed="false">Standard</button>
+              <button value="tricky" aria-pressed="false">Tricky</button>
+            </div>
+            <p id="no-runs" role="status" hidden></p>
             <div id="table-wrap" tabindex="0" role="region" aria-label="Run scores">
               <table>
                 <thead>

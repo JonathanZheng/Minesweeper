@@ -43,6 +43,27 @@ function valid(run: Entry) {
   );
 }
 
+export const difficultyOf = (run: Run) => run.difficulty ?? "standard";
+
+export function historyRows(data: History, bests: boolean, filter: NonNullable<Run["difficulty"]> | "all") {
+  const rows = (bests ? data.bests : data.recent).filter(
+    (run) => filter === "all" || difficultyOf(run) === filter,
+  );
+  return bests ? rows.sort((a, b) => b.score - a.score) : rows;
+}
+
+function updateBest(data: History, entry: Entry) {
+  const best = data.bests.find((b) =>
+    difficultyOf(b) === difficultyOf(entry) &&
+    (entry.dailyDate
+      ? b.dailyDate === entry.dailyDate
+      : !b.dailyDate && b.track === entry.track && b.mode === entry.mode),
+  );
+  if (best && entry.score <= best.score) return false;
+  data.bests = [entry, ...data.bests.filter((b) => b !== best)];
+  return true;
+}
+
 export function createHistory(storage = (): Pick<Storage, "getItem" | "setItem"> => localStorage) {
   function read(): History {
     try {
@@ -56,8 +77,11 @@ export function createHistory(storage = (): Pick<Storage, "getItem" | "setItem">
         data.bests.every(valid) &&
         count(data.mostCells) &&
         count(data.bestCombo)
-      )
+      ) {
+        // Older v2 records combined difficulties. Recover available bests in play order.
+        for (const entry of data.recent.slice().reverse()) updateBest(data, entry);
         return data;
+      }
     } catch {
       // Invalid data or unavailable storage starts a fresh session.
     }
@@ -84,13 +108,7 @@ export function createHistory(storage = (): Pick<Storage, "getItem" | "setItem">
       data.recent = [entry, ...data.recent.slice(0, 49)];
       data.mostCells = Math.max(data.mostCells, run.cells);
       data.bestCombo = Math.max(data.bestCombo, run.combo);
-      const best = data.bests.find((b) =>
-        run.dailyDate
-          ? b.dailyDate === run.dailyDate && b.difficulty === run.difficulty
-          : !b.dailyDate && b.track === run.track && b.mode === run.mode,
-      );
-      const improved = !best || run.score > best.score;
-      if (improved) data.bests = [entry, ...data.bests.filter((b) => b !== best)];
+      const improved = updateBest(data, entry);
       save();
       return improved;
     },
