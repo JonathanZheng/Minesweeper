@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="warm">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Run history | Sweep</title>
+ <link rel="stylesheet" href="../src/ui/tokens.css">
+ <link rel="stylesheet" href="warm.css">
+ <script src="warm.js" defer></script>
+</head>
+<body class="history">
+ <header class="bar">
+  <a class="back" href="warm-home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a>
+  <div class="palette" role="group" aria-label="Accent colour">
+   <button data-colour="ochre" title="Ochre" aria-label="Ochre" aria-pressed="true" style="--swatch:var(--ochre)"></button>
+   <button data-colour="sage" title="Sage" aria-label="Sage" aria-pressed="false" style="--swatch:var(--sage)"></button>
+   <button data-colour="clay" title="Clay" aria-label="Clay" aria-pressed="false" style="--swatch:var(--clay)"></button>
+   <button data-colour="dustyBlue" title="Dusty blue" aria-label="Dusty blue" aria-pressed="false" style="--swatch:var(--dusty-blue)"></button>
+   <button data-colour="bone" title="Bone" aria-label="Bone" aria-pressed="false" style="--swatch:var(--bone)"></button>
+  </div>
+ </header>
+ <main class="sheet">
+  <h1>Run history</h1>
+  <div class="columns">
+   <section>
+    <dl class="records">
+     <div><dt>Best score</dt><dd>18,920</dd></div>
+     <div><dt>Best combo</dt><dd>48</dd></div>
+     <div><dt>Most cleared</dt><dd>512</dd></div>
+    </dl>
+    <h2>Score by run</h2>
+    <svg class="chart" viewBox="0 0 530 280" role="img" aria-label="Scores by run from 1 to 12, 6200, 8050, 6610, 10850, 9850, 12800, 8120, 9740, 14360, 11080, 18920, 12840">
+     <path stroke="var(--rule)" d="M52 44H514M52 94H514M52 144H514M52 194H514M52 244H514"/>
+     <g text-anchor="end"><text x="36" y="48">20k</text><text x="36" y="98">15k</text><text x="36" y="148">10k</text><text x="36" y="198">5k</text><text x="36" y="248">0</text></g>
+     <text x="52" y="273">Run 1</text><text text-anchor="end" x="514" y="273">Run 12</text>
+     <polyline points="52,182.0 94,163.5 136,177.9 178,135.5 220,145.5 262,116.0 304,162.8 346,146.6 388,100.4 430,133.2 472,54.80000000000001 514,115.6" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+     <circle cx="52" cy="182.0" r="4" data-run="1"><title>Run 1, 6,200 points</title></circle>
+     <circle cx="94" cy="163.5" r="4" data-run="2"><title>Run 2, 8,050 points</title></circle>
+     <circle cx="136" cy="177.9" r="4" data-run="3"><title>Run 3, 6,610 points</title></circle>
+     <circle cx="178" cy="135.5" r="4" data-run="4"><title>Run 4, 10,850 points</title></circle>
+     <circle cx="220" cy="145.5" r="4" data-run="5"><title>Run 5, 9,850 points</title></circle>
+     <circle cx="262" cy="116.0" r="4" data-run="6"><title>Run 6, 12,800 points</title></circle>
+     <circle cx="304" cy="162.8" r="4" data-run="7"><title>Run 7, 8,120 points</title></circle>
+     <circle cx="346" cy="146.6" r="4" data-run="8"><title>Run 8, 9,740 points</title></circle>
+     <circle cx="388" cy="100.4" r="4" data-run="9"><title>Run 9, 14,360 points</title></circle>
+     <circle cx="430" cy="133.2" r="4" data-run="10"><title>Run 10, 11,080 points</title></circle>
+     <circle cx="472" cy="54.80000000000001" r="6" data-run="11"><title>Run 11, 18,920 points</title></circle>
+     <circle cx="514" cy="115.6" r="4" data-run="12"><title>Run 12, 12,840 points</title></circle>
+     <text x="472" y="33" text-anchor="middle" class="peak">18,920</text>
+    </svg>
+   </section>
+   <section>
+    <table aria-label="Recent runs">
+     <thead><tr><th>Run</th><th>Track</th><th>Mode</th><th>Score</th><th aria-label="Personal best"></th></tr></thead>
+     <tbody>
+      <tr data-run="12" ><td>12</td><th scope="row">Prism</th><td>Hard</td><td>12,840</td><td></td></tr>
+      <tr data-run="11" class=best><td>11</td><th scope="row">Switchback</th><td>Medium</td><td>18,920</td><td><span role="img" aria-label="Personal best"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg></span></td></tr>
+      <tr data-run="10" ><td>10</td><th scope="row">Bedrock</th><td>Soft</td><td>11,080</td><td></td></tr>
+      <tr data-run="9" ><td>9</td><th scope="row">Tripwire</th><td>Hard</td><td>14,360</td><td></td></tr>
+      <tr data-run="8" ><td>8</td><th scope="row">Prism</th><td>Medium</td><td>9,740</td><td></td></tr>
+      <tr data-run="7" ><td>7</td><th scope="row">Bedrock</th><td>Soft</td><td>8,120</td><td></td></tr>
+     </tbody>
+    </table>
+    <a href="warm-game.html" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>New run</a>
+   </section>
+  </div>
+ </main>
+
+</body>
+</html>
