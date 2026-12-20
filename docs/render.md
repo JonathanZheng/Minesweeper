@@ -24,6 +24,10 @@ On an Apple M3, the first build took 47.44 ms. A one chunk horizontal pan across
 
 In headless Chrome with Metal acceleration at 3840 by 2160 and device pixel ratio 1, the lab averaged 60 animation frames per second over 120 samples after 24 warmup frames. The test started at minimum zoom, dragged 20 pixels per frame and varied wheel delta sinusoidally with amplitude 4. This measures browser frame cadence on this machine. GPU load and device pixel ratio can change the result.
 
+Run `node scripts/measure-frames.mjs` to repeat the frame measurement. The script starts Vite, opens `perf-lab.html` in headless Chrome at 1440 by 900 with device pixel ratio 2 by default and records 240 animation frame intervals after 30 warmup frames. Each frame pans 20 pixels, varies wheel zoom sinusoidally with amplitude 4, toggles a visible flag every 10 frames and reveals a visible hidden cell every 15 frames. Pass `--width=`, `--height=`, `--dpr=`, `--frames=` or `--warmup=` to change the run, and `--json` for machine readable output. The budget is a mean frame time under 17 ms and a p99 under 20 ms. On an Apple M3, before and after this pass (no renderer code changed), 1440 by 900 at 2x measured mean 16.67 ms (60.0 frames per second) and p99 16.80 ms. At 3840 by 2160 and device pixel ratio 1 it also measured mean 16.67 ms and p99 16.80 ms.
+
+`tests/render/performance.test.ts` guards the JavaScript work in a frame during `npm test`. At 3840 by 2160, a one chunk pan and a 64 cell dirty repaint must each stay under 4 ms p99. On the same machine they measured 0.44 ms and 0.04 ms. This covers chunk updates and repaint work, not GPU rendering, and it does not measure a mid range laptop or phone hardware.
+
 ## Lab screenshots
 
 [Fresh start and edge fade](screenshots/render-fresh.png) · [Distant opening](screenshots/render-far.png) · [Minimum zoom](screenshots/render-out.png) · [Maximum zoom](screenshots/render-in.png)
