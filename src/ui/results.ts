@@ -88,7 +88,7 @@ export function setupHistory(start: () => void) {
       const row = document.createElement("tr");
       const best = records.some((b) => b.number === r.number);
       row.classList.toggle("best", best);
-      row.innerHTML = `<td>${r.number}</td><th scope="row"></th><td>${beatModeLabels[r.mode]}</td><td>${format(r.score)}</td>
+      row.innerHTML = `<td>${r.number}</td><th scope="row"></th><td>${beatModeLabels[r.mode]}</td><td>${format(r.score)}</td><td>${time(r.duration)}</td>
         <td>${best ? '<svg class="icon" role="img" aria-label="Personal best" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg>' : ""}</td>`;
       row.cells[1]!.textContent = r.dailyDate ? trackLabel(r) : `${r.track} · ${levelLabel(r)}`;
       const date = document.createElement("small");
