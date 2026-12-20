@@ -19,15 +19,15 @@ New run, Restart and Play again create a fresh world and session. Pause and wind
 
 ## Time bank and beat modes
 
-The accent bar starts at 60 seconds and holds up to 90. Reduced motion shows whole seconds. The audio clock drains one second per second at first. The rate increases continuously by 0.1 per active minute, so an idle Medium run lasts about 57 seconds. Hard multiplies the current rate by 1.35. Pause and window blur freeze both time and growth. Daily uses the same curve and UTC seed rules.
+The accent bar starts at 30 seconds and holds up to 45. Reduced motion shows whole seconds. The audio clock drains one second per second at first. The rate increases continuously by 0.15 per active minute, so an idle Medium run lasts about 29 seconds. Hard multiplies the current rate by 1.35. Pause and window blur freeze both time and growth. Daily uses the same curve and UTC seed rules.
 
-Tune these values in src/game/bank.ts. A safe reveal adds 1.5 seconds and a safe chord adds 2. Each additional cell adds 0.15. A mine costs 10 seconds and one life. Mixed chords only incur penalties. Placing or removing flags has no effect on the bank. A misplaced flag can cause a chord to open a mine.
+Tune these values in src/game/bank.ts. A safe reveal adds 0.8 seconds and a safe chord adds 1.2. Each additional cell adds 0.08. A mine costs 8 seconds and one life. Mixed chords only incur penalties. Placing or removing flags has no effect on the bank. A misplaced flag can cause a chord to open a mine.
 
 ## Scoring
 
 Every safe reveal or chord extends the combo. A reveal earns 10 points and a chord earns 25, plus 5 per additional cell. Multiply that total by 2 starting on move four and by 3 starting on move eight. A mine resets the combo. Flags, waiting, off-beat moves and mode changes preserve it.
 
-Medium and Hard add 5 points and 0.25 seconds for a perfect (within 45 ms) or good (within 90 ms) opening. This flat award replaces timing specials. Easy skips timing awards. Every tenth safe opening without a hint or mine earns another 100 points in all modes. Neither award is multiplied.
+Medium and Hard add 5 points and 0.2 seconds for a perfect (within 45 ms) or good (within 90 ms) opening. This flat award replaces timing specials. Easy skips timing awards. Every tenth safe opening without a hint or mine earns another 100 points in all modes. Neither award is multiplied.
 
 A paid hint resets only hint-free progress. Reusing a visible hint is free until a reveal or chord changes the board. Insufficient points leave the score untouched.
 
