@@ -1,12 +1,161 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="warm">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Minesweeper</title>
-  </head>
-  <body>
-    <div id="app"></div>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infinite Minesweeper | Sweep</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/ui/tokens.css" />
+    <link rel="stylesheet" href="/design/warm.css" />
+    <link rel="stylesheet" href="/src/game/game.css" />
     <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body class="home">
+    <header class="bar" id="brand">
+      <span class="wordmark"
+        ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-width="3" d="M3 15V9m6 11V4m6 13V7m6 7v-4" /></svg
+        >Sweep</span
+      >
+      <button
+        class="round palette-toggle"
+        popovertarget="palette"
+        aria-label="Choose accent colour"
+        title="Choose accent colour"
+      >
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="currentColor"
+            stroke="none"
+            fill-rule="evenodd"
+            d="M12 2C6.2 2 2 6.2 2 12s4.5 10 10 10c2.5 0 3.3-1.5 2.5-3.5-.8-2 .1-3.5 2.5-3.5h1c2.6 0 4-1.6 4-4C22 6 17.3 2 12 2ZM8 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm6-2a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM8 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"
+          />
+        </svg>
+      </button>
+      <div popover="auto" id="palette" role="group" aria-labelledby="palette-title">
+        <div class="palette-label">
+          <strong id="palette-title">Accent colour</strong><span id="colour-name">Ochre</span>
+        </div>
+        <div class="palette">
+          <button
+            data-colour="ochre"
+            title="Ochre"
+            aria-label="Ochre"
+            aria-pressed="true"
+            style="--swatch: var(--ochre)"
+          ></button>
+          <button
+            data-colour="sage"
+            title="Sage"
+            aria-label="Sage"
+            aria-pressed="false"
+            style="--swatch: var(--sage)"
+          ></button>
+          <button
+            data-colour="clay"
+            title="Clay"
+            aria-label="Clay"
+            aria-pressed="false"
+            style="--swatch: var(--clay)"
+          ></button>
+          <button
+            data-colour="dustyBlue"
+            title="Dusty blue"
+            aria-label="Dusty blue"
+            aria-pressed="false"
+            style="--swatch: var(--dusty-blue)"
+          ></button>
+          <button
+            data-colour="bone"
+            title="Bone"
+            aria-label="Bone"
+            aria-pressed="false"
+            style="--swatch: var(--bone)"
+          ></button>
+        </div>
+      </div>
+    </header>
+    <main class="launch" id="menu">
+      <svg class="crest" aria-hidden="true" viewBox="-115 -115 230 230">
+        <circle r="104" fill="none" stroke="currentColor" class="echo" />
+        <circle
+          r="91"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="8"
+          stroke-dasharray="1.19 7.744"
+          opacity=".4"
+        />
+        <g stroke="currentColor" stroke-linecap="round" stroke-width="3">
+          <path d="M0-99v16M0 99V83M-99 0h16M99 0H83" />
+        </g>
+        <g fill="currentColor">
+          <circle r="48" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(0)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(45)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(90)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(135)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(180)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(225)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(270)" />
+          <rect x="-7.5" y="-66" width="15" height="29" rx="4" transform="rotate(315)" />
+        </g>
+        <rect x="-10" y="-10" width="20" height="20" rx="5" fill="var(--base)" />
+      </svg>
+      <h1>Infinite Minesweeper</h1>
+      <p>Clear an endless field in time with the music.</p>
+      <div class="chooser">
+        <button class="round" aria-label="Previous track" data-step="-1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        </button>
+        <div aria-live="polite">
+          <h2 id="track">Prism</h2>
+          <p id="tempo">118 BPM · A Dorian</p>
+        </div>
+        <button class="round" aria-label="Next track" data-step="1">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+        </button>
+      </div>
+      <div id="modes" class="segments" role="group" aria-label="Beat mode">
+        <button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button
+        ><button aria-pressed="false">Hard</button>
+      </div>
+      <p class="help" id="mode" aria-live="polite">Reveal on the beat to build a combo.</p>
+      <button class="primary" id="start">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="currentColor" d="m6 4 13 8-13 8Z" /></svg
+        >New run
+      </button>
+    </main>
+    <section id="run" hidden>
+      <header id="status">
+        <button class="round" id="pause" aria-label="Pause" title="Pause (Escape)">
+          <svg class="icon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></svg>
+        </button>
+        <div id="health"></div>
+        <div>
+          <strong id="score"></strong>
+          <div id="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div id="chain"></div>
+        <div id="details"><span id="difficulty"></span><small id="feedback"></small></div>
+      </header>
+      <div id="board" tabindex="-1"><div id="line" hidden></div></div>
+    </section>
+    <div id="overlay" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="heading">
+        <h2 id="heading"></h2>
+        <p id="summary"></p>
+        <div id="options"></div>
+        <p id="keys">
+          Arrows to move · Space to reveal<br />F to flag · C to chord · Tab for frontier<br />H for a hint
+          (250 points) · N to restart
+        </p>
+        <button class="primary" id="continue">Resume</button>
+        <button id="restart">Restart</button>
+        <button id="home">Choose track</button>
+      </section>
+    </div>
+    <p id="error" role="alert"></p>
   </body>
 </html>
