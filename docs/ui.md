@@ -2,7 +2,7 @@
 
 Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause. Run history opens the score chart and recent runs. Switch to Personal bests for the highest score on each track in each beat mode. Trophies mark those scores. Tab to the table and use arrow keys to scroll. Escape returns home or cancels a pending clear.
 
-Settings opens from Start and Pause. Back or Escape returns to the previous screen. Appearance changes apply immediately, including to a paused run. The palette accepts arrow keys and Tab. Use Enter or Space to select a colour.
+Settings opens from Start and Pause. Back or Escape returns to the previous screen. Appearance changes apply immediately, including to a paused run. The accent expand button shows the current accent name. Activating it reveals the five swatches in place. Arrow keys move between swatches, Enter or Space selects a colour, and Escape collapses the swatches and returns focus to the expand button.
 
 Open Keys directly or choose Key bindings in Settings. Select one physical key, then press its replacement. Escape always cancels capture, so you cannot assign it to an action. If you replace Escape for Pause, reset to defaults to restore it. A shortcut already in use shows its owner. Zoom shortcuts are reserved, and Tab is available only for Next frontier. Reset to defaults restores both keyboard layouts without changing other preferences. While paused, Tab navigates and Space and Enter activate the focused control.
 

@@ -1,19 +1,14 @@
 import type { AudioEngine, TrackMeta } from "../contracts/audio";
 import type { BoardDifficulty } from "../contracts/board";
-import { boardDifficultyLabels, boardDifficultyPresets } from "../engine";
+import { boardDifficultyLabels } from "../engine";
 import { lookRanges } from "./boardLook";
 import { setupKeys } from "./keyEditor";
+import { setupPalette } from "./palette";
 import { settings } from "./settings";
-import type { WarmAccent } from "./tokens";
 
 const el = (id: string) => document.getElementById(id)!;
 export function setupSettings(audio: AudioEngine) {
   setupKeys();
-  const descriptions = {
-    relaxed: "More safe choices from single clues.",
-    standard: "Single clues often suffice.",
-    tricky: "Some moves need several clues.",
-  };
   for (const group of document.querySelectorAll(".difficulty")) {
     for (const level of Object.keys(boardDifficultyLabels) as BoardDifficulty[]) {
       const button = document.createElement("button");
@@ -21,49 +16,21 @@ export function setupSettings(audio: AudioEngine) {
       button.onclick = () => settings.set({ difficulty: level });
       group.append(button);
       settings.subscribe(({ difficulty }) => {
-        const selected = level === difficulty;
-        button.ariaPressed = String(selected);
-        if (selected) {
-          const density = boardDifficultyPresets[level].density * 100;
-          group.nextElementSibling!.textContent = density + "% mines · " + descriptions[level];
-        }
+        button.ariaPressed = String(level === difficulty);
       });
     }
   }
   const dialog = el("settings") as HTMLDialogElement;
-  const palette = el("palette");
-  const toggle = document.querySelector<HTMLButtonElement>(".palette-toggle")!;
-  const swatches = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-colour]"));
+  const palettes = Array.from(document.querySelectorAll<HTMLElement>("[data-palette]")).map((root) =>
+    setupPalette(root, (accent) => settings.set({ accent })),
+  );
   for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-settings]")) {
     button.onclick = () => {
-      dialog.querySelector("header")!.append(toggle, palette);
       dialog.showModal();
       dialog.scrollTop = 0;
     };
   }
-  dialog.onclose = () => el("brand").append(toggle, palette);
   el("back").onclick = () => dialog.close();
-  palette.ontoggle = () => {
-    if (palette.matches(":popover-open"))
-      palette.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus();
-  };
-  palette.onkeydown = (e) => {
-    const step = ["ArrowUp", "ArrowLeft"].includes(e.key)
-      ? -1
-      : ["ArrowDown", "ArrowRight"].includes(e.key)
-        ? 1
-        : 0;
-    if (!step) return;
-    e.preventDefault();
-    swatches[
-      (swatches.indexOf(e.target as HTMLButtonElement) + step + swatches.length) % swatches.length
-    ]!.focus();
-  };
-  for (const button of swatches)
-    button.onclick = () => {
-      settings.set({ accent: button.dataset.colour as WarmAccent });
-      palette.hidePopover();
-    };
   for (const input of dialog.querySelectorAll("input")) {
     const key = input.name;
     const lookKey = key === "tileSize" || key === "numberScale" ? key : null;
@@ -102,11 +69,7 @@ export function setupSettings(audio: AudioEngine) {
     audio.setMusicVolume(s.music / 100);
     audio.setSfxVolume(s.effects / 100);
     document.documentElement.dataset.accent = s.accent;
-    for (const button of swatches) {
-      const selected = button.dataset.colour === s.accent;
-      button.ariaPressed = String(selected);
-      if (selected) el("accent-name").textContent = el("colour-name").textContent = button.title;
-    }
+    for (const palette of palettes) palette.sync(s.accent);
     el("dig").ariaPressed = String(s.touchDefault === "reveal");
     el("flag").ariaPressed = String(s.touchDefault === "flag");
   });

@@ -104,14 +104,10 @@ body:has(dialog[open]) {
   font-weight: 600;
   margin-bottom: 8px;
 }
-.launch .help,
-.difficulty-help {
+.launch .help {
   color: var(--sub);
   margin: 8px 0 18px;
   font-size: 14px;
-}
-#settings .difficulty-help {
-  text-align: center;
 }
 #settings section + section {
   margin-top: 28px;

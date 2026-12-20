@@ -27,24 +27,28 @@ button:active,a:active { transform: scale(.98) }
 .back { color: var(--sub); font-size: 15px; gap: 12px; min-height: 44px; font-weight: 500 }
 .back .icon { color: var(--ink) }
 .back:hover,.links > *:hover { color: var(--accent) }
-/* Native light dismissal and Escape keep the palette local to its trigger. */
-.palette-toggle { color: var(--accent) }
-#palette {
-  inset: var(--palette-top,80px) var(--gutter,4.2vw) auto auto;
-  padding: 16px 12px 10px;
-  margin: 0;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  color: var(--ink);
+.palette { flex-direction: row-reverse; gap: 4px }
+.palette-toggle {
+  display: flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 0 10px 0 14px;
+  color: var(--accent); font-size: 14px; font-weight: 600;
+  border: 1px solid var(--rule); border-radius: 999px;
 }
-.palette-label { display: flex; justify-content: space-between; font-size: 13px; margin: 0 9px 8px; gap: 16px }
-#colour-name { color: var(--accent) }
-.palette button:focus-visible { outline-offset: -1px }
-.palette button { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 50% }
-.palette button::before { content: ""; width: 21px; height: 21px; background: var(--swatch); border-radius: 50%; transition: transform .14s }
-.palette button:hover::before { transform: scale(1.1) }
-.palette [aria-pressed=true]::before { outline: 1.5px solid var(--swatch); outline-offset: 4px }
+.palette-toggle:hover { background: var(--cover); border-color: var(--sub) }
+.chevron { width: 16px; height: 16px; transition: transform .14s }
+[aria-expanded=true] > .chevron, [aria-expanded=true] .edit .chevron { transform: rotate(180deg) }
+.palette-swatches {
+  display: flex; align-items: center; padding: 4px; gap: 2px;
+  border: 1px solid var(--rule); border-radius: var(--radius-panel); background: var(--surface);
+}
+.palette-swatches[hidden] { display: none }
+.palette-swatches button:focus-visible { outline-offset: -1px }
+.palette-swatches button { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 50% }
+.palette-swatches button::before { content: ""; width: 21px; height: 21px; background: var(--swatch); border-radius: 50%; transition: transform .14s }
+.palette-swatches button:hover::before { transform: scale(1.1) }
+.palette-swatches [aria-pressed=true]::before { outline: 1.5px solid var(--swatch); outline-offset: 4px }
+#settings .palette { flex-direction: column; align-items: stretch; gap: 0 }
+#settings .palette-swatches { align-self: flex-end; margin: 4px 0 8px }
 .primary,.round,.segments { border-radius: 999px; justify-content: center }
 .round { width: 44px; height: 44px; flex: none; border: 1px solid var(--rule) }
 .round:hover { background: var(--cover); border-color: var(--sub) }
@@ -77,7 +81,6 @@ button:active,a:active { transform: scale(.98) }
 
 /* Borderless game view */
 .game {
-  --palette-top: 60px;
   --gutter: 24px;
   display: grid;
   grid-template-rows: 64px minmax(0,1fr);
@@ -246,9 +249,6 @@ dialog .primary { width: 100%; margin-block: 18px }
 dialog .links { gap: 18px }
 input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6px; width: 58%; font-size: 14px }
 
-@media(max-height:820px), (max-width:650px) {
-  body:not(.game) { --palette-top: 65px }
-}
 @media(max-width:650px) {
   .game { --gutter: 10px }
   .game .back { font-size: 0; gap: 0; min-width: 32px }
@@ -280,6 +280,8 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
 }
 @media(max-width:650px) {
   .bar { height: 72px; padding-inline: 5vw }
+  .bar .palette { position: relative }
+  .bar .palette-swatches { position: absolute; top: calc(100% + 4px); right: 0; z-index: 2 }
   .wordmark { font-size: 14px; gap: 6px }
   .back { font-size: 14px; gap: 6px }
   .launch { padding: 16px 0; width: 90vw }
