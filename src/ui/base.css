@@ -188,6 +188,33 @@ button:active,a:active { transform: scale(.98) }
 .zoom .icon { width: 18px; height: 18px }
 .zoom output { text-align: center; min-width: 46px; color: var(--ink); font-size: 13px; font-weight: 500 }
 #zoom-reset { color: var(--accent); margin-left: 4px }
+.cell-menu {
+  position: fixed;
+  z-index: 10;
+  display: grid;
+  min-width: 152px;
+  padding: 4px;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+.cell-menu[hidden] { display: none }
+.cell-menu button {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-size);
+  height: var(--control-size);
+  padding: 0 14px;
+  border-radius: var(--radius-button);
+  color: var(--ink);
+  font: 500 14px/1 var(--font-ui);
+  text-align: left;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.cell-menu button:hover { background: var(--cover); color: var(--accent) }
+.cell-menu button:focus-visible { outline-offset: -2px }
 .impact { animation: shake var(--duration-impact) ease-out }
 @keyframes shake { 15% { translate: -5px 2px } 35% { translate: 4px -2px } 60% { translate: -2px 1px } 84% { translate: 1px 0 } }
 .legend { margin-block: 24px; gap: 16px; font-size: 13px; color: var(--sub); min-height: 44px; flex-wrap: wrap }

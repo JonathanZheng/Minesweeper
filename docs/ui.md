@@ -2,7 +2,7 @@
 
 Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause. Run history opens the score chart and recent runs. Switch to Personal bests for the highest score on each track in each beat mode. Trophies mark those scores. Tab to the table and use arrow keys to scroll. Escape returns home or cancels a pending clear.
 
-Settings opens from Start and Pause. Back or Escape returns to the previous screen. Appearance changes apply immediately, including to a paused run. The accent expand button shows the current accent name. Activating it reveals the five swatches in place. Arrow keys move between swatches, Enter or Space selects a colour, and Escape collapses the swatches and returns focus to the expand button.
+Settings opens from Start and Pause. Back or Escape returns to the previous screen. Appearance changes apply immediately, including to a paused run. Touch action picks the default tap action; the caption notes that a long press opens Dig, Flag, Chord and Hint. The accent expand button shows the current accent name. Activating it reveals the five swatches in place. Arrow keys move between swatches, Enter or Space selects a colour, and Escape collapses the swatches and returns focus to the expand button.
 
 Before the first dig, a tap hint pill sits above the board until a reveal action is sent or its dismiss button is pressed. Its wording follows the touch default setting: Tap to dig, long press to flag when Dig is selected, and Tap to flag, long press to dig when Flag is selected. The pill is a normal element in the run layout with a focusable 44 px dismiss button, a flat surface fill and no shadow. Dismissing it saves `tapHintSeen` in settings so later runs skip the pill. Reduced motion keeps the pill still with no entrance animation.
 
@@ -31,3 +31,9 @@ The local storage key `sweep.history.v1` holds the 50 most recent completed runs
 The HUD sits above the board. Its four segments follow the audio beat, and the active segment is taller as well as brighter so colour is not the only cue. Digits are painted as glyphs with at least 4.5 to 1 contrast against the open tile on every theme. The hint label shows the point cost or indicates that the current hint is free to revisit. Lives, score and combo carry accessible labels. A polite live region reports changed scores, remaining lives and the current combo at most once per audio second during play. Game over announces the final score immediately and labels the final score in the results dialog as the score. Values in the results and history dialogs are grouped under labelled headings.
 
 [Keyboard HUD](screenshots/accessibility/accessibility-hud.png) · [Game over results](screenshots/accessibility/accessibility-game-over.png)
+
+## Cell menu
+
+A touch long press opens the cell menu near the press point, clamped to the viewport so the finger does not cover the cell. The menu uses a flat `surface` fill, a 1 px `rule` border and `radius-panel` corners with no shadow or perspective. Each row is 44 px tall from `--control-size`, with hover and focus feedback from the existing accent and cover tokens and the standard focus outline. It has no entry animation or transition, and the reduced motion rules turn off the base button transitions, so motion preferences are respected. The same menu opens from Shift+F10 or the ContextMenu key on the keyboard cursor cell. See [input](input.md#actions-and-time) for dismissal and keyboard behaviour.
+
+[Cell menu](screenshots/ui/long-press-menu.png)
