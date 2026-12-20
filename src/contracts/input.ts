@@ -30,7 +30,11 @@ export interface KeyBindings {
   reveal: string[];
   flag: string[];
   chord: string[];
-  /** Jump the cursor to the nearest hidden cell next to revealed numbers. */
+  /**
+   * Jump to the nearest hidden cell next to revealed numbers.
+   * Prevent default for Tab during keyboard play on the board.
+   * Leave Shift+Tab and Tab with an inactive cursor to the browser.
+   */
   nextFrontier: string[];
   /** Jump the cursor to the cell the solver proves safe. Costs score, see GameConfig.hintCost. */
   hint: string[];

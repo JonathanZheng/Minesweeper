@@ -21,6 +21,7 @@ export interface GameConfig {
   beatMode: BeatMode;
   /** Score cost of using the hint key. */
   hintCost: number;
+  /** Integration resolves the user setting and prefers-reduced-motion before play. */
   reducedMotion: boolean;
 }
 

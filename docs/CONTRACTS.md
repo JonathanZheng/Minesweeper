@@ -22,17 +22,20 @@ Each worker edits only the folders it owns, to keep parallel branches mergeable.
 
 - Lives: `startingLives` is 3. A mine hit marks the cell exploded, costs one life, resets combo, and the run continues. Zero lives ends the run.
 - Beat modes `soft`, `medium` and `hard` all ship and switch at runtime. See `GameConfig` in `events.ts`. The owner will review every beat mode after the game is done.
-- Keyboard play must be as fast as mouse play. See `input.ts`. Both hands layouts must be usable without reaching.
+- Keyboard play must be as fast as mouse play. See `input.ts`. Both layouts must be usable without reaching. D moves right. C and R chord.
 - Guaranteed next safe move: see the INVARIANT on `World` in `board.ts`.
 
 ## Time and audio rules
 
 - `AudioContext.currentTime` is the only clock for gameplay and visuals. No `setTimeout`, `setInterval` or frame timestamps for beat logic.
 - Input actions carry `at` in audio time, captured in the DOM event handler.
+- `AudioEngine.pause()` freezes music and grading time and discards effects requested while paused. Await `resume()` to continue from the paused beat. Calling it during playback has no effect.
 - Sound effects quantise to the track grid and stay in the track key.
 
 ## Accessibility rules
 
+- With the keyboard cursor active on the board, Tab triggers `nextFrontier` and the input handler calls `preventDefault()`. Shift+Tab always allows focus to leave the board. With the cursor inactive, Tab also keeps its browser behaviour.
+- At startup, integration passes `matchMedia("(prefers-reduced-motion: reduce)").matches` and the player settings to `feelOptions` to initialise `GameConfig.reducedMotion`.
 - Reduced motion setting disables shake and large flashes and keeps pulses subtle.
 - No flash faster than 3 per second. No full screen high contrast strobing.
 - Colour is never the only carrier of information. Numbers have shape or glyph differences.
