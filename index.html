@@ -203,6 +203,17 @@
                 <input type="checkbox" role="switch" name="reducedMotion"
               /></label>
             </section>
+            <section>
+              <h2>Global leaderboard</h2>
+              <label class="row"><span>Post my scores online</span>
+                <input id="post-online" type="checkbox" role="switch" aria-describedby="post-info" />
+              </label>
+              <p id="post-info">We send your display name, score, board settings and replay (every move). No email or device identifiers.</p>
+              <label class="row">Display name
+                <input id="display-name" type="text" autocomplete="off" aria-describedby="name-error" />
+              </label>
+              <small id="name-error" role="alert" hidden>Enter 1 to 20 characters without control characters.</small>
+            </section>
           </div>
           <div>
             <section>
@@ -333,7 +344,7 @@
         <h1 id="history-title">Run history</h1>
         <p id="empty">Finish a run to see your scores and personal bests here.</p>
         <div class="columns" id="history-data">
-          <section>
+          <section id="local-chart">
             <dl class="records">
               <div>
                 <dt>Best score</dt>
@@ -353,13 +364,27 @@
           </section>
           <section>
             <div class="segments">
-              <button id="recent">Recent runs</button><button id="bests">Personal bests</button>
+              <button id="recent">Recent runs</button><button id="bests">Personal bests</button><button id="global">Global</button>
             </div>
             <div class="segments" id="history-levels" role="group" aria-label="Board difficulty">
               <button value="all" aria-pressed="true">All</button>
               <button value="relaxed" aria-pressed="false">Relaxed</button>
               <button value="standard" aria-pressed="false">Standard</button>
               <button value="tricky" aria-pressed="false">Tricky</button>
+            </div>
+            <div id="global-board" hidden>
+              <div class="segments" role="group" aria-label="Global board">
+                <button id="global-daily">Daily</button><button id="global-track">Track</button>
+              </div>
+              <h2 id="board-title"></h2>
+              <p id="board-state" role="status"></p>
+              <button id="board-retry" hidden>Retry</button>
+              <div id="board-table" tabindex="0" role="region" aria-labelledby="board-title" hidden>
+                <table>
+                  <thead><tr><th>Rank</th><th>Name</th><th>Score</th><th>Cells</th><th>Time</th></tr></thead>
+                  <tbody id="board-rows"></tbody>
+                </table>
+              </div>
             </div>
             <p id="no-runs" role="status" hidden></p>
             <div id="table-wrap" tabindex="0" role="region" aria-label="Run scores">
@@ -438,6 +463,7 @@
           <strong id="final-score" role="group"></strong>
           <div id="record">New personal best</div>
           <dl id="stats"></dl>
+          <div id="post-status" role="status"></div>
         </div>
         <div id="options"></div>
         <div id="keys"><button data-settings>Settings</button><button data-show="keys">Keys</button></div>

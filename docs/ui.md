@@ -51,3 +51,9 @@ show Daily and the difficulty. History shows the UTC start date and keeps the hi
 score per date and difficulty across tracks and modes in Personal bests. Ties keep
 the first entry. Regular track and mode records stay separate. Clearing local history
 also removes Daily records. No scores leave the device.
+
+## Global scores
+
+Run history includes Global even with no local scores. It starts on Standard and keeps its difficulty separate from the local All filter. Daily uses today's UTC date across beat modes. Track uses the home track and beat mode. The top 50 rows show rank, name, score, cells and elapsed time. Your row uses the accent colour and says "(you)". Retry repeats a failed read.
+
+Settings stores the Global leaderboard switch and display name in `sweep.online.v1`. Posting defaults off and requires a trimmed name of 1 to 20 characters without controls. The switch describes the shared data including every replay move. Results report submission status without delaying play. See [leaderboard setup](leaderboard.md).

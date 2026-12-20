@@ -1,3 +1,4 @@
+import { setupPosting } from "./ui/online";
 import { MAX_BANK_SECONDS } from "./game/bank";
 import { dailyRun } from "./game/daily";
 import { recorder, playback, saveReplay, type Replay } from "./replay";
@@ -42,7 +43,9 @@ for (const event of ["pointerdown", "keydown"])
 
 setupSettings(audio);
 const tapHint = setupTapHint(el("tap-hint"));
-setupHistory(() => start());
+const post = setupPosting();
+let resultId = 0;
+setupHistory(() => start(), () => ({ track: tracks.track.name, mode }));
 let recording: ReturnType<typeof recorder> | undefined;
 let lastRun: Replay | undefined;
 let player: ReturnType<typeof playback> | undefined;
@@ -243,7 +246,7 @@ async function start(isDaily = false, replay?: Replay) {
       lastRun = log;
       recording = undefined;
       if (!replay) saveReplay(log);
-      if (!replay) finish({
+      const finished = {
         date: new Date().toISOString(),
         track: tracks.track.name,
         mode: run.state.mode,
@@ -254,6 +257,12 @@ async function start(isDaily = false, replay?: Replay) {
         combo: e.bestCombo,
         perfect: run.state.perfectCount,
         duration: Math.max(0, Math.floor(clock.now() - started)),
+      };
+      if (!replay) finish(finished);
+      const id = ++resultId;
+      el("post-status").textContent = "";
+      void post({ run: finished, replay: log }, !!replay).then(status => {
+        if (id === resultId) el("post-status").textContent = status;
       });
       el("announce").textContent = "Game over, " + (run.state.lives ? "time ran out" : "zero lives") + ", " + e.score + " points";
       audio.stop();

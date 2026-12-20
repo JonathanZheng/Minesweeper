@@ -1,3 +1,4 @@
+import { online, unavailable, unconfigured } from "../online";
 import { createHistory, difficultyOf, historyRows, type Run } from "./history";
 import { beatModeLabels } from "./labels";
 import "./results.css";
@@ -59,25 +60,80 @@ function chart() {
   </svg>`;
 }
 
-export function setupHistory(start: () => void) {
+export function setupHistory(start: () => void, selection: () => Pick<Run, "track" | "mode">, api = online) {
   const dialog = el("history") as HTMLDialogElement;
   const confirm = el("confirm-clear") as HTMLDialogElement;
   const levels = el("history-levels").querySelectorAll("button");
   let filter: NonNullable<Run["difficulty"]> | "all" = "all";
   let showingBests = false;
-  function render(bests = false) {
+  let global = false;
+  let daily = true;
+  let request = 0;
+  let difficulty: NonNullable<Run["difficulty"]> = "standard";
+
+  async function showBoard() {
+    const id = ++request;
+    const selected = selection();
+    const dailyDate = new Date().toISOString().slice(0, 10);
+    el("global-daily").ariaPressed = String(daily);
+    el("global-track").ariaPressed = String(!daily);
+    el("board-title").textContent = daily ? "Daily · " + dailyDate + " UTC"
+      : selected.track + " · " + beatModeLabels[selected.mode];
+    const state = el("board-state");
+    const body = el("board-rows");
+    body.replaceChildren();
+    state.textContent = "Loading scores...";
+    el("board-retry").hidden = el("board-table").hidden = true;
+    try {
+      const rows = await api.fetchBoard(daily ? { difficulty, dailyDate } : { difficulty, ...selected });
+      if (id !== request) return;
+      state.textContent = rows.length ? "" : "No runs on this board yet.";
+      for (const r of rows) {
+        const row = document.createElement("tr");
+        row.classList.toggle("best", r.is_me);
+        const values = [String(r.rank), r.name + (r.is_me ? " (you)" : ""), format(r.score), format(r.cells), time(r.duration)];
+        values.forEach((value, i) => {
+          const cell = document.createElement(i === 1 ? "th" : "td");
+          if (i === 1) cell.scope = "row";
+          cell.textContent = value;
+          row.append(cell);
+        });
+        body.append(row);
+      }
+      el("board-table").hidden = !rows.length;
+      el("board-table").scrollTop = 0;
+    } catch (error) {
+      if (id !== request) return;
+      const missing = error instanceof Error && error.message === unconfigured;
+      state.textContent = missing ? unconfigured : unavailable;
+      el("board-retry").hidden = missing;
+    }
+  }
+
+  function render(bests = false, worldwide = false) {
+    ++request;
+    global = worldwide;
+    el("recent").ariaPressed = String(!global && !bests);
+    el("bests").ariaPressed = String(bests);
+    el("global").ariaPressed = String(global);
+    el("global-board").hidden = !global;
+    for (const button of levels) {
+      button.hidden = global && button.value === "all";
+      button.ariaPressed = String(button.value === (global ? difficulty : filter));
+    }
     showingBests = bests;
-    for (const button of levels) button.ariaPressed = String(button.value === filter);
+
     const { recent, bests: records, mostCells, bestCombo } = history.value;
-    el("empty").hidden = !!recent.length;
-    el("history-data").hidden = el("clear").hidden = !recent.length;
+    el("empty").hidden = global || !!recent.length;
+    el("local-chart").hidden = el("clear").hidden = global || !recent.length;
+    el("table-wrap").hidden = el("no-runs").hidden = true;
+    if (global) return void showBoard();
     if (!recent.length) return;
     el("high").textContent = format(Math.max(...records.map((r) => r.score)));
     el("combo-best").textContent = format(bestCombo);
     el("most").textContent = format(mostCells);
     el("plot").innerHTML = chart();
-    el("recent").ariaPressed = String(!bests);
-    el("bests").ariaPressed = String(bests);
+
     const body = el("rows");
     body.replaceChildren();
     const rows = historyRows(history.value, bests, filter);
@@ -100,6 +156,10 @@ export function setupHistory(start: () => void) {
   }
   for (const button of levels) {
     button.onclick = () => {
+      if (global) {
+        difficulty = button.value as typeof difficulty;
+        return render(false, true);
+      }
       filter = button.value as typeof filter;
       render(showingBests);
     };
@@ -110,6 +170,10 @@ export function setupHistory(start: () => void) {
     dialog.showModal();
     dialog.scrollTop = 0;
   };
+  el("global").onclick = () => render(false, true);
+  el("global-daily").onclick = () => { daily = true; void showBoard(); };
+  el("global-track").onclick = () => { daily = false; void showBoard(); };
+  el("board-retry").onclick = showBoard;
   el("recent").onclick = () => render();
   el("bests").onclick = () => render(true);
   el("history-back").onclick = () => dialog.close();

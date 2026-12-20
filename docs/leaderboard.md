@@ -40,3 +40,11 @@ These checks stop impossible and abusive submissions. They do not prove a score 
 3. Check the rules by running `supabase/tests/leaderboard.sql` against the database. It rolls itself back and prints `leaderboard checks passed`.
 
 The game only needs the project URL and the publishable key, which are safe to ship in the browser. The secret key and database password must never reach client code.
+
+## Browser client
+
+Copy `.env.example` to `.env` in the project root. Fill in `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from the project settings, then restart Vite or rebuild. For hosted builds set those two variables in the build environment. Vite defines only the public URL and publishable key. Leave either blank to play locally without online scores.
+
+The browser loads Supabase on demand. Global reads need no sign-in. Posting starts off. Enable it in Settings with a display name. On submission the library restores the anonymous session or signs in, then the client sets the name and sends track, beat mode, difficulty, daily date if applicable, score, cells, combo, perfect count, duration in seconds and the replay with its seed and every move. The game sends no email or device identifiers. Clearing browser storage can lose the anonymous identity.
+
+The outbox keeps up to 20 pending runs in `sweep.outbox.v1`, oldest dropped first. Storage failures leave changes in memory only. With posting enabled, a page load or finished game retries pending runs in order under the current name. A sign-in failure, network error or rate limit stops the pass. Invalid runs are discarded. Turning posting off pauses retries. Replay playback never posts. An interrupted response after a successful insert can cause a duplicate submission, but only one best appears per player.

@@ -11,6 +11,7 @@ An endless Minesweeper that you play to the beat. The board never ends, every mo
 - **Played to music.** Four original tracks set the tempo. Safe openings build a multiplier up to 3x. Playing on the beat adds a small bonus.
 - **Three lives and a time bank.** Open cells to refill the bank. A mine costs time and a life and breaks your combo. Emptying either ends the run.
 - **Calm, premium look.** Warm monochrome dark design with one accent colour, flat tiles and digits only.
+- **Global leaderboard.** Compare daily and track scores in Run history. Posting is optional. See [setup and privacy](docs/leaderboard.md).
 
 ## Play
 
@@ -110,7 +111,7 @@ Merged:
 
 The game is playable in the browser. The feel layer has lab coverage and automated checks, but playing with sound has not been playtested.
 
-Planned: bring your own track or connect a music app, adaptive music, a leaderboard, clips and sharing, and desktop and Android builds.
+Planned: bring your own track or connect a music app, adaptive music, clips and sharing, and desktop and Android builds.
 
 ## Contributing
 
