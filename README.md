@@ -103,11 +103,15 @@ Merged:
 - Audio, engine, input, renderer and the game loop.
 - Feel layer, start and settings, board difficulty, board look and run history.
 - Accessibility, performance and deploy.
-- Easy dig and flag, settings motion, long press menu and tap hint.
+- Warm, Paper and High contrast themes for the board and interface.
+- Daily run with a shared seed based on the UTC date and local best scores.
+- Replay of a completed run from the results screen.
+- Easy dig and easy flag, a long press cell menu and a dismissible tap hint.
+- Polished settings animations and clearer contracts for keyboard input, audio and reduced motion.
 
 The game is playable in the browser. The feel layer has lab coverage and automated checks, but playing with sound has not been playtested.
 
-Planned: bring your own track or connect a music app, adaptive music layers and biomes, daily seeded runs and a leaderboard, replays and shareable clips, a theme system, contract follow-ups, desktop and Android builds.
+Planned: bring your own track or connect a music app, adaptive music, a leaderboard, clips and sharing, and desktop and Android builds.
 
 ## Contributing
 
