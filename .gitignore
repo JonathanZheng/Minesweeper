@@ -226,3 +226,8 @@ AGENTS.md
 MEMORY.md
 SOUL.md
 USER.md
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
