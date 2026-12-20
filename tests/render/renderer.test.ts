@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { Container, Sprite, Texture } from "pixi.js";
 import { createWorld } from "../../src/engine";
-import { warmTheme } from "../../src/ui/tokens";
+import { gameTheme, warmTheme } from "../../src/ui/tokens";
 import { createBoardRenderer } from "../../src/render";
 
 const stage = new Container();
@@ -15,7 +15,7 @@ vi.mock("pixi.js", async importOriginal => ({
     stage = stage;
     canvas = canvas;
     screen = { width: 520, height: 520 };
-    renderer = { resolution: 1, resize() {} };
+    renderer = { background: { color: "" }, resolution: 1, resize() {} };
     async init() {}
     render() {}
     destroy() { stage.removeChildren(); }
@@ -159,5 +159,15 @@ it("replaces only the affected digit or fade textures", async () => {
   board.setLook({ ...look, fadeWidth: 0 });
   draw();
   expect(fills.size).toBe(initial + 9);
+  board.dispose();
+});
+
+it("repaints the mounted board when the theme changes with the same accent", async () => {
+  const { board, fills, draw, tile } = await setup();
+  const initial = tile(0);
+  board.setTheme("paper", "ochre");
+  draw();
+  expect(tile(0)).not.toBe(initial);
+  expect(fills.get(tile(0))).toBe(gameTheme("paper", "ochre").color.open);
   board.dispose();
 });

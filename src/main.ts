@@ -56,7 +56,7 @@ function applyBindings() {
   el("board-help").textContent = boardHelp(settings.value.bindings);
 }
 settings.subscribe((s) => {
-  renderer?.setAccent(s.accent);
+  renderer?.setTheme(s.theme, s.accent);
   renderer?.setLook(s.boardLook);
   applyMotion();
   applyBindings();
@@ -190,7 +190,7 @@ async function start() {
     el("run").hidden = false;
     renderer = createBoardRenderer(world);
     const view = renderer;
-    view.setAccent(settings.value.accent);
+    view.setTheme(settings.value.theme, settings.value.accent);
     view.setLook(settings.value.boardLook);
     view.setReducedMotion(config.reducedMotion);
     await view.mount(board);

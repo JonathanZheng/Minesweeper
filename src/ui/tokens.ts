@@ -243,3 +243,47 @@ export const themes = {
 } & Record<string, unknown>>;
 
 export type ThemeName = keyof typeof themes;
+
+export const appearanceNames = ["warm", "paper", "contrast"] as const;
+export type Appearance = typeof appearanceNames[number];
+
+const alternateColors = {
+  paper: {
+    base: "#f7f2e7", surface: "#fffaf0", ink: "#29231d", sub: "#574f45",
+    rule: "#b3a997", veil: "#33261909", grid: "#f7f2e7", open: "#fffaf0",
+    cover: flat("#ded4c1"), hover: "#d6cab7", point: "#635748",
+    flag: flat("#ded4c1"), cursor: flat("#ccbda5"), focus: "#302414",
+    hint: "#eee5d5", spent: "#827663", burst: "#9b3321", hit: "#fffaf0",
+    danger: "#902914", wash: "#90291412",
+    numbers: {
+      1: "#51432b", 2: "#77510b", 3: "#a0331d", 4: "#33552c",
+      5: "#28536e", 6: "#82345c", 7: "#705100", 8: "#241e18",
+    },
+  },
+  contrast: {
+    base: "#000000", surface: "#080808", ink: "#ffffff", sub: "#eeeeee",
+    rule: "#ababab", veil: "#ffffff12", grid: "#000000", open: "#101010",
+    cover: flat("#434343"), hover: "#515151", point: "#ffffff",
+    flag: flat("#434343"), cursor: flat("#555555"), focus: "#ffffff",
+    hint: "#292929", spent: "#bcbcbc", burst: "#ff826b", hit: "#000000",
+    danger: "#ff947e", wash: "#ff826b18",
+    numbers: {
+      1: "#ffffff", 2: "#ffdf63", 3: "#ff9583", 4: "#94ff9c",
+      5: "#85eaff", 6: "#ffaaff", 7: "#ffff93", 8: "#dfcaff",
+    },
+  },
+};
+
+export const accentSets = {
+  warm: warmAccents,
+  paper: { ochre: 0x644100, sage: 0x304e2d, clay: 0x852f13, dustyBlue: 0x204765, bone: 0x413a31 },
+  contrast: { ochre: 0xffdb62, sage: 0xbaffae, clay: 0xffb397, dustyBlue: 0xa1eaff, bone: 0xffffff },
+};
+
+export function gameTheme(name: Appearance, choice: WarmAccent) {
+  const warm = warmTheme(choice);
+  if (name === "warm") return warm;
+  const accents = accentSets[name];
+  const accent = "#" + accents[choice].toString(16).padStart(6, "0");
+  return { ...warm, accents, color: { ...alternateColors[name], accent, safe: accent, life: accent } };
+}

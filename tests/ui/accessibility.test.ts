@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { DEFAULT_BINDINGS } from "../../src/contracts/input";
 import { boardHelp } from "../../src/ui/labels";
-import { themes } from "../../src/ui/tokens";
+import { appearanceNames, gameTheme, themes, warmAccents, type WarmAccent } from "../../src/ui/tokens";
 
 function luminance(hex: string) {
   const channels = [0, 2, 4].map((i) => {
@@ -58,5 +58,21 @@ it("keeps focus and text contrast above the threshold on every theme", () => {
     expect(contrast(ink!, background!), name + " ink").toBeGreaterThanOrEqual(4.5);
     expect(contrast(focus!, background!), name + " focus").toBeGreaterThanOrEqual(3);
     if (sub) expect(contrast(sub!, background!), name + " sub").toBeGreaterThanOrEqual(3);
+  }
+});
+
+it("meets AA for text and digits across all playable themes and accents", () => {
+  for (const name of appearanceNames) {
+    for (const choice of Object.keys(warmAccents) as WarmAccent[]) {
+      const { color } = gameTheme(name, choice);
+      for (const bg of [color.base, color.surface, color.cover.from]) {
+        for (const fg of [color.ink, color.sub, color.accent]) {
+          expect(contrast(fg, bg), [name, choice, fg, bg].join(" ")).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+      for (const digit of Object.values(color.numbers)) {
+        expect(contrast(digit, color.open), name + " " + digit).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   }
 });
