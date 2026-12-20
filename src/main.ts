@@ -7,6 +7,7 @@ import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
 import { beatModeLabels, boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "./ui/labels";
+import { setupSettingsMotion } from "./ui/motion";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 
@@ -58,6 +59,7 @@ settings.subscribe((s) => {
   applyMotion();
   applyBindings();
 });
+setupSettingsMotion();
 function selectMode(next: BeatMode) {
   mode = next;
   game?.setMode(mode);
