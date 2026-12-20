@@ -6,7 +6,8 @@ import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
 import { beatModeLabels } from "./ui/labels";
-import { warmAccents, type WarmAccent } from "./ui/tokens";
+import { settings } from "./ui/settings";
+import { setupSettings, setupTracks } from "./ui/screens";
 
 const el = (id: string) => document.getElementById(id)!;
 const board = el("board");
@@ -16,17 +17,8 @@ const help = {
   medium: "Reveal on the beat to build a combo.",
   hard: "Reveal farther down to stay ahead of the line.",
 };
-function preference(key: string, value?: string) {
-  try {
-    if (value) localStorage.setItem(key, value);
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-let track = TRACKS.find((t) => t.id === preference("track")) ?? TRACKS[1]!;
 let mode = DEFAULT_GAME_CONFIG.beatMode;
-let accent: WarmAccent = "ochre";
+
 let game: ReturnType<typeof createGame> | undefined;
 let renderer: ReturnType<typeof createBoardRenderer> | undefined;
 let input: ReturnType<typeof createInput> | undefined;
@@ -42,33 +34,13 @@ for (const event of ["pointerdown", "keydown"])
     { once: true },
   );
 
-function chooseAccent(name: WarmAccent) {
-  accent = name;
-  document.documentElement.dataset.accent = name;
-  renderer?.setAccent(name);
-  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-colour]")) {
-    const selected = button.dataset.colour === name;
-    button.ariaPressed = String(selected);
-    if (selected) el("colour-name").textContent = button.title;
-    button.onclick = () => {
-      chooseAccent(button.dataset.colour as WarmAccent);
-      preference("accent", accent);
-      el("palette").hidePopover();
-    };
-  }
-}
-chooseAccent((Object.keys(warmAccents) as WarmAccent[]).find((a) => a === preference("accent")) ?? "ochre");
-function showTrack() {
-  el("track").textContent = track.name;
-  el("tempo").textContent = track.bpm + " BPM · " + track.key;
-}
-showTrack();
-for (const button of document.querySelectorAll<HTMLButtonElement>("[data-step]"))
-  button.onclick = () => {
-    track = TRACKS[(TRACKS.indexOf(track) + Number(button.dataset.step) + TRACKS.length) % TRACKS.length]!;
-    preference("track", track.id);
-    showTrack();
-  };
+const reducedMotion = setupSettings(audio);
+const tracks = setupTracks(audio, TRACKS);
+settings.subscribe((s) => {
+  renderer?.setAccent(s.accent);
+  renderer?.setReducedMotion(reducedMotion());
+  input?.setBindings(s.bindings);
+});
 function selectMode(next: BeatMode) {
   mode = next;
   game?.setMode(mode);
@@ -92,7 +64,7 @@ function update() {
   el("chain").innerHTML = "×" + s.chain.multiplier + "<small>" + s.chain.combo + " combo</small>";
   el("difficulty").textContent =
     beatModeLabels[mode] +
-    (mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + track.name);
+    (mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + tracks.track.name);
   el("feedback").textContent = s.feedback;
   renderer?.setHint(s.hint);
   el("line").hidden = mode !== "hard";
@@ -118,6 +90,7 @@ selectMode(mode);
 let lastCursor: import("./contracts/board").Cell | null = null;
 function frame() {
   requestAnimationFrame(frame);
+  tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
   const { active, cell } = input.cursor;
   const cursor = active ? cell : null;
@@ -158,7 +131,7 @@ function dispose() {
 function menu() {
   dispose();
   el("run").hidden = el("overlay").hidden = true;
-  el("brand").hidden = el("menu").hidden = false;
+  el("brand").hidden = el("links").hidden = el("menu").hidden = false;
   el("menu").insertBefore(el("modes"), el("start"));
   el("menu").insertBefore(el("mode"), el("start"));
   el("start").focus();
@@ -168,22 +141,24 @@ async function start() {
   busy = true;
   el("error").textContent = "";
   try {
+    tracks.stop();
+    el("links").inert = el("menu").inert = true;
     dispose();
     await audio.unlock();
-    await audio.loadTrack(track);
+    await audio.loadTrack(tracks.track);
     await document.fonts.load("700 28px 'Space Grotesk'");
     const config = {
       ...DEFAULT_GAME_CONFIG,
       beatMode: mode,
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
-      reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+      reducedMotion: reducedMotion(),
     };
     const world = createWorld(config);
-    el("brand").hidden = el("menu").hidden = el("overlay").hidden = true;
+    el("brand").hidden = el("links").hidden = el("menu").hidden = el("overlay").hidden = true;
     el("run").hidden = false;
     renderer = createBoardRenderer(world);
     const view = renderer;
-    view.setAccent(accent);
+    view.setAccent(settings.value.accent);
     view.setReducedMotion(config.reducedMotion);
     await view.mount(board);
     const run = createGame(world, clock, config);
@@ -207,6 +182,12 @@ async function start() {
     run.bus.on("chord", () => audio.playSfx("chord"));
     input = createInput({
       board,
+      get easyDig() {
+        return settings.value.easyDig;
+      },
+      get touchDefault() {
+        return settings.value.touchDefault;
+      },
       now: () => clock.now(),
       view: (c) => world.view(c),
       disabled: () => busy || run.state.phase !== "playing",
@@ -224,6 +205,7 @@ async function start() {
         };
       },
     });
+    input.setBindings(settings.value.bindings);
     input.setCellPicker((x, y) => view.pickCell(x, y));
     input.onView((a) => {
       if (a.type === "pan") view.panBy(a.dxPx, a.dyPx);
@@ -241,9 +223,11 @@ async function start() {
     board.focus();
     if (!document.hasFocus()) run.pause(true);
   } catch (error) {
+    el("links").inert = el("menu").inert = false;
     menu();
     el("error").textContent = "Could not start. " + String(error);
   } finally {
+    el("links").inert = el("menu").inert = false;
     busy = false;
   }
 }
@@ -273,11 +257,17 @@ window.addEventListener(
   "keydown",
   (e) => {
     if (e.repeat || game?.state.phase !== "paused") return;
-    if (e.code === "Escape" || e.code === "KeyP") {
+    if (document.querySelector("dialog[open]") || e.ctrlKey || e.altKey || e.metaKey) return;
+    if (e.code === "Enter" || e.code === "Space" || e.code === "Tab") return;
+    const { pause, restart } = settings.value.bindings;
+    if (pause.includes(e.code)) {
       e.preventDefault();
       void resume();
     }
-    if (e.code === "KeyN") void start();
+    if (restart.includes(e.code)) {
+      e.preventDefault();
+      void start();
+    }
   },
   true,
 );

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="/src/ui/tokens.css" />
     <link rel="stylesheet" href="/design/warm.css" />
     <link rel="stylesheet" href="/src/game/game.css" />
+    <link rel="stylesheet" href="/src/ui/screens.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body class="home">
@@ -108,10 +109,10 @@
         <button class="round" aria-label="Previous track" data-step="-1">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
         </button>
-        <div aria-live="polite">
-          <h2 id="track">Prism</h2>
-          <p id="tempo">118 BPM · A Dorian</p>
-        </div>
+        <button id="preview" aria-label="Preview track" aria-pressed="false" aria-live="polite">
+          <span id="track">Prism</span>
+          <span id="tempo">118 BPM · A Dorian</span>
+        </button>
         <button class="round" aria-label="Next track" data-step="1">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </button>
@@ -127,9 +128,114 @@
         >New run
       </button>
     </main>
+    <nav id="links" class="links" aria-label="More options">
+      <button data-settings>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 7h9m5 0h4M3 17h4m5 0h9" />
+          <circle cx="14.5" cy="7" r="2.5" />
+          <circle cx="9.5" cy="17" r="2.5" /></svg
+        >Settings
+      </button>
+      <button disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 14l4-5 4 3 6-8" /></svg
+        >Run history
+      </button>
+      <button data-show="keys">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="1" y="5" width="22" height="14" rx="3" />
+          <path stroke-width="2.2" d="M5.5 10h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 14.5h8" /></svg
+        >Keys
+      </button>
+    </nav>
+    <dialog id="settings" aria-labelledby="settings-title">
+      <header class="bar">
+        <button id="back" class="back" autofocus>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7" /></svg>Back
+        </button>
+      </header>
+      <main class="sheet">
+        <h1 id="settings-title">Settings</h1>
+        <div class="columns">
+          <div>
+            <section>
+              <h2>Sound</h2>
+              <label class="row range"
+                ><span>Master</span>
+                <input type="range" name="master" min="0" max="100" step="5" value="80" />
+                <output>80%</output></label
+              >
+              <label class="row range"
+                ><span>Music</span>
+                <input type="range" name="music" min="0" max="100" step="5" value="70" />
+                <output>70%</output></label
+              >
+              <label class="row range"
+                ><span>Effects</span>
+                <input type="range" name="effects" min="0" max="100" step="5" value="85" />
+                <output>85%</output></label
+              >
+            </section>
+            <section>
+              <h2>Motion</h2>
+              <label class="row range"
+                ><span>Animation speed</span>
+                <input type="range" name="animationSpeed" min="0" max="150" step="5" value="100" />
+                <output>100%</output></label
+              >
+              <label class="row"
+                ><span>Screen shake</span> <input type="checkbox" role="switch" name="screenShake" checked
+              /></label>
+              <label class="row"
+                ><span>Reduce motion<small>Stop shake and beat pulses.</small></span>
+                <input type="checkbox" role="switch" name="reducedMotion"
+              /></label>
+            </section>
+          </div>
+          <div>
+            <section>
+              <h2>Play</h2>
+              <label class="row"
+                ><span>Easy dig<small>Clear neighbours when flags match the number.</small></span>
+                <input type="checkbox" role="switch" name="easyDig" checked
+              /></label>
+              <div class="row">
+                <span>Touch action<small>Long press for the other action.</small></span>
+                <div class="segments" role="group" aria-label="Touch action">
+                  <button id="dig" aria-pressed="true">Dig</button
+                  ><button id="flag" aria-pressed="false">Flag</button>
+                </div>
+              </div>
+              <button class="row" data-show="keys">
+                Key bindings<span class="edit"
+                  >Edit
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg
+                ></span>
+              </button>
+            </section>
+            <section>
+              <h2>Appearance</h2>
+              <button class="row" popovertarget="palette">
+                Accent colour<span class="edit" id="accent-name"></span>
+              </button>
+            </section>
+          </div>
+        </div>
+      </main>
+    </dialog>
+    <dialog id="bindings" aria-labelledby="bindings-title">
+      <header>
+        <h2 id="bindings-title">Key bindings</h2>
+        <button class="round" id="close-keys" aria-label="Close">×</button>
+      </header>
+      <p role="status" id="prompt"></p>
+      <div id="actions"></div>
+      <footer>
+        <button id="reset">Reset to defaults</button><button class="primary" id="done">Done</button>
+      </footer>
+    </dialog>
     <section id="run" hidden>
       <header id="status">
-        <button class="round" id="pause" aria-label="Pause" title="Pause (Escape)">
+        <button class="round" id="pause" aria-label="Pause" title="Pause">
           <svg class="icon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></svg>
         </button>
         <div id="health"></div>
@@ -147,10 +253,7 @@
         <h2 id="heading"></h2>
         <p id="summary"></p>
         <div id="options"></div>
-        <p id="keys">
-          Arrows to move · Space to reveal<br />F to flag · C to chord · Tab for frontier<br />H for a hint
-          (250 points) · N to restart
-        </p>
+        <div id="keys"><button data-settings>Settings</button><button data-show="keys">Keys</button></div>
         <button class="primary" id="continue">Resume</button>
         <button id="restart">Restart</button>
         <button id="home">Choose track</button>
