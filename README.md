@@ -15,7 +15,9 @@ An endless Minesweeper that you play to the beat. The board never ends, every mo
 
 ## Play
 
-You need Node.js and npm.
+Play in the browser at https://jonathanzheng.github.io/Minesweeper/ (pending the first workflow run).
+
+To run locally, you need Node.js and npm.
 
 ```sh
 git clone https://github.com/JonathanZheng/Minesweeper.git
