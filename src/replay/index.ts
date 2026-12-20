@@ -36,6 +36,7 @@ export function recorder(log: Replay, start: number) {
 }
 
 interface Target {
+  advance(at: number): void;
   act(move: Move): void;
   beat(tick: BeatTick): void;
   setMode(mode: BeatMode): void;
@@ -53,6 +54,7 @@ export function playback(log: Replay, follow: (cell: Cell) => void) {
       while (index < log.events.length && log.events[index]![0] <= now - start) {
         const entry = log.events[index++]!;
         const at = start + entry[0];
+        game.advance(at);
         switch (entry[1]) {
           case "beat":
             game.beat({ audioTime: at, beat: entry[2], bar: entry[3], beatInBar: entry[4] });

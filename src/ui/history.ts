@@ -23,7 +23,7 @@ interface History {
   bestCombo: number;
 }
 
-const key = "sweep.history.v1";
+const key = "sweep.history.v2";
 const empty = (): History => ({ recent: [], bests: [], mostCells: 0, bestCombo: 0 });
 const count = (n: unknown) => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
 

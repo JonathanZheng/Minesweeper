@@ -49,6 +49,5 @@ action("Cascade", () => {
 trigger("Perfect chord", { type: "chord", cell, opened: 3, timing });
 trigger("Perfect run", { type: "comboChanged", combo: 4, multiplier: 2, broke: false });
 trigger("Mine", { type: "mineHit", cell, livesLeft: 2 });
-trigger("Lost life", { type: "dangerAdvanced", distanceToPlayer: 0, line: 0 });
 trigger("Game over", { type: "gameOver", score: 0, cellsRevealed: 0, bestCombo: 0 });
 action("Cancel", () => feel.cancel());

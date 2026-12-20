@@ -17,14 +17,17 @@
 canvas {
   display: block;
 }
-#line {
-  position: absolute;
-  z-index: 1;
-  pointer-events: none;
-  inset: 0 0 auto;
+#bank {
+  height: 4px;
+  background: var(--rule);
+}
+#bank::before {
+  content: "";
+  display: block;
   height: 100%;
-  border-bottom: 3px solid var(--danger);
-  background: var(--wash);
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--remaining));
 }
 #status {
   display: grid;

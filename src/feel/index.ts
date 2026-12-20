@@ -120,9 +120,6 @@ export class Feel implements FeelLayer {
         this.flash(tokens.color.burst, 180);
         this.burst(e.cell, true);
         break;
-      case "dangerAdvanced":
-        if (e.distanceToPlayer <= 0) this.shake(impacts.life);
-        break;
       case "gameOver":
         this.shake(impacts.over);
         break;
