@@ -136,7 +136,7 @@ export function createActionMenu(options: {
   doc.addEventListener("pointerdown", event => {
     if (!isOpen || inside(event.target)) return;
     event.preventDefault();
-    event.stopPropagation();
+    // Let the board track a drag while suppressing tap and hold actions.
     close();
   }, { capture: true, signal });
   doc.addEventListener("keydown", event => {
