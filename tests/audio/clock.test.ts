@@ -21,6 +21,8 @@ describe.each(TRACKS)("$name at $bpm BPM", track => {
       expect(clock.beatPosition()).toBeCloseTo(position, 9);
       expect(clock.beatPhase()).toBeCloseTo(position % 1, 9);
     }
+    context.currentTime = origin + 8 * period - 0.0000001;
+    expect(clock.beatPhase()).toBe(0);
     clock.stop();
     expect(clock.beatPosition()).toBe(0);
   });
@@ -99,8 +101,10 @@ it("dispatches each audible beat once with exact times, including after a missed
   clock.dispatch();
   clock.dispatch();
   expect(beat).toHaveBeenCalledTimes(1);
-  context.currentTime += 8 * 60 / 96;
-  clock.dispatch();
+  for (let index = 1; index <= 8; index++) {
+    context.currentTime += 60 / 96;
+    clock.dispatch();
+  }
   expect(beat).toHaveBeenCalledTimes(9);
   expect(beat).toHaveBeenLastCalledWith({ bar: 2, beat: 8, beatInBar: 0, audioTime: origin + 5 });
   expect(section.mock.calls).toEqual([["intro"], ["build"]]);
@@ -110,4 +114,25 @@ it("dispatches each audible beat once with exact times, including after a missed
   clock.dispatch();
   expect(beat).toHaveBeenCalledTimes(9);
   expect(section).toHaveBeenCalledTimes(2);
+});
+
+it("reports only the current beat and section after a minute without frames", () => {
+  const { context, clock } = setup(TRACKS[3]!);
+  const beat = vi.fn();
+  const section = vi.fn();
+  clock.onBeat(beat);
+  clock.onSection(section);
+  clock.dispatch();
+  beat.mockClear();
+  section.mockClear();
+
+  context.currentTime += 60;
+  clock.dispatch();
+  clock.dispatch();
+  expect(beat.mock.calls).toEqual([[{ beat: 160, bar: 40, beatInBar: 0, audioTime: origin + 60 }]]);
+  expect(section.mock.calls).toEqual([["build"]]);
+  context.currentTime += clock.period;
+  clock.dispatch();
+  expect(beat).toHaveBeenCalledTimes(2);
+  expect(section).toHaveBeenCalledTimes(1);
 });

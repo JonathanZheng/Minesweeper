@@ -1,5 +1,5 @@
 import type { SfxName } from "../contracts/audio";
-import { createAudioEngine, TRACKS } from "./index";
+import { createAudioEngine, MAX_QUANTISE_WAIT_SECONDS, TRACKS } from "./index";
 
 const element = (id: string) => document.getElementById(id)!;
 const context = new AudioContext();
@@ -80,19 +80,20 @@ for (const track of TRACKS) {
   node.append(info);
 }
 
-function slider(label: string, set: (value: number) => void, value = 80) {
+function slider(label: string, set: (value: number) => void, value = 80, unit: "%" | "ms" = "%") {
   const input = document.createElement("input");
   input.type = "range";
+  input.max = unit === "ms" ? "200" : "100";
   input.value = String(value);
-  input.id = label;
+  input.id = label.replaceAll(" ", "-");
   const title = document.createElement("label");
   title.htmlFor = input.id;
   title.textContent = label;
   const output = document.createElement("output");
   title.append(output);
   const update = () => {
-    output.value = input.value + "%";
-    set(input.valueAsNumber / 100);
+    output.value = input.value + (unit === "ms" ? " ms" : "%");
+    set(input.valueAsNumber / (unit === "ms" ? 1000 : 100));
   };
   input.oninput = update;
   update();
@@ -103,6 +104,7 @@ slider("Intensity", engine.setIntensity, 70);
 slider("Master", engine.setMasterVolume);
 slider("Music", engine.setMusicVolume);
 slider("Effects", engine.setSfxVolume);
+slider("Max quantise wait", engine.setMaxQuantiseWait, MAX_QUANTISE_WAIT_SECONDS * 1000, "ms");
 for (let value = 0; value <= 8; value++) {
   const note = button("notes", String(value), () => ready(() => engine.playSfx("reveal", { value })));
   note.setAttribute("aria-label", "Reveal " + value);

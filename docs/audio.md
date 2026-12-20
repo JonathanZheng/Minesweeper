@@ -17,7 +17,9 @@ Import `createAudioEngine` and `TRACKS` from `src/audio`. Call `await engine.unl
 
 The scheduler wakes every 25 ms and queues 150 ms of sixteenths. Each step starts at the audio origin plus its integer index times `15 / bpm`. A throttled scheduler skips expired notes. The interval only wakes the scheduler. All oscillators, noise and envelopes use Web Audio time.
 
-`clock.now()` subtracts output latency (falling back to base latency) from the render clock to estimate the sample currently playing. Capture this value in the input handler for `grade`. Each animation frame dispatches beats due on this audible clock, preserving their exact scheduled times. Sound effects use the next grid point still available to the render clock. Passing `quantise: "none"` starts immediately.
+`clock.now()` subtracts output latency (falling back to base latency) from the render clock to estimate the sample currently playing. Capture this value in the input handler for `grade`. After a gap in animation frames, the clock reports only the latest beat and current section.
+
+During playback, effects snap to the next grid point if it is within 70 ms. Longer waits, stopped playback and `quantise: "none"` trigger immediate feedback. Use **Max quantise wait** in the lab to compare immediate playback (0 ms) with full sixteenth-note quantisation (200 ms for the included tracks). The default is `MAX_QUANTISE_WAIT_SECONDS` in `src/audio/index.ts`.
 
 Beat and bar counters start at zero and advance continuously. The lab displays them starting at one. After the outro, pattern and section lookup wrap to `loopStartBar`.
 

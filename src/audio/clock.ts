@@ -49,14 +49,14 @@ export class Transport implements BeatClock {
     return this.origin + beat * this.period;
   }
 
-  beatPosition() {
-    if (!this.playing) return 0;
-    const now = this.now();
+  private positionAt(now: number) {
     const position = Math.max(0, (now - this.origin) / this.period);
     // Avoid reporting the previous beat at an exact grid boundary.
     const rounded = Math.round(position);
-    return this.timeAt(rounded) === now ? rounded : position;
+    return Math.abs(this.timeAt(rounded) - now) < 0.000001 ? rounded : position;
   }
+
+  beatPosition() { return this.playing ? this.positionAt(this.now()) : 0; }
 
   beatPhase() { return this.beatPosition() % 1; }
 
@@ -91,16 +91,19 @@ export class Transport implements BeatClock {
   // Called once per animation frame. Never derive times from the frame timestamp.
   dispatch() {
     const now = this.now();
-    while (this.playing && this.timeAt(this.nextBeat) <= now) {
-      const beat = this.nextBeat++;
-      const bar = Math.floor(beat / this.track.beatsPerBar);
-      const section = sectionAt(this.track, bar).name;
-      const tick = { beat, bar, beatInBar: beat % this.track.beatsPerBar, audioTime: this.timeAt(beat) };
-      if (section !== this.section) {
-        this.section = section;
-        this.sections.forEach(listener => listener(section));
-      }
-      this.beats.forEach(listener => listener(tick));
+    if (!this.playing || this.timeAt(this.nextBeat) > now) return;
+
+    // Frames can stop in a hidden tab. Resync once, without replaying stale ticks.
+    const beat = Math.floor(this.positionAt(now));
+    const skipped = beat > this.nextBeat;
+    this.nextBeat = beat + 1;
+    const bar = Math.floor(beat / this.track.beatsPerBar);
+    const section = sectionAt(this.track, bar).name;
+    const tick = { beat, bar, beatInBar: beat % this.track.beatsPerBar, audioTime: this.timeAt(beat) };
+    if (skipped || section !== this.section) {
+      this.section = section;
+      this.sections.forEach(listener => listener(section));
     }
+    this.beats.forEach(listener => listener(tick));
   }
 }

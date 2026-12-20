@@ -7,9 +7,14 @@ import { TRACKS } from "./tracks";
 
 export { TRACKS, type Track } from "./tracks";
 
+export const MAX_QUANTISE_WAIT_SECONDS = 0.07;
+
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-export function createAudioEngine(context = new AudioContext(), output: AudioNode = context.destination): AudioEngine {
+export function createAudioEngine(
+  context = new AudioContext(),
+  output: AudioNode = context.destination,
+): AudioEngine & { setMaxQuantiseWait(seconds: number): void } {
   let track = TRACKS[0]!;
   const clock = new Transport(context, track);
   const synth = new Synth(context);
@@ -17,6 +22,7 @@ export function createAudioEngine(context = new AudioContext(), output: AudioNod
   let layers = musicLayers(music);
   let sounds = level(effects);
   let intensity = 0.7;
+  let maxQuantiseWait = MAX_QUANTISE_WAIT_SECONDS;
   let wake: number | undefined;
   let frame: number;
   let step = 0;
@@ -45,6 +51,9 @@ export function createAudioEngine(context = new AudioContext(), output: AudioNod
     for (const node of [layers.bus, sounds]) {
       node.gain.setTargetAtTime(0, context.currentTime, 0.003);
     }
+    const retired = [layers.bus, layers.filter, layers.rhythm, layers.bass, layers.lead, sounds];
+    // Only cleanup uses a timeout. Capture this run's nodes before a possible restart.
+    window.setTimeout(() => retired.forEach(node => node.disconnect()), 100);
     layers = musicLayers(music);
     sounds = level(effects);
   }
@@ -62,6 +71,7 @@ export function createAudioEngine(context = new AudioContext(), output: AudioNod
     async loadTrack(meta: TrackMeta) {
       const preset = TRACKS.find(item => item.id === meta.id);
       if (!preset) throw new Error(`Unknown track: ${meta.id}`);
+      // The current presets use sixteen sixteenth steps per bar, all in 4/4.
       if (!(meta.bpm > 0 && Number.isFinite(meta.bpm)) || meta.beatsPerBar !== 4) {
         throw new Error("Tracks require a positive tempo and four beats per bar.");
       }
@@ -79,10 +89,16 @@ export function createAudioEngine(context = new AudioContext(), output: AudioNod
     },
     stop,
     playSfx(name, options = {}) {
-      const earliest = context.currentTime;
-      const time = options.quantise === "none" ? earliest :
-        clock.nextSubdivisionTime(options.quantise ?? 4, earliest);
+      const now = context.currentTime;
+      let time = now;
+      if (wake !== undefined && options.quantise !== "none") {
+        const next = clock.nextSubdivisionTime(options.quantise ?? 4, now);
+        if (next <= now + maxQuantiseWait) time = next;
+      }
       effect(synth, sounds, track, time, name, options);
+    },
+    setMaxQuantiseWait(seconds) {
+      maxQuantiseWait = Math.max(0, seconds);
     },
     setIntensity(value) {
       intensity = clamp(value);
