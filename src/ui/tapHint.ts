@@ -15,10 +15,11 @@ export function tapHintText(touchDefault: Settings["touchDefault"]) {
 export function setupTapHint(root: HTMLElement, store: HintSettings = settings) {
   const text = root.querySelector<HTMLElement>("[data-tap-hint-text]")!;
   const button = root.querySelector<HTMLButtonElement>("[data-tap-hint-dismiss]")!;
+  const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 
   function sync(s: Settings) {
     text.textContent = tapHintText(s.touchDefault);
-    root.hidden = s.tapHintSeen;
+    root.hidden = s.tapHintSeen || !coarse;
   }
   function dismiss() {
     if (!store.value.tapHintSeen) store.set({ tapHintSeen: true });

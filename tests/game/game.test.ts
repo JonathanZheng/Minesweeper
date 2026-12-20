@@ -109,6 +109,17 @@ it("ignores paused actions and resumes on the frozen audio beat", () => {
   safe(clock.now());
   expect(state.chain.perfect).toBe(1);
 });
+it("starts the Hard danger line on the first playing beat without a mid-bar jump", () => {
+  const { setMode, state, beat } = setup();
+  setMode("hard");
+  const start = state.playerY - state.line;
+  beat(37);
+  expect(state.lives).toBe(3);
+  expect(state.playerY - state.line).toBe(start);
+  beat(38);
+  expect(state.lives).toBe(3);
+  expect(state.playerY - state.line).toBe(start - 1);
+});
 it("switches modes without changing the world and counts elapsed Hard bars", () => {
   const { setMode, safe, state, beat } = setup();
   setMode("soft");

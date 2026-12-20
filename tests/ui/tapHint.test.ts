@@ -11,9 +11,15 @@ afterEach(() => {
   dispose?.();
   dispose = undefined;
   document.body.innerHTML = "";
+  vi.unstubAllGlobals();
 });
 
-function render(storage = memory()) {
+function render(storage = memory(), pointer: "coarse" | "fine" = "coarse") {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query === "(pointer: coarse)" && pointer === "coarse",
+    addEventListener() {},
+    removeEventListener() {},
+  }));
   const store = createSettings(storage);
   document.body.innerHTML = doc.body.innerHTML;
   const root = document.getElementById("tap-hint")!;
@@ -35,6 +41,18 @@ function memory() {
 it("maps the touch default to the tap hint wording", () => {
   expect(tapHintText("reveal")).toBe("Tap to dig, hold for more actions");
   expect(tapHintText("flag")).toBe("Tap to flag, hold for more actions");
+});
+
+it("shows the hint only when the primary pointer is coarse", () => {
+  const fine = render(memory(), "fine");
+  expect(fine.root.hidden).toBe(true);
+  fine.store.set({ touchDefault: "flag" });
+  expect(fine.root.hidden).toBe(true);
+
+  dispose?.();
+  dispose = undefined;
+  const coarse = render(memory(), "coarse");
+  expect(coarse.root.hidden).toBe(false);
 });
 
 it("renders a focusable pill above the board until the hint has been seen", () => {
