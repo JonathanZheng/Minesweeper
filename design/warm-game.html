@@ -7,45 +7,57 @@
  <link rel="stylesheet" href="../src/ui/tokens.css">
  <link rel="stylesheet" href="warm.css">
  <script src="warm.js" defer></script>
+ <script src="warm-board.js" defer></script>
 </head>
 <body class="game">
  <header class="bar">
   <a class="back" href="warm-home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a>
-  <div class="palette" role="group" aria-label="Accent colour">
+  <div class="hud">
+   <div class="lives" role="img" aria-label="Two of three lives left"><i></i><i></i><i></i></div>
+   <h1 aria-label="Score 12,840">12,840</h1>
+   <div class="combo"><strong>×3</strong>24 combo</div>
+   <div class="meter" role="img" aria-label="120 BPM, four beats per bar"><i></i><i></i><i></i><i></i></div>
+  </div>
+  <div class="actions">
+   <button class="round" data-show="pause" aria-label="Pause"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.4" d="M8 5v14M16 5v14"/></svg></button>
+  <button class="round palette-toggle" popovertarget="palette" aria-label="Choose accent colour" title="Choose accent colour">
+   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2C6.2 2 2 6.2 2 12s4.5 10 10 10c2.5 0 3.3-1.5 2.5-3.5-.8-2 .1-3.5 2.5-3.5h1c2.6 0 4-1.6 4-4C22 6 17.3 2 12 2ZM8 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm6-2a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM8 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"/>
+   </svg>
+  </button>
+  <div popover="auto" id="palette" role="group" aria-labelledby="palette-title">
+   <div class="palette-label"><strong id="palette-title">Accent colour</strong><span id="colour-name">Ochre</span></div>
+   <div class="palette">
    <button data-colour="ochre" title="Ochre" aria-label="Ochre" aria-pressed="true" style="--swatch:var(--ochre)"></button>
    <button data-colour="sage" title="Sage" aria-label="Sage" aria-pressed="false" style="--swatch:var(--sage)"></button>
    <button data-colour="clay" title="Clay" aria-label="Clay" aria-pressed="false" style="--swatch:var(--clay)"></button>
    <button data-colour="dustyBlue" title="Dusty blue" aria-label="Dusty blue" aria-pressed="false" style="--swatch:var(--dusty-blue)"></button>
    <button data-colour="bone" title="Bone" aria-label="Bone" aria-pressed="false" style="--swatch:var(--bone)"></button>
+   </div>
+  </div>
   </div>
  </header>
  <main class="play">
-  <div class="hud">
-   <div class="lives" role="img" aria-label="Two of three lives left"><i></i><i></i><i></i></div>
-   <h1 aria-label="Score 12,840">12,840</h1>
-   <div class="combo"><strong>×3</strong>24 combo</div>
-   <button class="round" data-show="pause" aria-label="Pause"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.4" d="M8 5v14M16 5v14"/></svg></button>
+  <div class="viewport" tabindex="0" role="region" aria-label="Infinite board. Drag, scroll, or use WASD or arrows to pan. Pinch or use plus and minus to zoom. Escape pauses.">
+   <div class="board" aria-hidden="true"></div>
   </div>
-  <div class="meter" role="img" aria-label="120 BPM, four beats per bar"><i></i><i></i><i></i><i></i></div>
-  <div class="frame">
-   <div class="board" tabindex="0" role="button" aria-label="Board preview. Use the arrow keys to move. Click or press Space for a mine impact.">
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile open n8"><b>8</b></span><span class="tile covered" aria-label="covered"></span><span class="tile open n3"><b>3</b></span><span class="tile open n1"><b>1</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n6"><b>6</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n2"><b>2</b></span><span class="tile open"></span><span class="tile open"></span><span class="tile open n2"><b>2</b></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n2"><b>2</b></span><span class="tile open n2"><b>2</b></span><span class="tile open n3"><b>3</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile open n3"><b>3</b></span><span class="tile open n2"><b>2</b></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile open n3"><b>3</b></span><span class="tile open n3"><b>3</b></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile open"></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile covered cursor" aria-label="covered"></span><span class="tile open n4"><b>4</b></span><span class="tile open n3"><b>3</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile open n1"><b>1</b></span><span class="tile open n2"><b>2</b></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile open n2"><b>2</b></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile mine" aria-label="mine"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g stroke-width="2.5"><path d="M2 12h20M12 2v20M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="6" fill="currentColor"/></g><rect x="10" y="10" width="4" height="4" rx="1" fill="var(--burst)" stroke="none"/></svg></span><span class="tile open n1"><b>1</b></span><span class="tile open"></span><span class="tile covered" aria-label="covered"></span><span class="tile open"></span><span class="tile open n2"><b>2</b></span><span class="tile open n3"><b>3</b></span><span class="tile open n5"><b>5</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile hint" aria-label="hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open"></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n2"><b>2</b></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile open"></span><span class="tile open"></span><span class="tile open n2"><b>2</b></span><span class="tile covered" aria-label="covered"></span><span class="tile open n3"><b>3</b></span><span class="tile open n4"><b>4</b></span><span class="tile covered" aria-label="covered"></span><span class="tile open n7"><b>7</b></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile open n2"><b>2</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n1"><b>1</b></span><span class="tile open n3"><b>3</b></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile open n2"><b>2</b></span><span class="tile open n2"><b>2</b></span><span class="tile covered" aria-label="covered"></span><span class="tile flag" aria-label="flag"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></span><span class="tile covered" aria-label="covered"></span>
-   <span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span><span class="tile covered" aria-label="covered"></span>
-   <div class="danger" aria-hidden="true"></div>
-   </div>
+  <div class="zoom" role="group" aria-label="Board zoom">
+   <button id="zoom-out" aria-label="Zoom out" title="Zoom out"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+   <output id="zoom-level" aria-label="Zoom level">100%</output>
+   <button id="zoom-in" aria-label="Zoom in" title="Zoom in"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+   <button id="zoom-reset" aria-label="Reset view" title="Reset view"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.4 10a8 8 0 1 1 .6 6"/></svg></button>
   </div>
-  <button class="legend" data-show="keys" aria-label="View key bindings"><span><kbd>WASD</kbd>Move</span><span><kbd>Space</kbd>Reveal</span><span><kbd>F</kbd>Flag</span><span><kbd>C</kbd>Chord</span><span><kbd>Tab</kbd>Frontier</span><span><kbd>H</kbd>Hint (250)</span></button>
  </main>
+ <template id="flag-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3"/><path d="M5 4h15l-3.5 5 3.5 5H5Z" fill="currentColor" stroke-width="1.2"/></svg></template>
+ <template id="hint-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 15 9 22 12 15 15 12 22 9 15 2 12 9 9Z"/></svg></template>
+ <template id="mine-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g stroke-width="2.5"><path d="M2 12h20M12 2v20M5 5l14 14M5 19 19 5"/><circle cx="12" cy="12" r="6" fill="currentColor"/></g><rect x="10" y="10" width="4" height="4" rx="1" fill="var(--burst)" stroke="none"/></svg></template>
  <dialog id="pause" aria-labelledby="pause-heading">
   <header><h2 id="pause-heading">Paused</h2><button aria-label="Close" class="round" data-close><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg></button></header>
+  <div class="legend">
+   <span><kbd>WASD</kbd> or arrows to pan</span>
+   <span><kbd>+</kbd> <kbd>−</kbd> Zoom</span>
+   <span><kbd>0</kbd> Reset view</span>
+  </div>
   <button class="primary" data-close>Resume</button><nav class="links" aria-label="More options">
    <a href="warm-settings.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9m5 0h4M3 17h4m5 0h9"/><circle cx="14.5" cy="7" r="2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>Settings</a>
    <a href="warm-history.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 14l4-5 4 3 6-8"/></svg>Run history</a>

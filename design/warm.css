@@ -26,7 +26,20 @@ button:active,a:active { transform: scale(.98) }
 .back { color: var(--sub); font-size: 15px; gap: 12px; min-height: 44px; font-weight: 500 }
 .back .icon { color: var(--ink) }
 .back:hover,.links > *:hover { color: var(--accent) }
-.palette { margin-inline-end: -9px }
+/* Native light dismissal and Escape keep the palette local to its trigger. */
+.palette-toggle { color: var(--accent) }
+#palette {
+  inset: var(--palette-top,80px) var(--gutter,4.2vw) auto auto;
+  padding: 16px 12px 10px;
+  margin: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--ink);
+}
+.palette-label { display: flex; justify-content: space-between; font-size: 13px; margin: 0 9px 8px; gap: 16px }
+#colour-name { color: var(--accent) }
+.palette button:focus-visible { outline-offset: -1px }
 .palette button { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 50% }
 .palette button::before { content: ""; width: 21px; height: 21px; background: var(--swatch); border-radius: 50%; transition: transform .14s }
 .palette button:hover::before { transform: scale(1.1) }
@@ -61,39 +74,66 @@ button:active,a:active { transform: scale(.98) }
 .launch .help { font-size: 14px; margin: 13px 0 32px }
 .home > .links { padding: 24px 0 34px }
 
-/* Board */
-.game { display: grid; grid-template-rows: 100px 1fr }
-.play { justify-self: center; align-self: center; width: fit-content; display: grid; justify-items: center; padding-bottom: 32px }
-.hud { position: relative; justify-content: center; width: 100%; gap: 0 }
-.hud h1 { font-size: var(--size-score); text-align: center }
-.hud .round { position: absolute; right: 0 }
-.combo,.lives { width: 136px; gap: 9px }
-.combo { color: var(--sub); font-size: 14px; justify-content: end }
+/* Borderless game view */
+.game {
+  --palette-top: 60px;
+  --gutter: 24px;
+  display: grid;
+  grid-template-rows: 64px minmax(0,1fr);
+  height: 100dvh;
+  overflow: hidden;
+}
+.game .bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  height: 100%;
+  padding-inline: var(--gutter);
+}
+.game .back { justify-self: start }
+.actions { display: flex; gap: 10px; justify-self: end }
+.hud { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4px 26px }
+.hud h1 { font-size: var(--size-score); text-align: center; line-height: 1 }
+.combo,.lives { gap: 8px; grid-row: 1/3 }
+.combo { grid-column: 3; color: var(--sub); font-size: 13px }
 .combo strong { font-size: var(--size-multiplier); color: var(--accent) }
-.lives { justify-content: end; padding-right: 44px }
-.lives i { width: 17px; height: 17px; border-radius: 50%; background: var(--life) }
+.lives { justify-content: end }
+.lives i { width: 13px; height: 13px; border-radius: 50%; background: var(--life) }
 .lives i:last-child { background: transparent; border: 1.5px solid var(--spent) }
-.meter { gap: 6px; margin: 18px 0 25px }
-.meter i { width: 44px; height: 3px; border-radius: 2px; background: var(--rule); animation: tick calc(4 * var(--beat-ms)) linear infinite }
+.meter { gap: 4px; grid-column: 2; justify-self: center }
+.meter i { width: 18px; height: 2px; border-radius: 2px; background: var(--rule); animation: tick calc(4 * var(--beat-ms)) linear infinite }
 .meter i:nth-child(2) { animation-delay: var(--beat-ms) }
 .meter i:nth-child(3) { animation-delay: calc(2 * var(--beat-ms)) }
 .meter i:nth-child(4) { animation-delay: calc(3 * var(--beat-ms)) }
 @keyframes tick { 0%,22% { background: var(--accent) } 25%,100% { background: var(--rule) } }
-.frame {
-  --gap: clamp(2px,.39vw,var(--tile-gap));
-  --cell: min(var(--tile-size), calc((100vw - 56px - 15 * var(--gap)) / 16));
-  --curve: min(var(--radius-tile), calc(.16 * var(--cell)));
-  padding: 14px;
-  border-radius: var(--radius-panel);
-  border: 1px solid var(--rule);
-  animation: breathe var(--beat-ms) ease-out infinite;
+.play { position: relative }
+.viewport {
+  --fade: transparent, #0002 3%, #0008 7%, #000e 11%, black 14%, black 86%, #000e 89%, #0008 93%, #0002 97%, transparent;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right,var(--fade)), linear-gradient(to bottom,var(--fade));
+  mask-composite: intersect;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  outline: none;
 }
-.frame.compact { --tile-size: 28px; --gap: 3px }
-@keyframes breathe { 0% { border-color: color-mix(in srgb,var(--accent) 48%,var(--rule)) } 70%,100% { border-color: var(--rule) } }
-.board { display: grid; position: relative; grid-template-columns: repeat(16,var(--cell)); gap: var(--gap); cursor: pointer; user-select: none; outline: none }
-.tile { display: grid; place-items: center; width: var(--cell); height: var(--cell); border-radius: var(--curve); background: var(--cover); transition: background-color var(--duration-hover) }
+.viewport:active { cursor: grabbing }
+.board { position: absolute; will-change: transform; --curve: calc(.2 * var(--cell)) }
+.tile {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: var(--cell);
+  height: var(--cell);
+  border-radius: var(--curve);
+  background: var(--cover);
+  transition: background-color var(--duration-hover);
+}
 .tile.open { background: var(--open); color: var(--number) }
-.tile b { font: 700 min(var(--size-number),calc(var(--cell) * .5 + 2px))/1 var(--font-display) }
+.tile b { font: 700 calc(var(--cell) * .5 + 2px)/1 var(--font-display) }
+.board.overview .tile:has(b) { background: color-mix(in srgb,var(--number) 50%,var(--open)) }
+.board.overview b { display: none }
 .n1 { --number: var(--one) } .n2 { --number: var(--two) } .n3 { --number: var(--three) } .n4 { --number: var(--four) }
 .n5 { --number: var(--five) } .n6 { --number: var(--six) } .n7 { --number: var(--seven) } .n8 { --number: var(--eight) }
 .tile .icon { width: 54%; height: 54%; color: var(--accent) }
@@ -104,14 +144,40 @@ button:active,a:active { transform: scale(.98) }
 .tile.hint { background: var(--hint); outline: 1.5px dashed var(--safe); outline-offset: -2px }
 .tile.hint .icon { width: 45%; color: var(--safe) }
 .tile.covered.cursor { background: var(--cursor) }
-.tile.cursor { position: relative; z-index: 1 }
+.tile.cursor { z-index: 1 }
 .tile.cursor::after { content: ""; position: absolute; inset: -1px; border: 2px solid var(--focus); border-radius: calc(var(--curve) + 1px) }
-.board:focus-visible .cursor::after { border-width: 3px }
-.danger { position: absolute; left: -6px; right: -6px; bottom: calc(var(--cell) + var(--gap) / 2 - 1px); border-top: 2px dashed var(--danger) }
-.tile:nth-child(n+145) { background: var(--surface) }
+.viewport:focus-visible .cursor::after { border-width: 3px }
+/* Only the covered tile under the cursor catches the downbeat. */
+.tile.covered.cursor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: breathe var(--beat-ms) ease-out infinite;
+  opacity: 0;
+}
+@keyframes breathe { from { opacity: .16 } 70%,100% { opacity: 0 } }
+.zoom {
+  position: absolute;
+  right: var(--gutter);
+  bottom: max(20px,env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  padding: 3px;
+}
+.zoom button { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50% }
+.zoom button:hover { color: var(--accent); background: var(--cover) }
+.zoom button:disabled { color: var(--spent); cursor: default }
+.zoom .icon { width: 18px; height: 18px }
+.zoom output { text-align: center; min-width: 46px; color: var(--ink); font-size: 13px; font-weight: 500 }
+#zoom-reset { color: var(--accent); margin-left: 4px }
 .impact { animation: shake var(--duration-impact) ease-out }
 @keyframes shake { 15% { translate: -5px 2px } 35% { translate: 4px -2px } 60% { translate: -2px 1px } 84% { translate: 1px 0 } }
-.legend { margin-top: 28px; justify-content: center; gap: 24px; font-size: 13px; color: var(--sub); min-height: 44px; flex-wrap: wrap }
+.legend { margin-block: 24px; gap: 16px; font-size: 13px; color: var(--sub); min-height: 44px; flex-wrap: wrap }
 .legend span { gap: 8px }
 kbd { min-width: 25px; border: 1px solid var(--rule); padding: 4px 7px; border-radius: var(--radius-key); font: 500 var(--size-key) var(--font-ui); color: var(--ink) }
 .legend:hover kbd { border-color: var(--accent) }
@@ -179,11 +245,26 @@ dialog .primary { width: 100%; margin-block: 18px }
 dialog .links { gap: 18px }
 input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6px; width: 58%; font-size: 14px }
 
+@media(max-height:820px), (max-width:650px) {
+  body:not(.game) { --palette-top: 65px }
+}
+@media(max-width:650px) {
+  .game { --gutter: 10px }
+  .game .back { font-size: 0; gap: 0; min-width: 32px }
+  .game .bar { grid-template-columns: auto 1fr auto }
+  .actions { gap: 4px }
+  .actions .round { width: 36px; height: 36px }
+  .actions .icon { width: 18px }
+  .hud { grid-template-columns: auto auto auto; justify-content: center; column-gap: 12px }
+  .hud h1 { font-size: 20px }
+  .meter i { width: 12px }
+  .lives { gap: 4px }
+  .lives i { width: 9px; height: 9px }
+  .combo { flex-direction: column; font-size: 11px; gap: 0 }
+  .combo strong { font-size: 17px }
+}
 @media(max-height:820px) {
   .bar { height: 72px }
-  .game { grid-template-rows: 72px 1fr }
-  .play { padding-bottom: 10px }
-  .frame { --tile-size: 46px }
   .launch { padding: 0 }
   .chooser { margin: 24px 0 }
   .launch .help { margin-bottom: 22px }
@@ -195,15 +276,9 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
   .sheet h1,.history h1 { margin-bottom: 40px }
   .history .sheet { margin-top: 16px }
   .records { margin-bottom: 32px }
-  .legend { max-width: 90vw; gap: 14px }
-  .play { width: 100% }
-  .hud { width: 92vw }
 }
 @media(max-width:650px) {
   .bar { height: 72px; padding-inline: 5vw }
-  .palette { margin-right: -6px }
-  .palette button { width: 32px }
-  .palette button::before { width: 17px; height: 17px }
   .wordmark { font-size: 14px; gap: 6px }
   .back { font-size: 14px; gap: 6px }
   .launch { padding: 16px 0; width: 90vw }
@@ -212,16 +287,6 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
   .chooser { margin: 24px 0 }
   .links { font-size: 13px; gap: 16px }
   .links > * { gap: 6px }
-  .game { grid-template-rows: 72px 1fr }
-  .hud { width: 90vw; justify-content: space-between }
-  .hud h1 { font-size: 28px }
-  .combo,.lives { gap: 5px; width: auto; padding: 0 }
-  .lives i { height: 12px; width: 12px }
-  .combo { font-size: 12px }
-  .combo strong { font-size: 18px }
-  .hud .round { position: static }
-  .legend { display: grid; grid-template-columns: repeat(3,auto); gap: 12px; font-size: 12px }
-  .legend span { gap: 4px }
   .row { font-size: 15px; gap: 8px }
   .row small { font-size: 12px }
   .row .segments { min-width: 118px }
@@ -254,7 +319,6 @@ input[type=text] { padding: 8px; border: 1px solid var(--rule); border-radius: 6
   .chart { font-size: 23px }
 }
 @media(max-width:370px) {
-  .legend { grid-template-columns: repeat(2,auto) }
   .links { gap: 12px; font-size: 12px }
   .wordmark .icon { display: none }
   dd { font-size: 26px }

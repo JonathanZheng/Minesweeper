@@ -11,12 +11,20 @@
 <body class="settings">
  <header class="bar">
   <a class="back" href="warm-home.html"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Home</a>
-  <div class="palette" role="group" aria-label="Accent colour">
+  <button class="round palette-toggle" popovertarget="palette" aria-label="Choose accent colour" title="Choose accent colour">
+   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2C6.2 2 2 6.2 2 12s4.5 10 10 10c2.5 0 3.3-1.5 2.5-3.5-.8-2 .1-3.5 2.5-3.5h1c2.6 0 4-1.6 4-4C22 6 17.3 2 12 2ZM8 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm6-2a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM8 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"/>
+   </svg>
+  </button>
+  <div popover="auto" id="palette" role="group" aria-labelledby="palette-title">
+   <div class="palette-label"><strong id="palette-title">Accent colour</strong><span id="colour-name">Ochre</span></div>
+   <div class="palette">
    <button data-colour="ochre" title="Ochre" aria-label="Ochre" aria-pressed="true" style="--swatch:var(--ochre)"></button>
    <button data-colour="sage" title="Sage" aria-label="Sage" aria-pressed="false" style="--swatch:var(--sage)"></button>
    <button data-colour="clay" title="Clay" aria-label="Clay" aria-pressed="false" style="--swatch:var(--clay)"></button>
    <button data-colour="dustyBlue" title="Dusty blue" aria-label="Dusty blue" aria-pressed="false" style="--swatch:var(--dusty-blue)"></button>
    <button data-colour="bone" title="Bone" aria-label="Bone" aria-pressed="false" style="--swatch:var(--bone)"></button>
+   </div>
   </div>
  </header>
  <main class="sheet">

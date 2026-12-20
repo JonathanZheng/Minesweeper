@@ -126,12 +126,12 @@ export function warmTheme(accentName: WarmAccent = "ochre") {
     font: { display: '"Space Grotesk", sans-serif', ui: '"Inter", sans-serif' },
     size: {
       label: 12, key: 13, legend: 14, body: 16, multiplier: 22,
-      number: 24, score: 36, heading: 36, brand: 44,
+      number: 22, score: 26, heading: 36, brand: 44,
     },
     weight: { display: 600, body: 400, key: 500, label: 600, number: 700 },
-    tileSize: 52,
+    tileSize: 40,
     tileInset: 0,
-    tileGap: 4,
+    tileGap: 3,
     radius: { tile: 8, key: 6, button: 999, panel: 18, pill: 999 },
     shadow: { tile: "none", focus: "none", panel: "none" },
   } as const;
