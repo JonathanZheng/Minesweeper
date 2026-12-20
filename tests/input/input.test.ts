@@ -1,4 +1,10 @@
 // @vitest-environment jsdom
+import { pick } from "../../src/render/camera";
+import { Transport } from "../../src/audio/clock";
+import { TRACKS } from "../../src/audio/tracks";
+import { DEFAULT_GAME_CONFIG } from "../../src/contracts/events";
+import { createWorld } from "../../src/engine";
+import { createGame } from "../../src/game";
 import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_BINDINGS, type InputAction, type ViewAction } from "../../src/contracts/input";
 import { createInput, type InputOptions } from "../../src/input";
@@ -496,4 +502,72 @@ it("leaves desktop mouse bindings unchanged and does not open the menu", () => {
   fire("pointerup", { pointerType: "mouse" });
   expect(menuRoot().hidden).toBe(true);
   expect(actions.map(a => a.type)).toEqual(["reveal"]);
+});
+
+// Seed 1 has adjacent twos sharing two mines. Only the lower two borders a safe hidden cell.
+function playingBoard() {
+  const world = createWorld({ ...DEFAULT_GAME_CONFIG, seed: 1 });
+  const clock = new Transport({ currentTime: 1, baseLatency: 0, outputLatency: 0 }, TRACKS[0]!);
+  clock.start(1);
+  const game = createGame(world, clock);
+  game.start();
+  const { input, actions, fire, board } = setup({
+    now: () => clock.now(), view: cell => world.view(cell),
+    disabled: () => game.state.phase !== "playing",
+  });
+  input.onAction(action => { if (action.type !== "restart") game.act(action); });
+  function click(clientX: number, clientY: number, button = 0) {
+    fire("pointerdown", { clientX, clientY, button, buttons: button ? 2 : 1 });
+    board.focus(); // Default mouse focus happens after pointerdown.
+    fire("pointerup", { clientX, clientY, button });
+  }
+  return { click, actions, world, input };
+}
+
+it.each(["board", "field"])("flags then chords immediately from %s focus", focus => {
+  const { click, actions, world } = playingBoard();
+  const field = document.createElement("input");
+  document.body.append(field);
+  if (focus === "field") field.focus();
+  click(-3, 0);
+  expect(actions.map(action => action.type)).toEqual(["flag", "flag"]);
+  expect(actions[0]!.at).toBe(actions[1]!.at);
+  if (focus === "field") field.focus();
+  click(-3, 1);
+  expect(world.view({ x: -4, y: 2 }).kind).toBe("revealed");
+});
+
+it("counts an exploded mine for easy flag and leaves the adjacent safe cell for a chord", () => {
+  const { click, world } = playingBoard();
+  click(-4, 0);
+  expect(world.view({ x: -4, y: 0 }).kind).toBe("exploded");
+  click(-3, 1);
+  expect(world.view({ x: -4, y: 2 }).kind).toBe("hidden");
+  click(-3, 0);
+  expect(world.view({ x: -4, y: 1 }).kind).toBe("flagged");
+  click(-3, 1);
+  expect(world.view({ x: -4, y: 2 }).kind).toBe("revealed");
+});
+
+it("keeps the pressed number when the camera moves under a stationary mouse", () => {
+  const { click, input, world } = playingBoard();
+  const rect = new DOMRect(0, 0, 200, 200);
+  const view = { centre: { x: -3, y: 0 }, cellSize: 32 };
+  input.setCellPicker((x, y) => pick(view, rect, x, y));
+  const shift = () => { view.centre.x += 0.1; };
+  window.addEventListener("pointerdown", shift, { once: true });
+  click(115, 100);
+  expect(world.view({ x: -4, y: 0 }).kind).toBe("flagged");
+});
+
+it("accepts plain flag and reveal on the first press leaving a field", () => {
+  const { click, world } = playingBoard();
+  const field = document.createElement("input");
+  document.body.append(field);
+  field.focus();
+  click(-4, 0, 2);
+  expect(world.view({ x: -4, y: 0 }).kind).toBe("flagged");
+  field.focus();
+  click(-4, 2);
+  expect(world.view({ x: -4, y: 2 }).kind).toBe("revealed");
 });

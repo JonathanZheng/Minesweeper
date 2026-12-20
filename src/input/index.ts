@@ -113,7 +113,14 @@ export function createInput(options: InputOptions): InputSource {
 
   function blocked(event?: Event) {
     const target = event?.target as Element | undefined;
-    if (menu.isOpen || options.disabled?.() || target?.closest?.(ignored) || document.activeElement?.closest(focusBlockers)) return true;
+    if (menu.isOpen || options.disabled?.() || target?.closest?.(ignored)) return true;
+    const active = document.activeElement;
+    if (active?.closest(focusBlockers)) {
+      // Native mouse focus transfers after pointerdown. Keep modal controls protected.
+      if (event?.type !== "pointerdown" || !("pointerType" in event) || event.pointerType !== "mouse" ||
+          active.closest('dialog,[role=dialog],[data-settings],#settings')) return true;
+      board.focus({ preventScroll: true });
+    }
     // A focused HUD button receives all keyboard events. Preserve native activation.
     if (!target?.closest?.("button")) return false;
     return !(event && "code" in event) || event.code === "Space" || event.code === "Enter";
@@ -209,8 +216,8 @@ export function createInput(options: InputOptions): InputSource {
     }
   }, { signal });
 
-  const resetPointers = attachPointers(options, signal, blocked, stamp, views.emit, (type, event, at) => {
-    const cell = picker(event.clientX, event.clientY);
+  const resetPointers = attachPointers(options, signal, blocked, stamp, views.emit,
+    event => picker(event.clientX, event.clientY), (type, cell, at) => {
     if (!cell) return;
     cursor.cell = cell;
     cursor.active = false;
@@ -220,9 +227,7 @@ export function createInput(options: InputOptions): InputSource {
       return;
     }
     if (type) actions.emit({ type, cell, at });
-  }, (event) => {
-    const cell = picker(event.clientX, event.clientY);
-    if (!cell) return false;
+  }, (cell) => {
     const view = options.view(cell);
     if (view.kind !== "revealed" || !view.adjacentMines) return false;
     let count = 0;
@@ -231,15 +236,13 @@ export function createInput(options: InputOptions): InputSource {
       if (kind === "flagged" || kind === "exploded") count++;
     }
     return count === view.adjacentMines;
-  }, (event) => {
-    const cell = picker(event.clientX, event.clientY);
-    if (!cell) return false;
+  }, (cell) => {
     const view = options.view(cell);
     if (view.kind !== "revealed" || !view.adjacentMines) return false;
     let count = 0;
     for (const neighbour of neighbours(cell)) {
       const { kind } = options.view(neighbour);
-      if (kind === "hidden" || kind === "flagged") count++;
+      if (kind === "hidden" || kind === "flagged" || kind === "exploded") count++;
     }
     return count === view.adjacentMines;
   }, (event) => {
