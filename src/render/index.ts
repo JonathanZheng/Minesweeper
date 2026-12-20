@@ -1,7 +1,7 @@
 import { Application, Container, Sprite, type Texture } from "pixi.js";
 import { CHUNK_SIZE, type CellView, type Cell, type World } from "../contracts/board";
 import type { BoardRenderer, FeelView, Viewport } from "../contracts/render";
-import { warmTheme, type WarmAccent } from "../ui/tokens";
+import { gameTheme, type Appearance, type WarmAccent } from "../ui/tokens";
 import { BASE_SIZE, clampSize, pick, visible, zoomAt } from "./camera";
 import { Chunks } from "./chunks";
 import { defaultLook, type BoardLook } from "../ui/boardLook";
@@ -41,6 +41,7 @@ export function createChunks(world: World, field: Container, lookup: (state: Cel
 
 export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
   setLook(look: BoardLook): void;
+  setTheme(theme: Appearance, accent: WarmAccent): void;
   setAccent(name: WarmAccent): void;
   panBy(dxPx: number, dyPx: number): void;
   zoomBy(clientX: number, clientY: number, factor: number): void;
@@ -55,6 +56,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
   let started = false;
   let cleanup = () => {};
   let redraw = true;
+  let appearance: Appearance = "warm";
   let accent: WarmAccent = "ochre";
   let target: Cell | null = null;
   let reduced: boolean | undefined;
@@ -74,7 +76,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     if (started || disposed) throw new Error("Create a new renderer for each mount");
     started = true;
     const instance = new Application();
-    const theme = warmTheme(accent);
+    const theme = gameTheme(appearance, accent);
     await Promise.all([
       instance.init({ preference: "webgl", autoStart: false, autoDensity: true,
         resolution: window.devicePixelRatio, width: parent.clientWidth, height: parent.clientHeight,
@@ -83,8 +85,10 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     ]);
     if (disposed) return instance.destroy(true);
     app = instance;
+    let paintedTheme = appearance;
+    instance.renderer.background.color = gameTheme(appearance, accent).color.base;
     let paintedAccent = accent;
-    tiles = makeTiles(warmTheme(accent), look);
+    tiles = makeTiles(gameTheme(appearance, accent), look);
     let paintedLook = look;
     let overview = view.cellSize < digitThreshold;
     const ring = sprite(tiles.cursor);
@@ -116,15 +120,20 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
         frame = requestAnimationFrame(draw);
         return;
       }
+      if (paintedTheme !== appearance) {
+        paintedTheme = appearance;
+        rebuild = true;
+        instance.renderer.background.color = gameTheme(appearance, accent).color.base;
+      }
       const nextOverview = view.cellSize < digitThreshold;
       if (rebuild || paintedLook !== look || paintedAccent !== accent || overview !== nextOverview) {
         if (rebuild || paintedLook.gap !== look.gap) {
           const old = tiles;
-          tiles = makeTiles(warmTheme(accent), look);
+          tiles = makeTiles(gameTheme(appearance, accent), look);
           ring.texture = tiles.cursor;
           old.destroy();
         } else {
-          if (paintedAccent !== accent) tiles.setAccent(warmTheme(accent));
+          if (paintedAccent !== accent) tiles.setAccent(gameTheme(appearance, accent));
           if (paintedLook.numberScale !== look.numberScale) tiles.setNumberScale(look.numberScale);
           if (paintedLook.fadeWidth !== look.fadeWidth) tiles.setFade(look.fadeWidth);
         }
@@ -217,6 +226,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
       }
       look = next;
     },
+    setTheme(theme, choice) { appearance = theme; accent = choice; },
     setAccent(name) { accent = name; },
     panBy(dxPx, dyPx) {
       const { centre, cellSize } = view;

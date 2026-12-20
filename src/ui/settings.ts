@@ -1,5 +1,5 @@
 import { DEFAULT_BINDINGS, type KeyBindings } from "../contracts/input";
-import { warmAccents, type WarmAccent } from "./tokens";
+import { appearanceNames, type Appearance, warmAccents, type WarmAccent } from "./tokens";
 
 import { defaultLook, readLook, type BoardLook } from "./boardLook";
 
@@ -15,6 +15,7 @@ export interface Settings {
   easyFlag: boolean;
   touchDefault: "flag" | "reveal";
   tapHintSeen: boolean;
+  theme: Appearance;
   accent: WarmAccent;
   track: string;
   difficulty: "relaxed" | "standard" | "tricky";
@@ -33,6 +34,7 @@ export const defaults: Settings = {
   easyFlag: true,
   touchDefault: "reveal",
   tapHintSeen: false,
+  theme: "warm",
   accent: "ochre",
   track: "prism",
   difficulty: "standard",
@@ -101,6 +103,7 @@ function read(storage: StorageAccess): Settings {
   }
   result.boardLook = readLook(data.boardLook);
   if (data.touchDefault === "flag") result.touchDefault = "flag";
+  if (data.theme && appearanceNames.includes(data.theme)) result.theme = data.theme;
   if (typeof data.accent === "string" && Object.hasOwn(warmAccents, data.accent)) result.accent = data.accent;
   if (typeof data.track === "string") result.track = data.track;
   if (data.difficulty === "relaxed" || data.difficulty === "tricky") result.difficulty = data.difficulty;

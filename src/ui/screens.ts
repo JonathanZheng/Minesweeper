@@ -4,6 +4,7 @@ import { boardDifficultyLabels } from "../engine";
 import { lookRanges } from "./boardLook";
 import { setupKeys } from "./keyEditor";
 import { setupPalette } from "./palette";
+import { appearanceNames } from "./tokens";
 import { settings } from "./settings";
 
 const el = (id: string) => document.getElementById(id)!;
@@ -19,6 +20,11 @@ export function setupSettings(audio: AudioEngine) {
         button.ariaPressed = String(level === difficulty);
       });
     }
+  }
+  for (const theme of appearanceNames) {
+    const button = el("themes").querySelector<HTMLButtonElement>(`[value="${theme}"]`)!;
+    button.onclick = () => settings.set({ theme });
+    settings.subscribe((s) => { button.ariaPressed = String(s.theme === theme); });
   }
   const dialog = el("settings") as HTMLDialogElement;
   const palettes = Array.from(document.querySelectorAll<HTMLElement>("[data-palette]")).map((root) =>
@@ -68,6 +74,7 @@ export function setupSettings(audio: AudioEngine) {
     audio.setMasterVolume(s.master / 100);
     audio.setMusicVolume(s.music / 100);
     audio.setSfxVolume(s.effects / 100);
+    document.documentElement.dataset.theme = s.theme;
     document.documentElement.dataset.accent = s.accent;
     for (const palette of palettes) palette.sync(s.accent);
     el("dig").ariaPressed = String(s.touchDefault === "reveal");

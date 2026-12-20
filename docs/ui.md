@@ -37,3 +37,9 @@ The HUD sits above the board. Its four segments follow the audio beat, and the a
 A touch long press opens the cell menu near the press point, clamped to the viewport so the finger does not cover the cell. The menu uses a flat `surface` fill, a 1 px `rule` border and `radius-panel` corners with no shadow or perspective. Each row is 44 px tall from `--control-size`, with hover and focus feedback from the existing accent and cover tokens and the standard focus outline. It has no entry animation or transition, and the reduced motion rules turn off the base button transitions, so motion preferences are respected. The same menu opens from Shift+F10 or the ContextMenu key on the keyboard cursor cell. See [input](input.md#actions-and-time) for dismissal and keyboard behaviour.
 
 [Cell menu](screenshots/ui/long-press-menu.png)
+
+## Appearance
+
+Settings offers Warm (default), Paper and High contrast. Each changes the full interface and board palette. Both palette buttons keep the same five accent choices, with darker shades on Paper and brighter ones on High contrast. The theme and accent persist independently in sweep.settings.v1. Missing or unknown themes use Warm.
+
+Keep the gameTheme colours in src/ui/tokens.ts aligned with the root variables in src/ui/tokens.css. The accessibility tests check normal text and all eight digits at 4.5 to 1 or higher.

@@ -125,3 +125,11 @@ it("defaults the tap hint to unseen and persists its seen flag", () => {
   storage().setItem(storageKey, JSON.stringify({ tapHintSeen: "true" }));
   expect(createSettings(storage).value.tapHintSeen).toBe(false);
 });
+
+it("persists theme separately from accent and falls back to Warm", () => {
+  const storage = memory();
+  createSettings(storage).set({ theme: "paper", accent: "sage" });
+  expect(createSettings(storage).value).toMatchObject({ theme: "paper", accent: "sage" });
+  storage().setItem(storageKey, JSON.stringify({ theme: "constructor" }));
+  expect(createSettings(storage).value.theme).toBe("warm");
+});

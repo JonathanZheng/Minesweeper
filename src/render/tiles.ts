@@ -1,13 +1,13 @@
 import { Texture } from "pixi.js";
 import type { CellView } from "../contracts/board";
 import type { BoardLook } from "../ui/boardLook";
-import { warmTheme } from "../ui/tokens";
+import { gameTheme } from "../ui/tokens";
 
 export const digitThreshold = 14;
 
-type WarmTheme = ReturnType<typeof warmTheme>;
+type GameTheme = ReturnType<typeof gameTheme>;
 
-export function makeTiles(theme: WarmTheme, look: BoardLook) {
+export function makeTiles(theme: GameTheme, look: BoardLook) {
   const half = theme.tileSize / 2;
   const pitch = theme.tileSize + look.gap;
 
@@ -38,7 +38,7 @@ export function makeTiles(theme: WarmTheme, look: BoardLook) {
     });
   }
 
-  function accentTiles(ink: WarmTheme["color"]) {
+  function accentTiles(ink: GameTheme["color"]) {
     const flagged = tile(ink.flag.from, ctx => {
       ctx.fillStyle = ink.accent;
       ctx.fill(new Path2D("M-8 10V-10H-6V-9H9L5 -4L9 1H-6V10Z"));
@@ -114,7 +114,7 @@ export function makeTiles(theme: WarmTheme, look: BoardLook) {
       digits = makeDigits(scale);
     },
     get hint() { return accent.hint; },
-    setAccent(next: WarmTheme) {
+    setAccent(next: GameTheme) {
       const old = accent;
       accent = accentTiles(next.color);
       old.flagged.destroy(true);
