@@ -1,3 +1,11 @@
+/** Degrees clockwise from up. An optional middle stop uses a fraction from 0 to 1. */
+export interface TileGradient {
+  readonly from: string;
+  readonly to: string;
+  readonly angle: number;
+  readonly via?: { readonly color: string; readonly offset: number };
+}
+
 /** Lunaria. Lengths are CSS pixels and durations are milliseconds. */
 export const tokens = {
   color: {
@@ -9,11 +17,11 @@ export const tokens = {
     veil: "#cfb58012",
     grid: "#293340",
     open: "#152231",
-    cover: "linear-gradient(155deg, #314963, #263a50)",
+    cover: { from: "#314963", to: "#263a50", angle: 155 },
     hover: "#48637d",
     point: "#91a6b478",
-    flag: "linear-gradient(145deg, #494842, #393844)",
-    cursor: "linear-gradient(145deg, #8a673d, #534534)",
+    flag: { from: "#494842", to: "#393844", angle: 145 },
+    cursor: { from: "#8a673d", to: "#534534", angle: 145 },
     focus: "#fff4c5",
     hint: "#204548",
     safe: "#9cf2d2",
@@ -45,6 +53,7 @@ export const tokens = {
   weight: { display: 450, body: 500, key: 550, label: 650, number: 700 },
   space: { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 7: 28, 8: 32 },
   tileSize: 62.4,
+  pipMinTileSize: 32,
   tileInset: 1,
   controlSize: 44,
   radius: { tile: 4, key: 5, button: 6, panel: 14, pill: 999 },
@@ -78,11 +87,11 @@ export const themes = {
       veil: "#8bd9cc12",
       grid: "#0f414c",
       open: "#082f39",
-      cover: "linear-gradient(165deg, #12606a, #0e4854)",
+      cover: { from: "#12606a", to: "#0e4854", angle: 165 },
       hover: "#26818a",
       point: "#6baea9",
-      flag: "linear-gradient(165deg, #12606a, #0e4854)",
-      cursor: "#425f42",
+      flag: { from: "#12606a", to: "#0e4854", angle: 165 },
+      cursor: { from: "#425f42", to: "#425f42", angle: 0 },
       focus: "#ecffa4",
       hint: "#0e4854",
       safe: "#83f7ff",
@@ -124,11 +133,14 @@ export const themes = {
       veil: "#ffffff66",
       grid: "#98afad7a",
       open: "#f4f8ed",
-      cover: "linear-gradient(150deg, #fcffffaa, #c1e2de40 52%, #eefffdaa)",
+      cover: {
+        from: "#fcffffaa", to: "#eefffdaa", angle: 150,
+        via: { color: "#c1e2de40", offset: 0.52 },
+      },
       hover: "#fff",
       point: "#49748399",
-      flag: "linear-gradient(150deg, #fff5dc, #ffbd94)",
-      cursor: "#ff9464",
+      flag: { from: "#fff5dc", to: "#ffbd94", angle: 150 },
+      cursor: { from: "#ff9464", to: "#ff9464", angle: 0 },
       focus: "#172f40",
       hint: "#90dfc9",
       safe: "#065755",
@@ -159,6 +171,8 @@ export const themes = {
       focus: "inset 0 0 0 2px #e4eee9",
     },
   },
-} as const;
+} as const satisfies Record<string, {
+  readonly color: Record<"cover" | "flag" | "cursor", TileGradient> & Record<string, unknown>;
+} & Record<string, unknown>>;
 
 export type ThemeName = keyof typeof themes;
