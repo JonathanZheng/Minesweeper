@@ -1,2 +1,110 @@
-# Minesweeper
-professional sweeper
+# Infinite Minesweeper
+
+An endless Minesweeper that you play to the beat. The board never ends, every move is graded against the music, and there is always a provably safe move nearby, so you never have to guess.
+
+![Game board with the heads up display](docs/screenshots/game-hud.png)
+
+## What makes it different
+
+- **Infinite board.** Pan in any direction and zoom from 0.5x to 2.5x. The board fades into the background at the screen edges, so it reads as an endless field.
+- **Never a forced guess.** After every reveal or chord, the engine can point to a cell that is provably safe within 12 cells of where you just played. An independent checker verifies this in the test suite.
+- **Played to music.** Four original tracks set the tempo. Reveal on the beat to build a combo and a score multiplier, with bonuses for perfect streaks, big cascades on the beat and timed chords.
+- **Keyboard as fast as mouse.** Every action has a key, with leaps, a frontier jump and a hint key. Both hands layouts work.
+- **Three lives.** A mine costs a life and breaks your combo. Hard mode adds a danger line that moves down one row every bar.
+- **Calm, premium look.** Warm monochrome dark design with one accent colour, flat tiles and digits only.
+
+## Play
+
+You need Node.js and npm.
+
+```sh
+git clone https://github.com/JonathanZheng/Minesweeper.git
+cd Minesweeper
+npm install
+npm run dev
+```
+
+Open the address that Vite prints. Pick a track and a mode, then choose New run. Audio starts on your first click or key press, as browsers require.
+
+## Controls
+
+| Action | Mouse or touch | Keyboard |
+| --- | --- | --- |
+| Reveal | Left click, tap | Space or Enter |
+| Flag | Right click, long press | F, E or Q |
+| Chord | Middle click, or click a satisfied number | C or R |
+| Move the cursor | | Arrows, WASD or IJKL (hold Shift to leap four cells) |
+| Jump to the nearest frontier | | Tab |
+| Hint (costs 250 points) | | H |
+| Pan | Drag, scroll | Move the cursor to the edge |
+| Zoom | Pinch, Ctrl or Cmd with scroll | Plus and minus, Home or 0 to reset |
+| Pause or resume | Pause button | Escape or P |
+| Restart with a new board | Restart button | N |
+
+## Beat modes and scoring
+
+- **Easy** follows the music visually. Only base points, extra cells and hint free bonuses score.
+- **Medium** grades each move against the beat: perfect within 45 ms, good within 90 ms. On beat moves chain into a combo, and every four moves raise the multiplier, up to 5x.
+- **Hard** adds a danger line that starts six rows above you and moves down one row per bar. Keep revealing further down, or lose a life.
+
+Scoring values and the table of special combos are in [docs/game.md](docs/game.md). Combos are data, so adding one is a single table row.
+
+## Tracks
+
+| Track | Tempo | Key |
+| --- | ---: | --- |
+| Bedrock | 96 BPM | D minor |
+| Prism | 118 BPM | A Dorian |
+| Switchback | 140 BPM | F# minor |
+| Tripwire | 160 BPM | E Phrygian |
+
+All music is synthesised in the browser with Web Audio, so there are no audio files to load.
+
+## How it works
+
+- **Engine.** The world is generated lazily in 16 by 16 chunks from a seed. Mines are committed only as clues are revealed, in small groups, so every new number can be proved from public information. A solver with single number, subset and enumeration rules supplies the hint, and a separate checker in the tests verifies it. See [docs/engine.md](docs/engine.md).
+- **One clock.** The Web Audio clock is the only time source. Every input is stamped on it when the key or pointer event fires, so beat grading does not depend on the frame rate. Pausing freezes that clock. See [docs/audio.md](docs/audio.md).
+- **Renderer.** PixiJS 8 draws only the visible chunks and reuses sprites as you pan. It measured 60 fps at 4K on an Apple M3. See [docs/render.md](docs/render.md).
+- **Contracts.** The modules talk only through the types in `src/contracts/`, which keeps them independent. See [docs/CONTRACTS.md](docs/CONTRACTS.md).
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/engine` | Infinite world, solver and the safe move guarantee |
+| `src/audio` | Beat clock, tracks, synth and sound effects |
+| `src/render` | PixiJS board, camera and picking |
+| `src/input` | Keyboard, pointer and touch with audio clock timestamps |
+| `src/game` | Rules, lives, scoring and beat modes |
+| `src/ui` | Design tokens and labels |
+| `src/contracts` | Shared interfaces between modules |
+| `design/` | Approved design direction and prototypes |
+| `docs/` | One document per area |
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the game with hot reload |
+| `npm run build` | Typecheck and build for production |
+| `npm run typecheck` | Typecheck only |
+| `npm test` | Run the unit tests (about 10 seconds) |
+| `npm run test:stress` | Run the full engine stress test (200 seeds per density) |
+
+Small test pages for each area are served by `npm run dev`: `audio-lab.html`, `render-lab.html` and `input-lab.html`.
+
+## Status
+
+Playable today: the infinite board, music and beat scoring, lives, hints, pause and restart.
+
+In progress: a full start screen and settings with key rebinding, screen shake and beat pulses, and board difficulty presets.
+
+Planned: run history and personal bests, board size and number size settings, picking your own song, then desktop and Android builds.
+
+## Contributing
+
+Work is tracked in [GitHub Issues](https://github.com/JonathanZheng/Minesweeper/issues) and milestones. Read [AGENTS.md](AGENTS.md) for the rules: conventional commits, a `Closes #n` line and a task checklist in every pull request, and reviews with inline comments before merging.
+
+## Licence
+
+[MIT](LICENSE)
