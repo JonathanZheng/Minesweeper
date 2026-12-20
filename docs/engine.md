@@ -48,4 +48,14 @@ The independent test checker assumes a mine at the suggested cell and searches t
 
 ## Performance budget
 
-The performance test warms up with 5000 reveals and 200 full reveal, hint and chord actions before timing 1500 measured actions per preset. Each p99 drops the slowest 1 percent of samples as scheduling outliers, then takes the 99th percentile of the remaining samples. Reveal and chord must stay under 4 ms and nextSafeMove under 2 ms. When a trial exceeds a budget, the test reruns the measurement from a fresh warmup up to twice before failing.
+The performance test warms up with 5000 reveals and 200 full reveal, hint and chord actions before timing 1500 measured actions per preset. Each p99 drops the slowest 1 percent of samples as scheduling outliers, then takes the 99th percentile of the remaining samples. Reveal and chord must stay under 4 ms and nextSafeMove under 2 ms. When a trial exceeds a budget, the test reruns the measurement from a fresh warmup up to twice before failing. The normal run measures seed 9182. `npm run test:stress` repeats the measurement on seeds 9182, 1, 2, 3 and 4 per preset.
+
+The engine already met these budgets, so no engine code changed in the performance pass and the measurements before and after are the same. One run on an Apple M3 with Node 25.2.1 gave:
+
+| Board | Reveal p99 | Chord p99 | nextSafeMove p99 |
+| --- | ---: | ---: | ---: |
+| Relaxed | 0.62 ms | 0.66 ms | under 0.01 ms |
+| Standard | 0.43 ms | 0.52 ms | under 0.01 ms |
+| Tricky | 0.32 ms | 0.31 ms | under 0.01 ms |
+
+These numbers come from a desktop machine. They do not measure a mid range laptop or phone hardware.
