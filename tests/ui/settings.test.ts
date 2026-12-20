@@ -115,3 +115,13 @@ it("defaults easy flag on and persists its setting", () => {
   storage().setItem(storageKey, JSON.stringify({ easyFlag: "false" }));
   expect(createSettings(storage).value.easyFlag).toBe(true);
 });
+
+it("defaults the tap hint to unseen and persists its seen flag", () => {
+  const storage = memory();
+  const store = createSettings(storage);
+  expect(store.value.tapHintSeen).toBe(false);
+  store.set({ tapHintSeen: true });
+  expect(createSettings(storage).value.tapHintSeen).toBe(true);
+  storage().setItem(storageKey, JSON.stringify({ tapHintSeen: "true" }));
+  expect(createSettings(storage).value.tapHintSeen).toBe(false);
+});

@@ -10,6 +10,7 @@ import { beatModeLabels, boardHelp, chainLabel, hudAnnouncement, livesLabel, sco
 import { setupSettingsMotion } from "./ui/motion";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
+import { setupTapHint } from "./ui/tapHint";
 
 const el = (id: string) => document.getElementById(id)!;
 const board = el("board");
@@ -37,6 +38,7 @@ for (const event of ["pointerdown", "keydown"])
   );
 
 setupSettings(audio);
+const tapHint = setupTapHint(el("tap-hint"));
 setupHistory(start);
 let nextAnnouncement = 0;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -270,6 +272,7 @@ async function start() {
     });
     input.onAction((a) => {
       if (a.type === "restart") return void start();
+      if (a.type === "reveal") tapHint.dismiss();
       run.act(a);
       update();
     });
