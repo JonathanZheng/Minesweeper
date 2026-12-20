@@ -20,23 +20,24 @@ export function attachPointers(
   options: InputOptions,
   signal: AbortSignal,
   blocked: (event?: Event) => boolean,
-  stamp: (event: Event, offsetMs?: number) => number,
+  stamp: (event: Event) => number,
   view: (action: ViewAction) => void,
   click: (type: Click | null, event: PointerEvent, at: number) => void,
   satisfied: (event: PointerEvent) => boolean,
   flaggable: (event: PointerEvent) => boolean,
+  onHold: (event: PointerEvent) => void,
 ) {
   const { board } = options;
   const previous = board.style.touchAction;
   board.style.touchAction = "none";
   signal.addEventListener("abort", () => { board.style.touchAction = previous; });
   const contacts = new Map<number, Contact>();
-  let hold: ReturnType<typeof setTimeout> | undefined;
+  let holdTimer: ReturnType<typeof setTimeout> | undefined;
 
   function release(id: number) {
     contacts.delete(id);
     if (board.hasPointerCapture(id)) board.releasePointerCapture(id);
-    clearTimeout(hold);
+    clearTimeout(holdTimer);
   }
 
   function reset() {
@@ -51,12 +52,12 @@ export function attachPointers(
       chord: event.button === 1 || (event.buttons & 3) === 3 };
     contacts.set(event.pointerId, contact);
     if (contacts.size > 1) {
-      clearTimeout(hold);
+      clearTimeout(holdTimer);
       contacts.forEach(point => { point.consumed = true; });
     } else if (event.pointerType === "touch") {
-      hold = setTimeout(() => {
+      holdTimer = setTimeout(() => {
         contact.consumed = true;
-        if (!blocked()) click(options.touchDefault === "flag" ? "reveal" : "flag", event, stamp(event, holdMs));
+        if (!blocked()) onHold(event);
       }, holdMs);
     }
   }, { signal });
@@ -78,7 +79,7 @@ export function attachPointers(
     }
     if (contact.consumed || (!contact.dragged && distance(contact.start, event) <= 5)) return;
     contact.dragged = true;
-    clearTimeout(hold);
+    clearTimeout(holdTimer);
     const dxPx = event.clientX - contact.last.clientX;
     const dyPx = event.clientY - contact.last.clientY;
     contact.last = event;

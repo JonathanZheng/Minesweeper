@@ -11,6 +11,7 @@ Run `npm run dev` and open `/labs/input-lab.html`. The sample number has one fla
 | Chord | C or R |
 | Nearest frontier | Tab |
 | Request hint | H |
+| Cell menu | Shift+F10 or ContextMenu |
 | Pause | Escape or P |
 | Restart | N |
 | Zoom at cursor | Plus or minus |
@@ -29,9 +30,9 @@ Read `cursor` each frame to update the renderer and follow the active keyboard c
 
 ## Actions and time
 
-Subscribe with `onAction`. Game actions dispatch synchronously on key down or pointer release. The handler subtracts the queue age in seconds, computed from `performance.now() - event.timeStamp`, from the injected audio clock. This assumes a running clock and a shared monotonic DOM time origin. Missing or future timestamps use the current audio sample. A long press grades when the 450 ms hold qualifies. The timer uses the pointer down event stamp plus the hold duration to subtract any timer delay, even if the finger lifts later. Timers govern gestures and key repeat only.
+Subscribe with `onAction`. Game actions dispatch synchronously on key down, pointer release or cell menu activation. The handler subtracts the queue age in seconds, computed from `performance.now() - event.timeStamp`, from the injected audio clock. This assumes a running clock and a shared monotonic DOM time origin. Missing or future timestamps use the current audio sample. A touch long press opens the cell menu when the 450 ms hold qualifies, and the chosen action is stamped from the event that activates its menu item through the same path. Timers govern gestures and key repeat only.
 
-Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms performs the opposite action once. With `easyDig` enabled (the default), primary clicks and taps chord a positive number when flags plus exploded mines match it. Set `easyDig: false` to require an explicit chord. With `easyFlag` enabled (the default), primary clicks and taps on a positive number whose hidden and flagged neighbours equal it emit a flag action for each hidden neighbour. Set `easyFlag: false` to disable it. When both apply, easy dig wins.
+Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms opens the cell menu at the press point instead of performing an action. It offers Dig, Flag, Chord and Hint so the finger does not cover the cell. The menu is anchored above the press point and centred on it, flips below when there is no room above, and clamps inside the viewport with an 8 px edge margin. It is a focusable `role="menu"` with `role="menuitem"` buttons and 44 px targets. Arrow keys move between items with wrap around, Home and End jump to the ends, and Enter or Space activates the focused item. Escape, Tab or a pointer down outside the menu closes it. An outside pointer down is consumed so the tap only dismisses the menu, and closing returns focus to the board. Dig, Flag and Chord emit the `reveal`, `flag` and `chord` actions on the pressed cell through `onAction`, stamped when the item is activated. Hint calls `hint(at)` and moves the cursor to its result. Shift+F10 or the ContextMenu key opens the same menu on the current cursor cell, positioned from `cursorClient(cell)`, and keeps the cursor active. Mouse clicks and holds keep the bindings below, and the board still suppresses the browser context menu. With `easyDig` enabled (the default), primary clicks and taps chord a positive number when flags plus exploded mines match it. Set `easyDig: false` to require an explicit chord. With `easyFlag` enabled (the default), primary clicks and taps on a positive number whose hidden and flagged neighbours equal it emit a flag action for each hidden neighbour. Set `easyFlag: false` to disable it. When both apply, easy dig wins.
 
 ## Camera
 

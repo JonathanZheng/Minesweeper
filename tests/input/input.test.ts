@@ -1,28 +1,34 @@
+// @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { DEFAULT_BINDINGS, type InputAction, type ViewAction } from "../../src/contracts/input";
 import { createInput, type InputOptions } from "../../src/input";
+import { placeMenu } from "../../src/input/menu";
 
 const dispose: (() => void)[] = [];
 afterEach(() => {
   dispose.splice(0).forEach(fn => fn());
   vi.restoreAllMocks();
   vi.useRealTimers();
+  document.body.innerHTML = "";
 });
 
 function setup(extra: Partial<InputOptions> = {}) {
   vi.useFakeTimers();
-  const win = new EventTarget();
-  const doc = Object.assign(new EventTarget(), { defaultView: win, activeElement: null as unknown });
+  document.body.innerHTML = "";
+  const board = document.createElement("div");
+  board.tabIndex = -1;
+  board.style.touchAction = "auto";
+  document.body.append(board);
   const captures = new Set<number>();
-  const board = Object.assign(new EventTarget(), {
-    ownerDocument: doc, style: { touchAction: "auto" },
-    setPointerCapture: (id: number) => captures.add(id),
-    hasPointerCapture: (id: number) => captures.has(id),
-    releasePointerCapture: (id: number) => captures.delete(id),
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }),
-  });
+  board.setPointerCapture = (id: number) => { captures.add(id); };
+  board.hasPointerCapture = (id: number) => captures.has(id);
+  board.releasePointerCapture = (id: number) => { captures.delete(id); };
+  board.getBoundingClientRect = () => ({
+    left: 0, top: 0, width: 200, height: 100, right: 200, bottom: 100, x: 0, y: 0,
+    toJSON: () => ({}),
+  }) as DOMRect;
   const input = createInput({
-    board: board as unknown as HTMLElement, now: () => 12,
+    board, now: () => 12,
     view: () => ({ kind: "hidden" }), hint: () => null,
     cursorClient: () => ({ x: 80, y: 50 }), ...extra,
   });
@@ -32,19 +38,40 @@ function setup(extra: Partial<InputOptions> = {}) {
   const views: ViewAction[] = [];
   input.onAction(action => actions.push(action));
   input.onView(action => views.push(action));
-  function fire(type: string, props: object = {}) {
-    const event = Object.assign(new Event(type, { cancelable: true }), {
+  function fire(type: string, props: Record<string, unknown> = {}) {
+    const { eventTarget, timestamp, ...rest } = props;
+    const event = Object.assign(new Event(type, { cancelable: true, bubbles: true }), {
       pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 5, button: 0,
-      buttons: 0, deltaMode: 0, deltaX: 1, deltaY: -20, ...props,
+      buttons: 0, deltaMode: 0, deltaX: 1, deltaY: -20, ...rest,
     });
-    if ("eventTarget" in props) Object.defineProperty(event, "target", { value: props.eventTarget });
-    Object.defineProperty(event, "timeStamp", { value: performance.now() });
-    (type.startsWith("key") || type === "blur" ? win : board).dispatchEvent(event);
+    Object.defineProperty(event, "timeStamp", {
+      value: typeof timestamp === "number" ? timestamp : performance.now(),
+    });
+    let target: EventTarget = board;
+    if (type.startsWith("key") || type === "blur") target = window;
+    if (eventTarget) target = eventTarget as EventTarget;
+    target.dispatchEvent(event);
     return event.defaultPrevented;
   }
   const down = (code: string) => fire("keydown", { code });
   const up = (code: string) => fire("keyup", { code });
-  return { input, actions, views, down, up, fire, doc, captures, board };
+  return { input, actions, views, down, up, fire, doc: document, captures, board };
+}
+
+function menuRoot() {
+  return document.getElementById("cell-menu")!;
+}
+
+function menuItem(label: string) {
+  const item = Array.from(menuRoot().querySelectorAll<HTMLButtonElement>('[role="menuitem"]'))
+    .find(button => button.textContent === label);
+  if (!item) throw new Error("Missing menu item " + label);
+  return item;
+}
+
+function openTouchMenu(fire: (type: string, props?: Record<string, unknown>) => boolean) {
+  fire("pointerdown", { pointerType: "touch" });
+  vi.advanceTimersByTime(450);
 }
 
 it("repeats the held diagonal and preserves the remaining direction on rollover", () => {
@@ -112,9 +139,10 @@ it("distinguishes clicks, button combinations, context menus and drag", () => {
   expect(fire("contextmenu")).toBe(true);
   expect(actions.map(a => a.type)).toEqual(["reveal", "flag", "chord", "chord"]);
   expect(views).toEqual([{ type: "pan", dxPx: 6, dyPx: 0, at: 12 }]);
+  expect(menuRoot().hidden).toBe(true);
 });
 
-it("flags once on hold, cancels on drag and chords a satisfied number", () => {
+it("opens the menu on touch hold, cancels on drag and chords a satisfied number on tap", () => {
   const { fire, actions } = setup({ view: ({ x, y }) => x === 10 && y === 5
     ? { kind: "revealed", adjacentMines: 1 }
     : { kind: x === 11 && y === 5 ? "flagged" : "hidden" } });
@@ -122,12 +150,20 @@ it("flags once on hold, cancels on drag and chords a satisfied number", () => {
   fire("pointerdown", touch);
   vi.advanceTimersByTime(449);
   expect(actions).toHaveLength(0);
+  expect(menuRoot().hidden).toBe(true);
   vi.advanceTimersByTime(1);
+  expect(menuRoot().hidden).toBe(false);
+  expect(actions).toHaveLength(0);
   fire("pointerup", touch);
+  expect(actions).toHaveLength(0);
+  fire("click", { eventTarget: menuItem("Flag") });
+  expect(actions.map(a => a.type)).toEqual(["flag"]);
+  expect(menuRoot().hidden).toBe(true);
   fire("pointerdown", touch);
   fire("pointermove", { ...touch, clientX: 25 });
   vi.advanceTimersByTime(500);
   fire("pointerup", touch);
+  expect(actions.map(a => a.type)).toEqual(["flag"]);
   fire("pointerdown", touch);
   fire("pointerup", touch);
   expect(actions.map(a => a.type)).toEqual(["flag", "chord"]);
@@ -156,29 +192,38 @@ it("routes scroll, modified wheel, pinch and keyboard zoom separately", () => {
 });
 
 it("ignores focused controls, clears on blur and removes handlers and pending holds", () => {
-  const { fire, down, doc, input, board, captures } = setup();
-  doc.activeElement = { closest: () => true };
+  const { fire, down, input, board, captures, actions } = setup();
+  const control = document.createElement("input");
+  control.type = "text";
+  document.body.append(control);
+  control.focus();
   expect(down("Space")).toBe(false);
   expect(fire("wheel")).toBe(false);
-  doc.activeElement = null;
+  control.blur();
   down("KeyL");
   fire("blur");
-  expect(vi.getTimerCount()).toBe(0);
+  const stopped = { ...input.cursor.cell };
+  vi.advanceTimersByTime(500);
+  expect(input.cursor.cell).toEqual(stopped);
   fire("pointerdown", { pointerType: "touch" });
   input.dispose();
   expect(board.style.touchAction).toBe("auto");
   expect(captures.size).toBe(0);
-  expect(vi.getTimerCount()).toBe(0);
+  vi.advanceTimersByTime(500);
+  expect(document.getElementById("cell-menu")).toBeNull();
+  expect(actions).toEqual([]);
   for (const type of ["contextmenu", "wheel", "pointerdown"]) expect(fire(type)).toBe(false);
   expect(down("KeyD")).toBe(false);
-  expect(input.cursor.cell.x).toBe(1);
+  expect(input.cursor.cell.x).toBe(stopped.x);
   expect(captures.size).toBe(0);
 });
 
 it("keeps movement and repeat after HUD focus while preserving button activation", () => {
-  const { doc, input, down, fire } = setup();
-  const button = { closest: (selector: string) => selector === "button" };
-  doc.activeElement = button;
+  const { input, down, fire } = setup();
+  const button = document.createElement("button");
+  button.type = "button";
+  document.body.append(button);
+  button.focus();
   expect(down("ArrowRight")).toBe(true);
   vi.advanceTimersByTime(140);
   expect(input.cursor.cell.x).toBe(2);
@@ -187,20 +232,24 @@ it("keeps movement and repeat after HUD focus while preserving button activation
   expect(fire("keydown", { code: "Enter", eventTarget: button })).toBe(false);
 });
 
-it.each(["flag", "reveal"] as const)("inverts %s taps on hold and stamps the hold deadline", touchDefault => {
+it.each(["flag", "reveal"] as const)("keeps %s taps on release and grades a menu choice on activation", touchDefault => {
   const { fire, actions } = setup({ touchDefault, now: () => 20 + performance.now() / 1000 });
   vi.advanceTimersByTime(100);
   const touch = { pointerType: "touch" };
   fire("pointerdown", touch);
   fire("pointerup", touch);
+  expect(actions.map(a => a.type)).toEqual([touchDefault]);
   fire("pointerdown", touch);
   vi.advanceTimersByTime(449);
   expect(actions.map(a => a.type)).toEqual([touchDefault]);
-  vi.spyOn(performance, "now").mockReturnValue(600);
   vi.advanceTimersByTime(1);
+  expect(menuRoot().hidden).toBe(false);
   fire("pointerup", touch);
-  expect(actions.map(a => a.type)).toEqual([touchDefault, touchDefault === "flag" ? "reveal" : "flag"]);
-  expect(actions[1]?.at).toBeCloseTo(20.55);
+  expect(actions.map(a => a.type)).toEqual([touchDefault]);
+  vi.spyOn(performance, "now").mockReturnValue(650);
+  fire("click", { eventTarget: menuItem("Dig"), timestamp: 600 });
+  expect(actions.map(a => a.type)).toEqual([touchDefault, "reveal"]);
+  expect(actions[1]?.at).toBeCloseTo(20.6);
 });
 
 it("keeps Tab native until movement and releases it on pause", () => {
@@ -285,4 +334,166 @@ it("can disable easy flag and prefers easy dig when both apply", () => {
   both.fire("pointerdown", { button: 0 });
   both.fire("pointerup");
   expect(both.actions.map(a => a.type)).toEqual(["chord"]);
+});
+
+it("builds a labelled menu with four focusable items and opens it on a touch hold", () => {
+  const { fire, input } = setup();
+  const root = menuRoot();
+  expect(root.getAttribute("role")).toBe("menu");
+  expect(root.getAttribute("aria-label")).toBe("Cell actions");
+  expect(Array.from(root.querySelectorAll('[role="menuitem"]')).map(item => item.textContent))
+    .toEqual(["Dig", "Flag", "Chord", "Hint"]);
+  openTouchMenu(fire);
+  expect(root.hidden).toBe(false);
+  expect(input.cursor.cell).toEqual({ x: 10, y: 5 });
+  expect(document.activeElement?.textContent).toBe("Dig");
+});
+
+it.each([["Dig", "reveal"], ["Flag", "flag"], ["Chord", "chord"]] as const)(
+  "emits the %s menu choice with the activation timestamp",
+  (label, expected) => {
+    const { fire, actions } = setup({ now: () => 20 });
+    openTouchMenu(fire);
+    fire("pointerup", { pointerType: "touch" });
+    vi.spyOn(performance, "now").mockReturnValue(1100);
+    fire("click", { eventTarget: menuItem(label), timestamp: 1050 });
+    expect(actions).toEqual([{ type: expected, cell: { x: 10, y: 5 }, at: 19.95 }]);
+    expect(menuRoot().hidden).toBe(true);
+  },
+);
+
+it("requests a hint from the menu and moves the cursor to the destination", () => {
+  const hint = vi.fn(() => ({ x: 3, y: 4 }));
+  const { fire, actions, input } = setup({ hint, now: () => 20 });
+  openTouchMenu(fire);
+  fire("pointerup", { pointerType: "touch" });
+  vi.spyOn(performance, "now").mockReturnValue(1100);
+  fire("click", { eventTarget: menuItem("Hint"), timestamp: 1050 });
+  expect(hint).toHaveBeenCalledWith(19.95);
+  expect(actions).toEqual([]);
+  expect(input.cursor.cell).toEqual({ x: 3, y: 4 });
+});
+
+it("navigates the menu with arrow, Home and End keys and activates with Enter", () => {
+  const { fire, actions } = setup();
+  openTouchMenu(fire);
+  fire("pointerup", { pointerType: "touch" });
+  expect(document.activeElement?.textContent).toBe("Dig");
+  const send = (key: string) => fire("keydown", {
+    key, code: key === " " ? "Space" : key, eventTarget: document.activeElement as Element,
+  });
+  expect(send("ArrowDown")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Flag");
+  expect(send("ArrowDown")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Chord");
+  expect(send("ArrowUp")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Flag");
+  expect(send("End")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Hint");
+  expect(send("ArrowDown")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Dig");
+  expect(send("Home")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Dig");
+  expect(send("ArrowUp")).toBe(true);
+  expect(document.activeElement?.textContent).toBe("Hint");
+  expect(send("ArrowDown")).toBe(true);
+  expect(send("ArrowDown")).toBe(true);
+  expect(send("Enter")).toBe(true);
+  expect(actions).toEqual([{ type: "flag", cell: { x: 10, y: 5 }, at: 12 }]);
+  expect(menuRoot().hidden).toBe(true);
+});
+
+it("dismisses the menu on an outside tap without acting and on Escape without pausing", () => {
+  const { fire, actions, board } = setup();
+  openTouchMenu(fire);
+  fire("pointerup", { pointerType: "touch" });
+  const outside = fire("pointerdown", { pointerType: "touch", clientX: 90, clientY: 80 });
+  expect(outside).toBe(true);
+  expect(menuRoot().hidden).toBe(true);
+  fire("pointerup", { pointerType: "touch", clientX: 90, clientY: 80 });
+  expect(actions).toEqual([]);
+  openTouchMenu(fire);
+  fire("pointerup", { pointerType: "touch" });
+  const escape = fire("keydown", {
+    key: "Escape", code: "Escape", eventTarget: document.activeElement as Element,
+  });
+  expect(escape).toBe(true);
+  expect(menuRoot().hidden).toBe(true);
+  expect(actions).toEqual([]);
+  expect(document.activeElement).toBe(board);
+});
+
+it("opens the menu on the cursor cell with Shift+F10 or the ContextMenu key", () => {
+  const hint = vi.fn(() => ({ x: 8, y: 9 }));
+  const { fire, actions, input } = setup({ hint });
+  input.cursor.cell = { x: 4, y: 6 };
+  input.cursor.active = true;
+  const shiftF10 = fire("keydown", { key: "F10", code: "F10", shiftKey: true });
+  expect(shiftF10).toBe(true);
+  expect(menuRoot().hidden).toBe(false);
+  expect(document.activeElement?.textContent).toBe("Dig");
+  fire("keydown", { key: "Escape", code: "Escape", eventTarget: document.activeElement as Element });
+  expect(menuRoot().hidden).toBe(true);
+  expect(actions).toEqual([]);
+  expect(input.cursor.active).toBe(true);
+  const contextKey = fire("keydown", { key: "ContextMenu", code: "ContextMenu" });
+  expect(contextKey).toBe(true);
+  expect(menuRoot().hidden).toBe(false);
+  for (let i = 0; i < 3; i++) {
+    fire("keydown", {
+      key: "ArrowDown", code: "ArrowDown", eventTarget: document.activeElement as Element,
+    });
+  }
+  expect(document.activeElement?.textContent).toBe("Hint");
+  fire("keydown", { key: "Enter", code: "Enter", eventTarget: document.activeElement as Element });
+  expect(hint).toHaveBeenCalledWith(12);
+  expect(actions).toEqual([]);
+  expect(input.cursor.cell).toEqual({ x: 8, y: 9 });
+  expect(menuRoot().hidden).toBe(true);
+  input.cursor.cell = { x: 2, y: 2 };
+  fire("keydown", { key: "ContextMenu", code: "ContextMenu" });
+  fire("keydown", {
+    key: "Enter", code: "Enter", eventTarget: document.activeElement as Element,
+  });
+  expect(actions).toEqual([{ type: "reveal", cell: { x: 2, y: 2 }, at: 12 }]);
+});
+
+it("clamps the menu inside the viewport and flips below when there is no room above", () => {
+  expect(placeMenu({ x: 100, y: 300 }, { width: 152, height: 190 }, { width: 400, height: 400 }))
+    .toEqual({ left: 24, top: 98 });
+  expect(placeMenu({ x: 380, y: 20 }, { width: 152, height: 190 }, { width: 390, height: 700 }))
+    .toEqual({ left: 230, top: 32 });
+  expect(placeMenu({ x: 20, y: 760 }, { width: 152, height: 190 }, { width: 390, height: 700 }))
+    .toEqual({ left: 8, top: 502 });
+  expect(placeMenu({ x: 100, y: 100 }, { width: 300, height: 250 }, { width: 200, height: 200 }))
+    .toEqual({ left: 8, top: 8 });
+
+  const { fire } = setup();
+  const root = menuRoot();
+  root.getBoundingClientRect = () => ({
+    left: 0, top: 0, width: 152, height: 190, right: 152, bottom: 190, x: 0, y: 0,
+    toJSON: () => ({}),
+  }) as DOMRect;
+  const width = Object.getOwnPropertyDescriptor(window, "innerWidth");
+  const height = Object.getOwnPropertyDescriptor(window, "innerHeight");
+  Object.defineProperty(window, "innerWidth", { configurable: true, value: 390 });
+  Object.defineProperty(window, "innerHeight", { configurable: true, value: 700 });
+  try {
+    fire("pointerdown", { pointerType: "touch", clientX: 380, clientY: 20 });
+    vi.advanceTimersByTime(450);
+    expect(root.style.left).toBe("230px");
+    expect(root.style.top).toBe("32px");
+  } finally {
+    if (width) Object.defineProperty(window, "innerWidth", width);
+    if (height) Object.defineProperty(window, "innerHeight", height);
+  }
+});
+
+it("leaves desktop mouse bindings unchanged and does not open the menu", () => {
+  const { fire, actions } = setup();
+  fire("pointerdown", { pointerType: "mouse", button: 0 });
+  vi.advanceTimersByTime(600);
+  fire("pointerup", { pointerType: "mouse" });
+  expect(menuRoot().hidden).toBe(true);
+  expect(actions.map(a => a.type)).toEqual(["reveal"]);
 });

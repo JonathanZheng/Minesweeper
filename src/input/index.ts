@@ -1,6 +1,7 @@
 import type { Cell, CellView } from "../contracts/board";
 import { DEFAULT_BINDINGS, DEFAULT_KEYBOARD_TUNING } from "../contracts/input";
 import type { InputAction, InputSource, KeyBindings, ViewAction } from "../contracts/input";
+import { createActionMenu } from "./menu";
 import { attachPointers } from "./pointer";
 
 export interface InputOptions {
@@ -88,18 +89,39 @@ export function createInput(options: InputOptions): InputSource {
   let tuning = DEFAULT_KEYBOARD_TUNING;
   const held = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let menuCell: Cell | null = null;
+  let keyboardMenu = false;
+  const menu = createActionMenu({
+    document,
+    window: win,
+    board,
+    choose(choice, event) {
+      const cell = menuCell;
+      menuCell = null;
+      if (!cell) return;
+      const at = stamp(event);
+      if (choice === "hint") {
+        cursor.cell = options.hint(at) ?? cell;
+        cursor.active = keyboardMenu;
+        return;
+      }
+      cursor.cell = cell;
+      cursor.active = keyboardMenu;
+      actions.emit({ type: choice, cell, at });
+    },
+  });
 
   function blocked(event?: Event) {
     const target = event?.target as Element | undefined;
-    if (options.disabled?.() || target?.closest?.(ignored) || document.activeElement?.closest(focusBlockers)) return true;
+    if (menu.isOpen || options.disabled?.() || target?.closest?.(ignored) || document.activeElement?.closest(focusBlockers)) return true;
     // A focused HUD button receives all keyboard events. Preserve native activation.
     if (!target?.closest?.("button")) return false;
     return !(event && "code" in event) || event.code === "Space" || event.code === "Enter";
   }
 
-  function stamp(event: Event, offsetMs = 0) {
+  function stamp(event: Event) {
     const audio = now();
-    const age = performance.now() - event.timeStamp - offsetMs;
+    const age = performance.now() - event.timeStamp;
     return event.timeStamp > 0 && age > 0 ? Math.max(0, audio - age / 1000) : audio;
   }
 
@@ -129,8 +151,24 @@ export function createInput(options: InputOptions): InputSource {
     ["Home", 0], ["Digit0", 0], ["Numpad0", 0],
   ]);
   win.addEventListener("keydown", event => {
+    if (menu.isOpen) {
+      if (event.key === "Escape" || event.code === "Escape") {
+        event.preventDefault();
+        menu.close();
+      }
+      return;
+    }
     if (blocked(event) || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const { code } = event;
+    if (code === "ContextMenu" || event.key === "ContextMenu" || (code === "F10" && event.shiftKey)) {
+      event.preventDefault();
+      if (event.repeat) return;
+      cursor.active = true;
+      menuCell = cursor.cell;
+      keyboardMenu = true;
+      menu.openAt(options.cursorClient(cursor.cell));
+      return;
+    }
     if (code === "Tab" && (!cursor.active || event.shiftKey)) return;
     const key = (Object.keys(bindings) as (keyof KeyBindings)[]).find(k => bindings[k].includes(code));
     const factor = zoomKeys.get(code);
@@ -204,11 +242,22 @@ export function createInput(options: InputOptions): InputSource {
       if (kind === "hidden" || kind === "flagged") count++;
     }
     return count === view.adjacentMines;
+  }, (event) => {
+    const cell = picker(event.clientX, event.clientY);
+    if (!cell) return;
+    cursor.cell = cell;
+    cursor.active = false;
+    menuCell = cell;
+    keyboardMenu = false;
+    menu.openAt({ x: event.clientX, y: event.clientY });
   });
 
-  function reset() { resetKeys(); resetPointers(); }
+  function reset() { resetKeys(); resetPointers(); menu.close(); }
   win.addEventListener("blur", reset, { signal });
-  win.addEventListener("focusin", event => { if (blocked(event)) reset(); }, { signal });
+  win.addEventListener("focusin", event => {
+    if (menu.contains(event.target)) return;
+    if (blocked(event)) reset();
+  }, { signal });
   document.addEventListener("visibilitychange", reset, { signal });
   return {
     cursor,
@@ -220,6 +269,7 @@ export function createInput(options: InputOptions): InputSource {
     dispose() {
       controller.abort();
       reset();
+      menu.dispose();
       actions.clear();
       views.clear();
     },
