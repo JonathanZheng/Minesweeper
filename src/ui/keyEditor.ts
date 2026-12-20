@@ -1,4 +1,5 @@
 import { DEFAULT_GAME_CONFIG } from "../contracts/events";
+import { keyName } from "./labels";
 import { actions, rebind, settings, type Action } from "./settings";
 const el = (id: string) => document.getElementById(id)!;
 const labels: Record<Action, string> = {
@@ -15,9 +16,6 @@ const labels: Record<Action, string> = {
   pause: "Pause",
   restart: "Restart",
 };
-function keyName(code: string) {
-  return code.replace(/^(Key|Digit)/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
-}
 export function setupKeys() {
   const dialog = el("bindings") as HTMLDialogElement;
   const prompt = el("prompt");

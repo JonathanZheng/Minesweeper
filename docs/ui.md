@@ -10,7 +10,7 @@ Open Keys directly or choose Key bindings in Settings. Select one physical key, 
 
 Import `settings` and the `Settings` type from `src/ui/settings.ts`. Read `settings.value`, update with `settings.set({ screenShake: false })` and subscribe with `settings.subscribe(listener)`. The listener receives the current snapshot immediately and on changes. The return value unsubscribes.
 
-Master, music and effects are percentages. Animation speed (`animationSpeed`) runs from 0 to 150 percent with 100 as normal. The feel layer uses the percentage divided by 100, clamped to 0.5 through 1.5. Values below 50 percent use half speed. The preview stays on the audio beat. Screen shake follows `screenShake`. Either the system preference or the Reduce motion switch enables reduced motion, including during a run.
+Master, music and effects are percentages. Animation speed (`animationSpeed`) runs from 0 to 150 percent with 100 as normal. The feel layer uses the percentage divided by 100, clamped to 0.5 through 1.5. Values below 50 percent use half speed. The preview stays on the audio beat. Screen shake follows `screenShake`. Either the system preference or the Reduce motion switch enables reduced motion, including during a run. Reduced motion drops shake, particles, board follow animation, the track preview echo pulse, the beat tick highlight and large flashes. Hit feedback still shows the exploded tile glyph and the feedback text.
 
 Start and Settings share the saved board difficulty. Relaxed (12% mines), Standard (18%, default) and Tricky (24%) affect the next new run independently of beat mode. See [board difficulty](engine.md#board-difficulty) for the deduction comparison.
 
@@ -24,4 +24,6 @@ The versioned local storage key is `sweep.settings.v1`. Existing track and accen
 
 The local storage key `sweep.history.v1` holds the 50 most recent completed runs, numbered in play order, plus best scores, most cells opened and longest combo across all completed runs. Ties preserve the first record. Clear history asks for confirmation before resetting both lists and the totals. If storage is blocked, scores remain available in memory until reload.
 
-The HUD sits above the board. Its four segments follow the audio beat. The hint label shows the point cost or indicates that the current hint is free to revisit. A polite live region reports changed scores and remaining lives at most once per audio second during play. Game over announces the final score immediately.
+The HUD sits above the board. Its four segments follow the audio beat, and the active segment is taller as well as brighter so colour is not the only cue. Digits are painted as glyphs with at least 4.5 to 1 contrast against the open tile on every theme. The hint label shows the point cost or indicates that the current hint is free to revisit. Lives, score and combo carry accessible labels. A polite live region reports changed scores, remaining lives and the current combo at most once per audio second during play. Game over announces the final score immediately and labels the final score in the results dialog as the score. Values in the results and history dialogs are grouped under labelled headings.
+
+[Keyboard HUD](screenshots/accessibility-hud.png) · [Game over results](screenshots/accessibility-game-over.png)

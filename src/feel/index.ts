@@ -79,7 +79,7 @@ export class Feel implements FeelLayer {
 
   flash(color: string, durationMs: number) {
     const at = this.now();
-    if (this.paused || at - this.lastFlash < 1 / 3 || durationMs <= 0) return;
+    if (this.paused || this.options.reducedMotion || at - this.lastFlash <= 1 / 3 || durationMs <= 0) return;
     this.flashAt = this.lastFlash = at;
     this.color = color;
     this.duration = durationMs;

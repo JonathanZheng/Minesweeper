@@ -23,7 +23,7 @@ Call `createInput` from `src/input` with the board element, audio `now`, world `
 * `cursorClient(cell)` projects a cell centre to client pixels. Supply the inverse via `setCellPicker((x, y) => renderer.pickCell(x, y))`.
 * `disabled()` can block play behind menus. Fields, dialogs and settings marked with `data-settings` or `id="settings"` block input on focus. Dispose the source when unmounting.
 
-Move to activate the keyboard cursor. Only then does Tab jump to the frontier. Shift+Tab always navigates focus. Escape pauses and deactivates the cursor so the game can focus the pause dialog and Tab can navigate its controls. Space and Enter activate a focused HUD button.
+Move to activate the keyboard cursor. Only then does Tab jump to the frontier. Shift+Tab always navigates focus. Escape pauses and deactivates the cursor so the game can focus the pause dialog and Tab can navigate its controls. Space and Enter activate a focused HUD button. The board carries a descriptive label and keyboard instructions for screen readers built from the current key bindings, so rebinding updates the spoken instructions, and the start, pause, settings and game over screens are reachable and operable with Tab, arrow keys, Space, Enter and Escape alone.
 
 Read `cursor` each frame to update the renderer and follow the active keyboard cell. The first step is immediate. A shared timer samples held directions after 140 ms and every 28 ms thereafter. Native repeats are ignored. Changing bindings or tuning clears held keys.
 

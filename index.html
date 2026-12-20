@@ -190,7 +190,7 @@
                 ><span>Screen shake</span> <input type="checkbox" role="switch" name="screenShake" checked
               /></label>
               <label class="row"
-                ><span>Reduce motion<small>Stop shake and beat pulses.</small></span>
+                ><span>Reduce motion<small>Stop shake, beat pulses and flashes.</small></span>
                 <input type="checkbox" role="switch" name="reducedMotion"
               /></label>
             </section>
@@ -308,22 +308,32 @@
       <button autofocus id="cancel-clear">Cancel</button><button id="erase">Clear history</button>
     </dialog>
     <div id="announce" aria-live="polite" aria-atomic="true"></div>
-    <section id="run" hidden>
+    <section id="run" hidden aria-label="Game">
+      <p id="board-help" class="sr-only">
+        Use the configured move keys to move, Space or Enter to reveal, F, E or Q to flag, C or R
+        to chord, Tab for the next safe cell, H for a hint, and Escape or P to pause.
+      </p>
       <header id="status">
         <button class="round" id="pause" aria-label="Pause" title="Pause">
           <svg class="icon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></svg>
         </button>
         <div id="health" role="img"></div>
         <div>
-          <strong id="score"></strong>
+          <strong id="score" role="group" aria-label="Score 0"></strong>
           <div id="ticks" role="img"><i></i><i></i><i></i><i></i></div>
         </div>
-        <div id="chain"></div>
+        <div id="chain" role="group" aria-label="Score multiplier 1, 0 combo"></div>
         <div id="details">
           <span id="difficulty"></span><span id="hint-cost"></span><small id="feedback"></small>
         </div>
       </header>
-      <div id="board" tabindex="-1"><div id="line" hidden></div></div>
+      <div
+        id="board"
+        tabindex="-1"
+        role="application"
+        aria-label="Minesweeper board"
+        aria-describedby="board-help"
+      ><div id="line" hidden></div></div>
     </section>
     <div id="overlay" hidden>
       <section role="dialog" aria-modal="true" aria-labelledby="heading" aria-describedby="summary">
@@ -331,7 +341,7 @@
         <p id="summary"></p>
         <div id="result" hidden>
           <p id="final-track"></p>
-          <strong id="final-score"></strong>
+          <strong id="final-score" role="group"></strong>
           <div id="record">New personal best</div>
           <dl id="stats"></dl>
         </div>
