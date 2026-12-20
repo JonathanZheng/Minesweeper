@@ -8,8 +8,8 @@ type HintSettings = {
 
 export function tapHintText(touchDefault: Settings["touchDefault"]) {
   return touchDefault === "flag"
-    ? "Tap to flag, long press to dig"
-    : "Tap to dig, long press to flag";
+    ? "Tap to flag, hold for more actions"
+    : "Tap to dig, hold for more actions";
 }
 
 export function setupTapHint(root: HTMLElement, store: HintSettings = settings) {
