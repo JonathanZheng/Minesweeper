@@ -120,3 +120,63 @@ export function provablySafe(world: World, target: Cell): boolean {
 
   return !exists();
 }
+
+/** Classify the hint by the weakest sufficient rule and count distinct safe choices. */
+export function assessMove(world: World, clues: Iterable<Cell>) {
+  const equations: Equation[] = [];
+  const cells = new Map<string, Cell>();
+  for (const clue of clues) {
+    const view = world.view(clue);
+    if (view.kind !== "revealed") continue;
+    const equation: Equation = { variables: [], count: view.adjacentMines };
+    for (const cell of around(clue)) {
+      const state = world.view(cell).kind;
+      if (state === "exploded") equation.count--;
+      if (state === "hidden" || state === "flagged") {
+        equation.variables.push(key(cell));
+        cells.set(key(cell), cell);
+      }
+    }
+    if (equation.variables.length) equations.push(equation);
+  }
+  const assigned = new Map<string, number>();
+  function force(variables: string[], count: number) {
+    if (count !== 0 && count !== variables.length) return;
+    for (const id of variables) assigned.set(id, count === 0 ? 0 : 1);
+  }
+  function propagate(subsets: boolean) {
+    let previous;
+    do {
+      previous = assigned.size;
+      const reduced: Equation[] = [];
+      for (const equation of equations) {
+        let count = equation.count;
+        const variables = equation.variables.filter(id => {
+          count -= assigned.get(id) ?? 0;
+          return !assigned.has(id);
+        });
+        if (!variables.length) continue;
+        force(variables, count);
+        reduced.push({ variables, count });
+      }
+      if (!subsets || previous !== assigned.size) continue;
+      for (const a of reduced) for (const b of reduced) {
+        if (a.variables.length >= b.variables.length || !a.variables.every(id => b.variables.includes(id))) continue;
+        force(b.variables.filter(id => !a.variables.includes(id)), b.count - a.count);
+      }
+    } while (previous !== assigned.size);
+  }
+  const hint = key(world.nextSafeMove());
+  propagate(false);
+  const single = assigned.get(hint) === 0;
+  if (assigned.size < cells.size) propagate(true);
+  const depth = single ? "single" : assigned.get(hint) === 0 ? "subset" : "enumeration";
+  let choices = 0;
+  for (const [id, cell] of cells) {
+    const safe = assigned.has(id) ? assigned.get(id) === 0 : provablySafe(world, cell);
+    if (safe) choices++;
+    else if (id === hint) throw new Error("Unproved hint");
+  }
+  if (!cells.has(hint)) throw new Error("Hint outside frontier");
+  return { depth, choices } as const;
+}

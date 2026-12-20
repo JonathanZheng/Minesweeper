@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { Cell, World } from "../../src/contracts/board";
+import type { BoardDifficulty, Cell, World } from "../../src/contracts/board";
 import { createWorld, inspectMineForTest } from "../../src/engine";
 import { around } from "./verify";
 
@@ -55,8 +55,8 @@ function play(world: World, samples?: Samples): void {
   world.drainDirty();
 }
 
-function measure(density: number): Measurements {
-  const world = createWorld({ seed: 9182, density });
+function measure(difficulty: BoardDifficulty): Measurements {
+  const world = createWorld({ seed: 9182, density: 0.18, difficulty });
   for (let i = 0; i < WARMUP_REVEALS; i++) {
     if (world.reveal(world.nextSafeMove()).type !== "safe") throw new Error("Invalid warmup hint");
     world.drainDirty();
@@ -72,11 +72,11 @@ function withinBudgets(result: Measurements): boolean {
   return result.reveal < 4 && result.chord < 4 && result.nextSafeMove < 2;
 }
 
-it.each([0.12, 0.18, 0.24])("keeps reveal, chord and hints within their p99 budgets after 5000 reveals at density %s", density => {
-  let result = measure(density);
-  for (let retry = 0; retry < RETRIES && !withinBudgets(result); retry++) result = measure(density);
+it.each(["relaxed", "standard", "tricky"] as const)("keeps reveal, chord and hints within their p99 budgets after 5000 reveals on %s", difficulty => {
+  let result = measure(difficulty);
+  for (let retry = 0; retry < RETRIES && !withinBudgets(result); retry++) result = measure(difficulty);
 
-  console.log(`Performance p99 at density ${density} (ms): reveal ${result.reveal.toFixed(3)}, ` +
+  console.log(`Performance p99 on ${difficulty} (ms): reveal ${result.reveal.toFixed(3)}, ` +
     `chord ${result.chord.toFixed(3)}, nextSafeMove ${result.nextSafeMove.toFixed(3)}`);
   expect(result.reveal).toBeLessThan(4);
   expect(result.chord).toBeLessThan(4);
