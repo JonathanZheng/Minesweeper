@@ -33,15 +33,15 @@ function memory() {
 }
 
 it("maps the touch default to the tap hint wording", () => {
-  expect(tapHintText("reveal")).toBe("Tap to dig, long press to flag");
-  expect(tapHintText("flag")).toBe("Tap to flag, long press to dig");
+  expect(tapHintText("reveal")).toBe("Tap to dig, hold for more actions");
+  expect(tapHintText("flag")).toBe("Tap to flag, hold for more actions");
 });
 
 it("renders a focusable pill above the board until the hint has been seen", () => {
   const { root, text, button } = render();
   const board = document.getElementById("board")!;
   expect(root.hidden).toBe(false);
-  expect(text.textContent).toBe("Tap to dig, long press to flag");
+  expect(text.textContent).toBe("Tap to dig, hold for more actions");
   expect(root.parentElement).toBe(board.parentElement);
   expect(root.compareDocumentPosition(board) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(button.getAttribute("aria-label")).toBe("Dismiss tap hint");
@@ -52,9 +52,9 @@ it("renders a focusable pill above the board until the hint has been seen", () =
 it("follows touch default changes while the pill is visible", () => {
   const { text, store } = render();
   store.set({ touchDefault: "flag" });
-  expect(text.textContent).toBe("Tap to flag, long press to dig");
+  expect(text.textContent).toBe("Tap to flag, hold for more actions");
   store.set({ touchDefault: "reveal" });
-  expect(text.textContent).toBe("Tap to dig, long press to flag");
+  expect(text.textContent).toBe("Tap to dig, hold for more actions");
 });
 
 it("dismisses on its button and remembers the hint as seen", () => {
