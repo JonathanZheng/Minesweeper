@@ -57,3 +57,16 @@ it.each(["{", '{"recent":[{}],"bests":[],"mostCells":0,"bestCombo":0}'])(
     expect(history.value.recent).toHaveLength(1);
   },
 );
+
+it("keeps one Daily best per UTC date independent of regular records", () => {
+  let raw = "";
+  const open = () => createHistory(() => ({ getItem: () => raw, setItem: (_, v) => { raw = v; } }));
+  const history = open();
+  const daily = { ...run, dailyDate: "2025-12-31" };
+  history.record(run);
+  expect(history.record(daily)).toBe(true);
+  expect(history.record({ ...daily, mode: "hard", score: 100 })).toBe(false);
+  expect(history.record({ ...daily, track: "Bedrock", score: 300 })).toBe(true);
+  history.record({ ...daily, dailyDate: run.date });
+  expect(open().value.bests.map((b) => b.number)).toEqual([5, 4, 1]);
+});

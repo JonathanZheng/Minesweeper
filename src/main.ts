@@ -1,3 +1,4 @@
+import { dailyRun } from "./game/daily";
 import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
 import { createAudioEngine, TRACKS } from "./audio";
@@ -164,12 +165,15 @@ function menu() {
   dispose();
   el("run").hidden = el("overlay").hidden = true;
   el("brand").hidden = el("links").hidden = el("menu").hidden = false;
-  el("menu").insertBefore(el("modes"), el("start"));
-  el("menu").insertBefore(el("mode"), el("start"));
+  el("menu").insertBefore(el("modes"), el("run-options"));
+  el("menu").insertBefore(el("mode"), el("run-options"));
   el("start").focus();
 }
-async function start() {
+let daily = false;
+async function start(isDaily = false) {
   if (busy) return;
+  daily = isDaily;
+  const challenge = daily ? dailyRun(new Date()) : undefined;
   busy = true;
   el("error").textContent = "";
   try {
@@ -182,7 +186,7 @@ async function start() {
     const config = {
       ...DEFAULT_GAME_CONFIG,
       beatMode: mode,
-      seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
+      seed: challenge?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0]!,
       reducedMotion: feelOptions(settings.value, motion.matches).reducedMotion,
     };
     const world = createWorld({ ...config, difficulty: settings.value.difficulty });
@@ -217,6 +221,7 @@ async function start() {
         track: tracks.track.name,
         mode: run.state.mode,
         difficulty,
+        dailyDate: challenge?.dailyDate,
         score: e.score,
         cells: e.cellsRevealed,
         combo: e.bestCombo,
@@ -271,7 +276,7 @@ async function start() {
       else view.zoomAt(a.anchorClientX, a.anchorClientY, 1);
     });
     input.onAction((a) => {
-      if (a.type === "restart") return void start();
+      if (a.type === "restart") return void start(daily);
       if (a.type === "reveal") tapHint.dismiss();
       run.act(a);
       update();
@@ -307,8 +312,10 @@ async function resume() {
     busy = false;
   }
 }
-el("start").onclick = el("restart").onclick = start;
-el("continue").onclick = () => (game?.state.phase === "paused" ? resume() : start());
+el("start").onclick = () => start();
+el("daily").onclick = () => start(true);
+el("restart").onclick = () => start(daily);
+el("continue").onclick = () => (game?.state.phase === "paused" ? resume() : start(daily));
 el("home").onclick = () => {
   if (!busy) menu();
 };
@@ -327,7 +334,7 @@ window.addEventListener(
     }
     if (restart.includes(e.code)) {
       e.preventDefault();
-      void start();
+      void start(daily);
     }
   },
   true,

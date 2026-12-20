@@ -4,6 +4,7 @@ import { beatModeLabels } from "./labels";
 
 export interface Run {
   date: string;
+  dailyDate?: string;
   track: string;
   mode: BeatMode;
   difficulty?: Settings["difficulty"];
@@ -31,6 +32,8 @@ function valid(run: Entry) {
     run &&
     typeof run.date === "string" &&
     Number.isFinite(Date.parse(run.date)) &&
+    (run.dailyDate === undefined ||
+      (typeof run.dailyDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(run.dailyDate))) &&
     typeof run.track === "string" &&
     run.track.length > 0 &&
     typeof run.mode === "string" &&
@@ -81,7 +84,11 @@ export function createHistory(storage = (): Pick<Storage, "getItem" | "setItem">
       data.recent = [entry, ...data.recent.slice(0, 49)];
       data.mostCells = Math.max(data.mostCells, run.cells);
       data.bestCombo = Math.max(data.bestCombo, run.combo);
-      const best = data.bests.find((b) => b.track === run.track && b.mode === run.mode);
+      const best = data.bests.find((b) =>
+        run.dailyDate
+          ? b.dailyDate === run.dailyDate
+          : !b.dailyDate && b.track === run.track && b.mode === run.mode,
+      );
       const improved = !best || run.score > best.score;
       if (improved) data.bests = [entry, ...data.bests.filter((b) => b !== best)];
       save();

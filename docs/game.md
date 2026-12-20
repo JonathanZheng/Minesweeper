@@ -49,3 +49,11 @@ To add a bonus, append a row to the specials array in src/game/scoring.ts with n
 Losing the final life records one result. A restart or return to the menu abandons the current run. Play again starts a fresh board with the selected track and mode. The results show a new personal best for the first score or a strict improvement on that track in the finishing beat mode.
 
 History saves the completion date, track name, finishing beat mode, starting board difficulty, score, cells opened, longest combo, total perfect moves and elapsed whole seconds on the audio clock. Perfect moves count across broken streaks. Easy moves and chords that hit mines do not count as perfect.
+
+### Daily runs
+
+Daily run captures the UTC date before loading audio. The pure dailyRun helper converts
+that date to a numeric YYYYMMDD seed. The world uses the saved difficulty, so players
+should choose the same difficulty to compare boards. Restart and replay keep Daily
+selected and sample the date again. A run crossing midnight scores against its start date.
+New run always draws a random seed.

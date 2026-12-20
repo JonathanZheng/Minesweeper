@@ -43,3 +43,11 @@ A touch long press opens the cell menu near the press point, clamped to the view
 Settings offers Warm (default), Paper and High contrast. Each changes the full interface and board palette. Both palette buttons keep the same five accent choices, with darker shades on Paper and brighter ones on High contrast. The theme and accent persist independently in sweep.settings.v1. Missing or unknown themes use Warm.
 
 Keep the gameTheme colours in src/ui/tokens.ts aligned with the root variables in src/ui/tokens.css. The accessibility tests check normal text and all eight digits at 4.5 to 1 or higher.
+
+### Daily run
+
+Choose Daily run beside New run with the pointer or keyboard. Results and Run history
+label these attempts Daily. History shows the UTC start date and keeps the highest
+score per date across tracks, modes and difficulties in Personal bests. Ties keep
+the first entry. Regular track and mode records stay separate. Clearing local history
+also removes Daily records. No scores leave the device.
