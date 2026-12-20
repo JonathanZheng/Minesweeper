@@ -115,11 +115,15 @@ export function attachPointers(
     else click(contact.start.button === 2 ? "flag" : "reveal", cell, at);
   }, { signal });
 
-  for (const type of ["pointercancel", "lostpointercapture"] as const) {
-    board.addEventListener(type, event => {
-      if (contacts.has(event.pointerId)) release(event.pointerId);
-    }, { signal });
-  }
+  board.addEventListener("pointercancel", event => {
+    if (contacts.has(event.pointerId)) release(event.pointerId);
+  }, { signal });
+  // The browser can drop capture mid-press (focus changes, re-layout). Keep the
+  // press alive and take capture back so the release still completes the click.
+  board.addEventListener("lostpointercapture", event => {
+    if (!contacts.has(event.pointerId)) return;
+    try { board.setPointerCapture(event.pointerId); } catch { /* pointer already gone */ }
+  }, { signal });
   board.addEventListener("wheel", event => {
     if (blocked(event)) return;
     event.preventDefault();

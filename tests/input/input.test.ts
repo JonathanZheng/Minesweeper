@@ -521,7 +521,7 @@ function playingBoard() {
     board.focus(); // Default mouse focus happens after pointerdown.
     fire("pointerup", { clientX, clientY, button });
   }
-  return { click, actions, world, input };
+  return { click, actions, world, input, board, fire };
 }
 
 it.each(["board", "field"])("flags then chords immediately from %s focus", focus => {
@@ -569,5 +569,14 @@ it("accepts plain flag and reveal on the first press leaving a field", () => {
   expect(world.view({ x: -4, y: 0 }).kind).toBe("flagged");
   field.focus();
   click(-4, 2);
+  expect(world.view({ x: -4, y: 2 }).kind).toBe("revealed");
+});
+
+it("completes a click when the browser drops pointer capture mid-press", () => {
+  const { board, fire, world } = playingBoard();
+  fire("pointerdown", { clientX: -4, clientY: 2, button: 0, buttons: 1 });
+  board.releasePointerCapture(1);
+  fire("lostpointercapture", {});
+  fire("pointerup", { clientX: -4, clientY: 2, button: 0 });
   expect(world.view({ x: -4, y: 2 }).kind).toBe("revealed");
 });
