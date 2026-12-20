@@ -49,3 +49,5 @@ An infinite Minesweeper web game with music. Every move is graded against the be
 - OpenCode with deepseek/deepseek-flash is only for easy tasks.
 - GitHub Copilot coding agent is unavailable on the Free plan.
 - Create the worktree with `orca worktree create --branch <type>/<name>` and start the worker inside it.
+- Run `npm ci` in a new worktree before starting work.
+- After the PR merges, remove the worktree and keep the branch.
