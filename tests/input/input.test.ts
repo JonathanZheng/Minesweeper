@@ -140,12 +140,30 @@ it("distinguishes clicks, button combinations, context menus and drag", () => {
   fire("pointermove", { buttons: 3 });
   fire("pointerup");
   fire("pointerdown");
-  fire("pointermove", { clientX: 16 });
-  fire("pointerup", { clientX: 16 });
+  fire("pointermove", { clientX: 26 });
+  fire("pointerup", { clientX: 26 });
   expect(fire("contextmenu")).toBe(true);
   expect(actions.map(a => a.type)).toEqual(["reveal", "flag", "chord", "chord"]);
-  expect(views).toEqual([{ type: "pan", dxPx: 6, dyPx: 0, at: 12 }]);
+  expect(views).toEqual([{ type: "pan", dxPx: 16, dyPx: 0, at: 12 }]);
   expect(menuRoot().hidden).toBe(true);
+});
+
+it.each([
+  { ms: 100, dx: 9, clicks: true },
+  { ms: 100, dx: 20, clicks: false },
+  { ms: 400, dx: 2, clicks: true },
+  { ms: 400, dx: 9, clicks: false },
+  { ms: 300, dx: 14, clicks: true },
+])("handles a $ms ms mouse press moving $dx px", ({ ms, dx, clicks }) => {
+  const { fire, actions, views } = setup();
+  fire("pointerdown", { timestamp: 100 });
+  fire("pointermove", { timestamp: 150, clientX: 10 + Math.min(dx, 9) });
+  expect(views).toEqual([]);
+  fire("pointermove", { timestamp: 175, clientX: 10 + dx });
+  if (dx > 14) expect(views).toHaveLength(1);
+  fire("pointerup", { timestamp: 100 + ms, clientX: 10 + dx });
+  expect(actions).toEqual(clicks ? [expect.objectContaining({ type: "reveal", cell: { x: 10, y: 5 } })] : []);
+  expect(views).toEqual(clicks ? [] : [expect.objectContaining({ type: "pan", dxPx: dx, dyPx: 0 })]);
 });
 
 it("opens the menu on touch hold, cancels on drag and chords a satisfied number on tap", () => {
@@ -518,9 +536,9 @@ it("clamps the menu inside the viewport and flips below when there is no room ab
 
 it("leaves desktop mouse bindings unchanged and does not open the menu", () => {
   const { fire, actions } = setup();
-  fire("pointerdown", { pointerType: "mouse", button: 0 });
+  fire("pointerdown", { timestamp: 100 });
   vi.advanceTimersByTime(600);
-  fire("pointerup", { pointerType: "mouse" });
+  fire("pointerup", { timestamp: 700 });
   expect(menuRoot().hidden).toBe(true);
   expect(actions.map(a => a.type)).toEqual(["reveal"]);
 });

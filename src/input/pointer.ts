@@ -3,6 +3,9 @@ import type { Cell } from "../contracts/board";
 import type { ViewAction } from "../contracts/input";
 import type { InputOptions } from "./index";
 
+// Allow short mouse clicks to drift without nudging the camera.
+const CLICK_MAX_MS = 300;
+const CLICK_SLOP_PX = 14;
 const holdMs = 450;
 
 type Click = "reveal" | "flag" | "chord" | "easyFlag";
@@ -84,7 +87,12 @@ export function attachPointers(
       }
       return;
     }
-    if (contact.consumed || (!contact.dragged && distance(contact.start, event) <= 5)) return;
+    if (contact.consumed) return;
+    if (!contact.dragged) {
+      const mouse = contact.start.pointerType === "mouse" && !contact.panOnly;
+      const shortClick = mouse && event.timeStamp - contact.start.timeStamp <= CLICK_MAX_MS;
+      if (distance(contact.start, event) <= (shortClick ? CLICK_SLOP_PX : 5)) return;
+    }
     contact.dragged = true;
     clearTimeout(holdTimer);
     const dxPx = event.clientX - contact.last.clientX;
@@ -110,15 +118,18 @@ export function attachPointers(
     const at = stamp(event);
     if (contacts.size === 1) update(event, contact, at);
     release(event.pointerId);
+    const metrics = tracing
+      ? `ms=${Math.round(event.timeStamp - contact.start.timeStamp)} dist=${distance(contact.start, event).toFixed(1)}`
+      : "";
     if (contact.panOnly || contact.dragged || contact.consumed) {
-      if (tracing) trace("up swallowed", `dragged=${contact.dragged} panOnly=${contact.panOnly} consumed=${contact.consumed}`);
+      if (tracing) trace("up swallowed", `dragged=${contact.dragged} ${metrics} panOnly=${contact.panOnly} consumed=${contact.consumed}`);
       return;
     }
     const touch = event.pointerType === "touch";
     // Camera follow and shake can move the canvas during a stationary press.
     const cell = event.pointerType === "mouse" ? contact.cell : pick(event);
     if (!cell) return trace("up no cell");
-    if (tracing) trace("up click", `cell=${cell.x},${cell.y}`);
+    if (tracing) trace("up click", `cell=${cell.x},${cell.y} ${metrics}`);
     const primary = contact.start.button === 0;
     if (contact.chord || (options.easyDig !== false && primary && satisfied(cell))) click("chord", cell, at);
     else if (options.easyFlag !== false && primary && flaggable(cell)) click("easyFlag", cell, at);
