@@ -5,6 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Infinite Minesweeper | Sweep</title>
     <link rel="icon" href="data:," />
+    <script>
+      // Mirror src/ui/settings.ts before the stylesheets load.
+      try {
+        const raw = localStorage.getItem("sweep.settings.v1");
+        const saved = raw ? JSON.parse(raw) : { accent: localStorage.getItem("accent") };
+        const root = document.documentElement;
+        if (["warm", "paper", "contrast"].includes(saved?.theme)) root.dataset.theme = saved.theme;
+        if (["ochre", "sage", "clay", "dustyBlue", "bone"].includes(saved?.accent)) {
+          root.dataset.accent = saved.accent;
+        }
+      } catch {
+        // Keep Warm and Ochre when storage is unavailable or malformed.
+      }
+    </script>
     <link rel="stylesheet" href="/src/ui/tokens.css" />
     <link rel="stylesheet" href="/src/ui/base.css" />
     <link rel="stylesheet" href="/src/game/game.css" />
