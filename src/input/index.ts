@@ -1,3 +1,4 @@
+import { trace, tracing } from "../trace";
 import type { Cell, CellView } from "../contracts/board";
 import { DEFAULT_BINDINGS, DEFAULT_KEYBOARD_TUNING } from "../contracts/input";
 import type { InputAction, InputSource, KeyBindings, ViewAction } from "../contracts/input";
@@ -83,6 +84,7 @@ export function createInput(options: InputOptions): InputSource {
   const { signal } = controller;
   const cursor = { cell: { x: 0, y: 0 }, active: false };
   const actions = channel<InputAction>();
+  if (tracing) actions.subscribe(action => trace("emit", "cell" in action ? `${action.type} cell=${action.cell.x},${action.cell.y}` : action.type));
   const views = channel<ViewAction>();
   let picker: Parameters<InputSource["setCellPicker"]>[0] = () => null;
   let bindings = DEFAULT_BINDINGS;
@@ -111,19 +113,27 @@ export function createInput(options: InputOptions): InputSource {
     },
   });
 
+  function blockedBy(reason: string, event?: Event) {
+    if (tracing) trace("blocked", `${event?.type ?? "held input"} reason=${reason}`);
+    return true;
+  }
+
   function blocked(event?: Event) {
     const target = event?.target as Element | undefined;
-    if (menu.isOpen || options.disabled?.() || target?.closest?.(ignored)) return true;
+    if (menu.isOpen) return blockedBy("menu open", event);
+    if (options.disabled?.()) return blockedBy("input disabled", event);
+    if (target?.closest?.(ignored)) return blockedBy("ignored target", event);
     const active = document.activeElement;
     if (active?.closest(focusBlockers)) {
       // Native mouse focus transfers after pointerdown. Keep modal controls protected.
       if (event?.type !== "pointerdown" || !("pointerType" in event) || event.pointerType !== "mouse" ||
-          active.closest('dialog,[role=dialog],[data-settings],#settings')) return true;
+          active.closest('dialog,[role=dialog],[data-settings],#settings')) return blockedBy("focused control", event);
       board.focus({ preventScroll: true });
     }
     // A focused HUD button receives all keyboard events. Preserve native activation.
     if (!target?.closest?.("button")) return false;
-    return !(event && "code" in event) || event.code === "Space" || event.code === "Enter";
+    if (event && "code" in event && event.code !== "Space" && event.code !== "Enter") return false;
+    return blockedBy("button", event);
   }
 
   function stamp(event: Event) {
