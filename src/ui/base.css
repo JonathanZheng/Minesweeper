@@ -274,7 +274,9 @@ tbody tr { height: 58px; border-block: 1px solid var(--cover) }
 tbody td:first-child,tbody td:nth-child(3) { color: var(--sub); font-size: 14px }
 tbody tr.best > * { color: var(--accent); font-weight: 600 }
 tr:hover td,tr:hover th { background: var(--surface) }
-td:nth-child(4),th:nth-child(4) { text-align: right }
+td:nth-child(4),th:nth-child(4),td:nth-child(5),th:nth-child(5) { text-align: right }
+td:nth-child(5),th:nth-child(5) { padding-left: 24px; white-space: nowrap }
+tbody tr:not(.best) td:nth-child(5) { color: var(--sub) }
 td:last-child { width: 42px }
 td .icon { width: 19px; margin-left: auto }
 .history .primary { margin-top: 36px; background: transparent; color: var(--accent); border: 1px solid var(--accent) }
