@@ -18,26 +18,19 @@
           <path stroke-width="3" d="M3 15V9m6 11V4m6 13V7m6 7v-4" /></svg
         >Sweep</span
       >
-      <button
-        class="round palette-toggle"
-        popovertarget="palette"
-        aria-label="Choose accent colour"
-        title="Choose accent colour"
-      >
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="currentColor"
-            stroke="none"
-            fill-rule="evenodd"
-            d="M12 2C6.2 2 2 6.2 2 12s4.5 10 10 10c2.5 0 3.3-1.5 2.5-3.5-.8-2 .1-3.5 2.5-3.5h1c2.6 0 4-1.6 4-4C22 6 17.3 2 12 2ZM8 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm6-2a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Zm5 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0ZM8 14a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z"
-          />
-        </svg>
-      </button>
-      <div popover="auto" id="palette" role="group" aria-labelledby="palette-title">
-        <div class="palette-label">
-          <strong id="palette-title">Accent colour</strong><span id="colour-name">Ochre</span>
-        </div>
-        <div class="palette">
+      <div class="palette" data-palette>
+        <button
+          class="palette-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="brand-swatches"
+        >
+          <span class="sr-only">Accent colour: </span><span data-accent-name>Ochre</span>
+          <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+        <div class="palette-swatches" id="brand-swatches" role="group" aria-label="Accent colour" hidden>
           <button
             data-colour="ochre"
             title="Ochre"
@@ -119,7 +112,6 @@
       </div>
       <span class="mode-label">Board difficulty</span>
       <div class="segments difficulty" role="group" aria-label="Board difficulty"></div>
-      <p class="help difficulty-help" aria-live="polite"></p>
       <span class="mode-label">Beat mode</span>
       <div id="modes" class="segments" role="group" aria-label="Beat mode">
         <button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button
@@ -219,7 +211,6 @@
             <section>
               <h2>Board difficulty for new runs</h2>
               <div class="segments difficulty" role="group" aria-label="Board difficulty"></div>
-              <p class="difficulty-help" aria-live="polite"></p>
             </section>
             <section>
               <h2>Appearance</h2>
@@ -233,9 +224,64 @@
                 <input type="range" name="numberScale" step="5" />
                 <output></output>
               </label>
-              <button class="row" popovertarget="palette">
-                Accent colour<span class="edit" id="accent-name"></span>
-              </button>
+              <div class="palette" data-palette>
+                <button
+                  class="row"
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls="settings-swatches"
+                >
+                  <span>Accent colour</span>
+                  <span class="edit"
+                    ><span data-accent-name>Ochre</span>
+                    <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6" /></svg
+                  ></span>
+                </button>
+                <div
+                  class="palette-swatches"
+                  id="settings-swatches"
+                  role="group"
+                  aria-label="Accent colour"
+                  hidden
+                >
+                  <button
+                    data-colour="ochre"
+                    title="Ochre"
+                    aria-label="Ochre"
+                    aria-pressed="true"
+                    style="--swatch: var(--ochre)"
+                  ></button>
+                  <button
+                    data-colour="sage"
+                    title="Sage"
+                    aria-label="Sage"
+                    aria-pressed="false"
+                    style="--swatch: var(--sage)"
+                  ></button>
+                  <button
+                    data-colour="clay"
+                    title="Clay"
+                    aria-label="Clay"
+                    aria-pressed="false"
+                    style="--swatch: var(--clay)"
+                  ></button>
+                  <button
+                    data-colour="dustyBlue"
+                    title="Dusty blue"
+                    aria-label="Dusty blue"
+                    aria-pressed="false"
+                    style="--swatch: var(--dusty-blue)"
+                  ></button>
+                  <button
+                    data-colour="bone"
+                    title="Bone"
+                    aria-label="Bone"
+                    aria-pressed="false"
+                    style="--swatch: var(--bone)"
+                  ></button>
+                </div>
+              </div>
             </section>
           </div>
         </div>

@@ -18,11 +18,11 @@ function accessibleName(element: Element) {
 it("labels the start screen controls with no positive tabindex and a reachable order", () => {
   const visible = Array.from(
     doc.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea, [tabindex]"),
-  ).filter((element) => !element.closest("dialog, #palette, #overlay, #run, [hidden]"));
+  ).filter((element) => !element.closest("dialog, .palette-swatches, #overlay, #run, [hidden]"));
   expect(
     visible.map((element) => element.getAttribute("aria-label") ?? element.textContent?.replace(/\s+/g, " ").trim()),
   ).toEqual([
-    "Choose accent colour",
+    "Accent colour: Ochre",
     "Previous track",
     "Preview track",
     "Next track",
@@ -64,9 +64,10 @@ it("provides dialog roles, labels and live regions for the HUD and results", () 
   expect(doc.getElementById("error")!.getAttribute("role")).toBe("alert");
   expect(doc.getElementById("prompt")!.getAttribute("role")).toBe("status");
   expect(doc.getElementById("mode")!.getAttribute("aria-live")).toBe("polite");
-  expect(doc.querySelectorAll(".difficulty-help").length).toBeGreaterThan(0);
-  for (const help of doc.querySelectorAll(".difficulty-help"))
-    expect(help.getAttribute("aria-live")).toBe("polite");
+  expect(doc.querySelectorAll(".difficulty-help").length).toBe(0);
+  expect(doc.body.textContent).not.toContain("More safe choices");
+  expect(doc.body.textContent).not.toContain("Some moves need");
+  expect(doc.body.textContent).not.toContain("% mines");
 
   expect(doc.getElementById("health")!.getAttribute("role")).toBe("img");
   expect(doc.getElementById("ticks")!.getAttribute("role")).toBe("img");
