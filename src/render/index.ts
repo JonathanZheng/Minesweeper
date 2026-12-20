@@ -1,7 +1,7 @@
 import { Application, Container, Sprite, type Texture } from "pixi.js";
 import { CHUNK_SIZE, type CellView, type Cell, type World } from "../contracts/board";
 import type { BoardRenderer, Viewport } from "../contracts/render";
-import { themes } from "../ui/tokens";
+import { warmTheme, type WarmAccent } from "../ui/tokens";
 import { BASE_SIZE, clampSize, pick, visible, zoomAt } from "./camera";
 import { Chunks } from "./chunks";
 import { makeTiles } from "./tiles";
@@ -38,6 +38,9 @@ export function createChunks(world: World, field: Container, lookup: (state: Cel
 }
 
 export function createBoardRenderer(world: World): BoardRenderer & {
+  setAccent(name: WarmAccent): void;
+  panBy(dxPx: number, dyPx: number): void;
+  zoomBy(clientX: number, clientY: number, factor: number): void;
   zoomAt(clientX: number, clientY: number, zoom: number): void;
   setHint(cell: Cell | null): void;
   setReducedMotion(value: boolean): void;
@@ -48,6 +51,7 @@ export function createBoardRenderer(world: World): BoardRenderer & {
   let started = false;
   let cleanup = () => {};
   let redraw = true;
+  let accent: WarmAccent = "ochre";
   let target: Cell | null = null;
   let reduced: boolean | undefined;
   let cursor: Cell | null = null;
@@ -66,7 +70,7 @@ export function createBoardRenderer(world: World): BoardRenderer & {
     if (started || disposed) throw new Error("Create a new renderer for each mount");
     started = true;
     const instance = new Application();
-    const theme = themes.warm;
+    const theme = warmTheme(accent);
     await Promise.all([
       instance.init({ preference: "webgl", autoStart: false, autoDensity: true,
         resolution: window.devicePixelRatio, width: parent.clientWidth, height: parent.clientHeight,
@@ -75,7 +79,8 @@ export function createBoardRenderer(world: World): BoardRenderer & {
     ]);
     if (disposed) return instance.destroy(true);
     app = instance;
-    tiles = makeTiles();
+    let paintedAccent = accent;
+    tiles = makeTiles(warmTheme(accent));
     const ring = sprite(tiles.cursor);
     const marker = sprite(tiles.hint);
     const fade = sprite(tiles.fade);
@@ -87,7 +92,40 @@ export function createBoardRenderer(world: World): BoardRenderer & {
     let previousHeight = -1;
     let frame = 0;
     let last = performance.now();
+    let lost = false;
+    let rebuild = false;
+    function onLost(event: Event) {
+      event.preventDefault();
+      lost = true;
+    }
+    function onRestored() {
+      lost = false;
+      rebuild = true;
+    }
+    instance.canvas.addEventListener("webglcontextlost", onLost);
+    instance.canvas.addEventListener("webglcontextrestored", onRestored);
+
     function draw(now: number) {
+      if (lost) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      if (rebuild || paintedAccent !== accent) {
+        if (rebuild) {
+          const old = tiles;
+          tiles = makeTiles(warmTheme(accent));
+          ring.texture = tiles.cursor;
+          fade.texture = tiles.fade;
+          old.destroy();
+          rebuild = false;
+        } else {
+          tiles.setAccent(warmTheme(accent));
+        }
+        paintedAccent = accent;
+        marker.texture = tiles.hint;
+        chunks.repaint();
+        redraw = true;
+      }
       const requestedWidth = parent.clientWidth;
       const requestedHeight = parent.clientHeight;
       const { renderer } = instance;
@@ -132,11 +170,22 @@ export function createBoardRenderer(world: World): BoardRenderer & {
     }
     cleanup = () => {
       cancelAnimationFrame(frame);
+      instance.canvas.removeEventListener("webglcontextlost", onLost);
+      instance.canvas.removeEventListener("webglcontextrestored", onRestored);
       instance.destroy(true, {children: true});
       tiles.destroy();
       app = undefined;
     };
     draw(last);
+  }
+
+  function applyZoom(x: number, y: number, zoom: number) {
+    if (!app) return;
+    const rect = app.canvas.getBoundingClientRect();
+    setViewport(zoomAt(view, {
+      x: ((x - rect.left) / rect.width - 0.5) * app.screen.width,
+      y: ((y - rect.top) / rect.height - 0.5) * app.screen.height,
+    }, zoom));
   }
 
   return {
@@ -145,14 +194,15 @@ export function createBoardRenderer(world: World): BoardRenderer & {
     pickCell(x, y) {
       return app ? pick(view, app.canvas.getBoundingClientRect(), x, y, app.screen.width, app.screen.height) : null;
     },
-    zoomAt(x, y, zoom) {
-      if (!app) return;
-      const rect = app.canvas.getBoundingClientRect();
-      setViewport(zoomAt(view, {
-        x: ((x - rect.left) / rect.width - 0.5) * app.screen.width,
-        y: ((y - rect.top) / rect.height - 0.5) * app.screen.height,
-      }, zoom));
+    setAccent(name) { accent = name; },
+    panBy(dxPx, dyPx) {
+      const { centre, cellSize } = view;
+      setViewport({ cellSize, centre: {
+        x: centre.x - dxPx / cellSize, y: centre.y - dyPx / cellSize,
+      }});
     },
+    zoomAt: applyZoom,
+    zoomBy(x, y, factor) { applyZoom(x, y, view.cellSize * factor / BASE_SIZE); },
     follow(cell) {
       if (!app) return;
       if (Math.abs(cell.x - view.centre.x) * view.cellSize >= app.screen.width * 0.32 ||

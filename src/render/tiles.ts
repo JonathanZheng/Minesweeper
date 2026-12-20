@@ -1,9 +1,8 @@
 import { Texture } from "pixi.js";
 import type { CellView } from "../contracts/board";
-import { themes } from "../ui/tokens";
+import { themes, warmTheme } from "../ui/tokens";
 
 const theme = themes.warm;
-const ink = theme.color;
 const pitch = theme.tileSize + theme.tileGap;
 const half = theme.tileSize / 2;
 
@@ -34,13 +33,28 @@ function tile(color: string, detail?: (ctx: CanvasRenderingContext2D) => void) {
   });
 }
 
-export function makeTiles() {
-  const hidden = tile(ink.cover.from);
-  const open = tile(ink.open);
+type WarmTheme = ReturnType<typeof warmTheme>;
+
+function accentTiles(ink: WarmTheme["color"]) {
   const flagged = tile(ink.flag.from, ctx => {
     ctx.fillStyle = ink.accent;
     ctx.fill(new Path2D("M-8 10V-10H-6V-9H9L5 -4L9 1H-6V10Z"));
   });
+  const hint = texture(ctx => {
+    shape(ctx, 2);
+    ctx.setLineDash([4, 3]);
+    ctx.strokeStyle = ink.safe;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+  return { flagged, hint };
+}
+
+export function makeTiles(theme: WarmTheme) {
+  const ink = theme.color;
+  let accent = accentTiles(ink);
+  const hidden = tile(ink.cover.from);
+  const open = tile(ink.open);
   const exploded = tile(ink.burst, ctx => {
     ctx.fillStyle = ink.hit;
     ctx.beginPath();
@@ -70,13 +84,6 @@ export function makeTiles() {
     ctx.lineWidth = 2;
     ctx.stroke();
   });
-  const hint = texture(ctx => {
-    shape(ctx, 2);
-    ctx.setLineDash([4, 3]);
-    ctx.strokeStyle = ink.safe;
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-  });
   const fade = texture(ctx => {
     for (let i = 0; i < 4; i++) {
       const gradient = ctx.createLinearGradient(0, -pitch / 2, 0, -pitch * 0.36);
@@ -91,17 +98,24 @@ export function makeTiles() {
     }
   });
   return {
-    cursor, hint, fade,
+    cursor, fade,
+    get hint() { return accent.hint; },
+    setAccent(next: WarmTheme) {
+      const old = accent;
+      accent = accentTiles(next.color);
+      old.flagged.destroy(true);
+      old.hint.destroy(true);
+    },
     get(view: CellView, size: number) {
       switch (view.kind) {
         case "hidden": return hidden;
-        case "flagged": return flagged;
+        case "flagged": return accent.flagged;
         case "exploded": return exploded;
         case "revealed": return (size < 14 ? overview : digits)[view.adjacentMines - 1] ?? open;
       }
     },
     destroy() {
-      for (const item of [hidden, open, flagged, exploded, ...digits, ...overview, cursor, hint, fade])
+      for (const item of [hidden, open, accent.flagged, exploded, ...digits, ...overview, cursor, accent.hint, fade])
         item.destroy(true);
     },
   };

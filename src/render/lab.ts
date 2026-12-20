@@ -1,5 +1,5 @@
 import { createWorld } from "../engine";
-import { BASE_SIZE, createBoardRenderer } from "./index";
+import { createBoardRenderer } from "./index";
 
 const world = createWorld({ seed: 1, density: 0.18 });
 const board = createBoardRenderer(world);
@@ -16,11 +16,10 @@ host.onpointerdown = e => {
 };
 host.onpointermove = e => {
   if (!drag) return;
-  const { centre, cellSize } = board.viewport;
   const dx = e.clientX - drag.x;
   const dy = e.clientY - drag.y;
   if (!drag.moved && Math.hypot(dx, dy) < 3) return;
-  board.setViewport({ cellSize, centre: { x: centre.x - dx / cellSize, y: centre.y - dy / cellSize } });
+  board.panBy(dx, dy);
   drag = { x: e.clientX, y: e.clientY, moved: true };
 };
 host.onpointerup = e => {
@@ -40,6 +39,6 @@ host.oncontextmenu = e => {
 };
 host.addEventListener("wheel", e => {
   e.preventDefault();
-  board.zoomAt(e.clientX, e.clientY, board.viewport.cellSize / BASE_SIZE * Math.exp(-e.deltaY / 500));
+  board.zoomBy(e.clientX, e.clientY, Math.exp(-e.deltaY / 500));
 }, { passive: false });
 window.addEventListener("pagehide", e => { if (!e.persisted) board.dispose(); });

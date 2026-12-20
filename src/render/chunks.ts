@@ -21,6 +21,16 @@ export class Chunks {
     for (const cell of cells) this.dirty.set(`${cell.x},${cell.y}`, cell);
   }
 
+  private paintChunk(chunk: Chunk, x: number, y: number) {
+    for (let i = 0; i < size * size; i++) {
+      chunk.paint(i, { x: x * size + i % size, y: y * size + Math.floor(i / size) });
+    }
+  }
+
+  repaint() {
+    for (const { chunk, x, y } of this.active.values()) this.paintChunk(chunk, x, y);
+  }
+
   update(bounds: Bounds) {
     this.mark(this.world.drainDirty());
     const old = this.bounds;
@@ -54,9 +64,7 @@ export class Chunks {
         const chunk = this.spare.pop() ?? this.create();
         chunk.place(x * size, y * size);
         this.active.set(key, { x, y, chunk });
-        for (let i = 0; i < size * size; i++) {
-          chunk.paint(i, { x: x * size + i % size, y: y * size + Math.floor(i / size) });
-        }
+        this.paintChunk(chunk, x, y);
       }
     }
     while (this.spare.length > Math.max(right - left, bottom - top)) this.spare.pop()!.destroy();
