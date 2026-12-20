@@ -1,3 +1,4 @@
+import { DEFAULT_GAME_CONFIG } from "../contracts/events";
 import { actions, rebind, settings, type Action } from "./settings";
 const el = (id: string) => document.getElementById(id)!;
 const labels: Record<Action, string> = {
@@ -10,7 +11,7 @@ const labels: Record<Action, string> = {
   flag: "Flag",
   chord: "Chord",
   nextFrontier: "Next frontier",
-  hint: "Hint (250 points)",
+  hint: `Hint (${DEFAULT_GAME_CONFIG.hintCost} points)`,
   pause: "Pause",
   restart: "Restart",
 };

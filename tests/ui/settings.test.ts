@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { DEFAULT_BINDINGS } from "../../src/contracts/input";
-import { createSettings, defaults, rebind, storageKey } from "../../src/ui/settings";
+import { createSettings, defaults, feelOptions, rebind, storageKey } from "../../src/ui/settings";
 
 function memory() {
   const data = new Map<string, string>();
@@ -54,4 +54,38 @@ it("persists one replacement, preserves alternatives and resets only bindings", 
   expect(restored.value.bindings.flag).toEqual(["KeyZ", "KeyE", "KeyQ"]);
   restored.resetBindings();
   expect(createSettings(storage).value).toEqual({ ...defaults, screenShake: false, touchDefault: "flag" });
+});
+
+it("converts speed percentages to the feel range and forwards shake", () => {
+  for (const [animationSpeed, expected] of [
+    [0, 0.5],
+    [50, 0.5],
+    [100, 1],
+    [125, 1.25],
+    [150, 1.5],
+    [200, 1.5],
+  ] as const) {
+    expect(feelOptions({ ...defaults, animationSpeed, screenShake: false }, false)).toEqual({
+      animationSpeed: expected,
+      shakeEnabled: false,
+      reducedMotion: false,
+    });
+  }
+});
+
+it("keeps reduced motion active when either preference requires it", () => {
+  expect(feelOptions(defaults, false).reducedMotion).toBe(false);
+  expect(feelOptions(defaults, true).reducedMotion).toBe(true);
+  const reduced = { ...defaults, reducedMotion: true };
+  expect(feelOptions(reduced, true).reducedMotion).toBe(true);
+  expect(feelOptions(reduced, false).reducedMotion).toBe(true);
+});
+
+it("defaults existing saves to standard and persists board difficulty", () => {
+  const storage = memory();
+  storage().setItem(storageKey, JSON.stringify({ music: 50 }));
+  const store = createSettings(storage);
+  expect(store.value.difficulty).toBe("standard");
+  store.set({ difficulty: "tricky" });
+  expect(createSettings(storage).value.difficulty).toBe("tricky");
 });

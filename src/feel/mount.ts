@@ -4,12 +4,13 @@ import { tokens } from "../ui/tokens";
 import { Feel } from "./index";
 
 export function mountFeel(host: HTMLElement, view: FeelView, bus: EventBus,
-  now: () => number, perfect: () => number) {
+  now: () => number, perfect: () => number,
+  motion: MediaQueryList | null = matchMedia("(prefers-reduced-motion: reduce)")) {
   const feel = new Feel(now);
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const sync = () => feel.setReducedMotion(motion.matches);
+  // A host that combines system and player preferences manages motion itself.
+  const sync = () => { if (motion) feel.setReducedMotion(motion.matches); };
   sync();
-  motion.addEventListener("change", sync);
+  motion?.addEventListener("change", sync);
   const layer = document.createElement("div");
   layer.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden";
   host.append(layer);
@@ -49,7 +50,7 @@ export function mountFeel(host: HTMLElement, view: FeelView, bus: EventBus,
   draw();
   return { feel, dispose() {
     off();
-    motion.removeEventListener("change", sync);
+    motion?.removeEventListener("change", sync);
     cancelAnimationFrame(frame);
     view.setShakeOffset(0, 0);
     layer.remove();

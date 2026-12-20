@@ -60,14 +60,10 @@ export function setupSettings(audio: AudioEngine) {
   }
   el("dig").onclick = () => settings.set({ touchDefault: "reveal" });
   el("flag").onclick = () => settings.set({ touchDefault: "flag" });
-  const media = matchMedia("(prefers-reduced-motion: reduce)");
-  const reduced = () => media.matches || settings.value.reducedMotion || settings.value.animationSpeed === 0;
-  media.onchange = () => settings.set({});
   settings.subscribe((s) => {
     audio.setMasterVolume(s.master / 100);
     audio.setMusicVolume(s.music / 100);
     audio.setSfxVolume(s.effects / 100);
-    document.documentElement.dataset.reducedMotion = String(reduced());
     document.documentElement.dataset.accent = s.accent;
     for (const button of swatches) {
       const selected = button.dataset.colour === s.accent;
@@ -77,7 +73,6 @@ export function setupSettings(audio: AudioEngine) {
     el("dig").ariaPressed = String(s.touchDefault === "reveal");
     el("flag").ariaPressed = String(s.touchDefault === "flag");
   });
-  return reduced;
 }
 
 export function setupTracks(audio: AudioEngine, tracks: readonly (TrackMeta & { key: string })[]) {

@@ -12,6 +12,7 @@ export interface Settings {
   touchDefault: "flag" | "reveal";
   accent: WarmAccent;
   track: string;
+  difficulty: "relaxed" | "standard" | "tricky";
   bindings: KeyBindings;
 }
 
@@ -26,8 +27,17 @@ export const defaults: Settings = {
   touchDefault: "reveal",
   accent: "ochre",
   track: "prism",
+  difficulty: "standard",
   bindings: DEFAULT_BINDINGS,
 };
+export function feelOptions(s: Settings, systemReduced: boolean) {
+  return {
+    shakeEnabled: s.screenShake,
+    animationSpeed: Math.max(0.5, Math.min(1.5, s.animationSpeed / 100)),
+    reducedMotion: s.reducedMotion || systemReduced,
+  };
+}
+
 export type Action = keyof KeyBindings;
 export const actions = Object.keys(DEFAULT_BINDINGS) as Action[];
 const zoom = new Set(["Equal", "Minus", "Home", "Digit0", "Numpad0", "NumpadAdd", "NumpadSubtract"]);
@@ -84,6 +94,7 @@ function read(storage: StorageAccess): Settings {
   if (data.touchDefault === "flag") result.touchDefault = "flag";
   if (typeof data.accent === "string" && Object.hasOwn(warmAccents, data.accent)) result.accent = data.accent;
   if (typeof data.track === "string") result.track = data.track;
+  if (data.difficulty === "relaxed" || data.difficulty === "tricky") result.difficulty = data.difficulty;
   if (validBindings(data.bindings)) result.bindings = data.bindings;
   return result;
 }

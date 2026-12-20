@@ -6,7 +6,7 @@ import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
 import { beatModeLabels } from "./ui/labels";
-import { settings } from "./ui/settings";
+import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 
 const el = (id: string) => document.getElementById(id)!;
@@ -34,11 +34,20 @@ for (const event of ["pointerdown", "keydown"])
     { once: true },
   );
 
-const reducedMotion = setupSettings(audio);
+setupSettings(audio);
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
+let feedback: ReturnType<typeof mountFeel> | undefined;
+function applyMotion() {
+  const options = feelOptions(settings.value, motion.matches);
+  document.documentElement.dataset.reducedMotion = String(options.reducedMotion);
+  renderer?.setReducedMotion(options.reducedMotion);
+  feedback?.feel.configure(options);
+}
+motion.addEventListener("change", applyMotion);
 const tracks = setupTracks(audio, TRACKS);
 settings.subscribe((s) => {
   renderer?.setAccent(s.accent);
-  renderer?.setReducedMotion(reducedMotion());
+  applyMotion();
   input?.setBindings(s.bindings);
 });
 function selectMode(next: BeatMode) {
@@ -115,13 +124,9 @@ clock.onBeat((tick) => {
   if (mode === "hard" && game?.state.phase === "playing") update();
 });
 clock.onSection((name) => game?.bus.emit({ type: "section", name }));
-let detachFeel: (() => void) | undefined;
-function attachFeel(run: ReturnType<typeof createGame>, view: ReturnType<typeof createBoardRenderer>) {
-  detachFeel = mountFeel(board, view, run.bus, () => clock.now(), () => run.state.chain.perfect).dispose;
-}
 function dispose() {
-  detachFeel?.();
-  detachFeel = undefined;
+  feedback?.dispose();
+  feedback = undefined;
   input?.dispose();
   renderer?.dispose();
   lastCursor = null;
@@ -151,7 +156,7 @@ async function start() {
       ...DEFAULT_GAME_CONFIG,
       beatMode: mode,
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
-      reducedMotion: reducedMotion(),
+      reducedMotion: feelOptions(settings.value, motion.matches).reducedMotion,
     };
     const world = createWorld(config);
     el("brand").hidden = el("links").hidden = el("menu").hidden = el("overlay").hidden = true;
@@ -163,7 +168,8 @@ async function start() {
     await view.mount(board);
     const run = createGame(world, clock, config);
     game = run;
-    attachFeel(run, view);
+    feedback = mountFeel(board, view, run.bus, () => clock.now(), () => run.state.chain.perfect, null);
+    applyMotion();
     run.bus.on("paused", (e) => {
       if (e.paused) audio.pause();
       update();
