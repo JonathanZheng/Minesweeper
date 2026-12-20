@@ -2,13 +2,15 @@ import { CHUNK_SIZE, type Cell, type CellView, type RevealOutcome, type World, t
   type WorldFactory } from "../contracts/board";
 import { cellKey, neighbours } from "./coordinates";
 import { readConstraints, singleCellRules, solveFrontier, type Deductions, type SolverView } from "./solver";
-import { createTerrain } from "./terrain";
+import { canCommitMines, MINE, SAFE, seededFraction, UNDECIDED } from "./terrain";
 
 const HIDDEN = 0;
 const FLAGGED = 1;
 const EXPLODED = 2;
 const REVEALED = 3;
 const CASCADE_LIMIT = 4096;
+const CASCADE_RADIUS = 8;
+const HINT_RADIUS = 12;
 const CHUNK_AREA = CHUNK_SIZE * CHUNK_SIZE;
 
 interface Chunk {
@@ -23,26 +25,29 @@ function offset({ x, y }: Cell, chunk: Chunk): number {
   return (y - chunk.y * CHUNK_SIZE) * CHUNK_SIZE + x - chunk.x * CHUNK_SIZE;
 }
 
+function distance(a: Cell, b: Cell): number {
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+}
+
 class ChunkedWorld implements World, SolverView {
   readonly config: WorldConfig;
   readonly origin = Object.freeze({ x: 0, y: 0 });
-  private readonly terrain: ReturnType<typeof createTerrain>;
   private readonly chunks = new Map<string, Chunk>();
   private lastChunk: Chunk | undefined;
   private readonly dirty = new Map<string, Cell>();
   private readonly frontier = new Map<string, Cell>();
-  private readonly pending = new Map<string, Cell>();
-  private pendingStack: Cell[] = [];
   // These are logical consequences of public clues. Evidence only grows, so
   // each proof remains valid until the corresponding cell becomes known.
   private readonly proofs = new Map<string, boolean>();
-  private readonly hiddenSafe = new Map<string, Cell>();
-  private readonly flaggedSafe = new Map<string, Cell>();
+  private readonly safeMoves = new Map<string, Cell>();
+  private committedCount = 0;
+  private committedMines = 0;
+  private hint: Cell = this.origin;
 
   constructor(config: WorldConfig) {
     this.config = Object.freeze({ ...config });
-    this.terrain = createTerrain(this.config);
-    this.reveal(this.origin);
+    this.revealCell(this.origin, this.origin, CASCADE_LIMIT, 2);
+    this.ensureMove(this.origin);
   }
 
   private chunk(cell: Cell, create: true): Chunk;
@@ -54,13 +59,7 @@ class ChunkedWorld implements World, SolverView {
     const key = cellKey({ x, y });
     let chunk = this.chunks.get(key);
     if (!chunk && create) {
-      const mines = new Uint8Array(CHUNK_AREA);
-      for (let j = 0; j < CHUNK_SIZE; j++) {
-        for (let i = 0; i < CHUNK_SIZE; i++) {
-          mines[j * CHUNK_SIZE + i] = Number(this.terrain(x * CHUNK_SIZE + i, y * CHUNK_SIZE + j));
-        }
-      }
-      chunk = { x, y, mines, states: new Uint8Array(CHUNK_AREA),
+      chunk = { x, y, mines: new Uint8Array(CHUNK_AREA), states: new Uint8Array(CHUNK_AREA),
         unknownNeighbours: new Uint8Array(CHUNK_AREA) };
       this.chunks.set(key, chunk);
     }
@@ -73,14 +72,42 @@ class ChunkedWorld implements World, SolverView {
     return chunk ? chunk.states[offset(cell, chunk)]! : HIDDEN;
   }
 
-  private mine(cell: Cell): boolean {
-    const chunk = this.chunk(cell, true);
-    return chunk.mines[offset(cell, chunk)] === 1;
+  private commitment(cell: Cell): number {
+    const chunk = this.chunk(cell, false);
+    return chunk ? chunk.mines[offset(cell, chunk)]! : UNDECIDED;
   }
 
-  inspectMineForTest(cell: Cell): boolean {
-    const chunk = this.chunk(cell, false);
-    return chunk ? chunk.mines[offset(cell, chunk)] === 1 : this.terrain(cell.x, cell.y);
+  inspectMineForTest(cell: Cell): boolean | undefined {
+    const commitment = this.commitment(cell);
+    return commitment === UNDECIDED ? undefined : commitment === MINE;
+  }
+
+  private commit(cell: Cell, mine: boolean): void {
+    const chunk = this.chunk(cell, true);
+    const index = offset(cell, chunk);
+    if (chunk.mines[index] !== UNDECIDED) return;
+    chunk.mines[index] = mine ? MINE : SAFE;
+    this.committedCount++;
+    if (mine) this.committedMines++;
+  }
+
+  private commitNeighbours(clue: Cell, adjacent: Cell[], forceSafe: boolean): { number: number; newGroup: boolean } {
+    const unknown: Cell[] = [];
+    let number = 0;
+    for (const cell of adjacent) {
+      const commitment = this.commitment(cell);
+      if (commitment === UNDECIDED) unknown.push(cell);
+      else if (commitment === MINE) number++;
+    }
+    if (!unknown.length) return { number, newGroup: false };
+    // Adjust the probability towards the configured density as forced safe
+    // openings and rejected mine groups accumulate.
+    const debt = this.config.density * this.committedCount - this.committedMines;
+    const probability = Math.max(0, Math.min(0.9, this.config.density + debt / 24));
+    const mine = !forceSafe && seededFraction(this.config.seed, clue) < probability &&
+      canCommitMines(unknown, cell => this.commitment(cell) === MINE);
+    for (const cell of unknown) this.commit(cell, mine);
+    return { number: number + (mine ? unknown.length : 0), newGroup: true };
   }
 
   revealedNumber(cell: Cell): number | undefined {
@@ -106,10 +133,7 @@ class ChunkedWorld implements World, SolverView {
     const state = this.state(cell);
     if (state >= EXPLODED) return;
     this.proofs.set(key, mine);
-    if (!mine) (state === HIDDEN ? this.hiddenSafe : this.flaggedSafe).set(key, cell);
-    for (const neighbour of neighbours(cell)) {
-      if (this.frontier.has(cellKey(neighbour))) this.addClue(neighbour);
-    }
+    if (!mine) this.safeMoves.set(key, cell);
   }
 
   private remember(result: Deductions): void {
@@ -117,30 +141,12 @@ class ChunkedWorld implements World, SolverView {
     for (const cell of result.safe) this.rememberProof(cell, false);
   }
 
-  private addClue(cell: Cell): void {
-    const key = cellKey(cell);
-    this.frontier.set(key, cell);
-    if (!this.pending.has(key)) {
-      this.pending.set(key, cell);
-      this.pendingStack.push(cell);
-    }
-  }
-
-  private takeClue(): Cell | undefined {
-    while (this.pendingStack.length) {
-      const clue = this.pendingStack.pop()!;
-      if (this.pending.delete(cellKey(clue))) return clue;
-    }
-    return undefined;
-  }
-
   private recordKnown(cell: Cell, state: number, adjacent: Cell[]): void {
     const chunk = this.chunk(cell, true);
     const index = offset(cell, chunk);
     chunk.states[index] = state;
     const key = cellKey(cell);
-    this.hiddenSafe.delete(key);
-    this.flaggedSafe.delete(key);
+    this.safeMoves.delete(key);
     this.proofs.delete(key);
     this.dirty.set(key, cell);
     let unknown = 0;
@@ -154,25 +160,26 @@ class ChunkedWorld implements World, SolverView {
       if (other.states[otherIndex]! < REVEALED) continue;
       const left = other.unknownNeighbours[otherIndex]! - 1;
       other.unknownNeighbours[otherIndex] = left;
-      if (left > 0) this.addClue(neighbour);
-      else {
-        const otherKey = cellKey(neighbour);
-        this.frontier.delete(otherKey);
-        this.pending.delete(otherKey);
-      }
+      if (left === 0) this.frontier.delete(cellKey(neighbour));
     }
     if (state >= REVEALED) {
       chunk.unknownNeighbours[index] = unknown;
-      if (unknown > 0) this.addClue(cell);
+      if (unknown > 0) this.frontier.set(key, cell);
     }
   }
 
-  private revealCell(input: Cell, limit: number): RevealOutcome {
+  private revealCell(input: Cell, action: Cell, limit: number, openingRadius = -1): RevealOutcome {
     if (this.state(input) !== HIDDEN) return { type: "noop" };
     const cell = { ...input };
-    if (this.mine(cell)) {
+    if (this.commitment(cell) === MINE) {
       this.recordKnown(cell, EXPLODED, neighbours(cell));
       return { type: "mine", cell: { ...cell } };
+    }
+    // An undecided cell has no revealed clue constraining its mine state.
+    // Start there safely, preserving all commitments made by earlier clues.
+    if (this.commitment(cell) === UNDECIDED) {
+      this.commit(cell, false);
+      openingRadius = Math.max(openingRadius, 1);
     }
     const queue = [cell];
     const opened: Cell[] = [];
@@ -180,13 +187,15 @@ class ChunkedWorld implements World, SolverView {
     for (let i = 0; i < queue.length && opened.length < limit; i++) {
       const next = queue[i]!;
       const adjacent = neighbours(next);
-      let number = 0;
-      for (const neighbour of adjacent) number += Number(this.mine(neighbour));
+      const { number, newGroup } = this.commitNeighbours(next, adjacent, distance(next, cell) <= openingRadius);
       this.recordKnown(next, REVEALED + number, adjacent);
+      // Every older commitment has a public proof. The new clue determines
+      // its previously undecided neighbours as one safe or mined group.
+      if (newGroup) this.remember(singleCellRules(readConstraints(this, [next], this.proofs)));
       opened.push({ ...next });
       if (number !== 0) continue;
       for (const neighbour of adjacent) {
-        if (this.state(neighbour) !== HIDDEN) continue;
+        if (distance(neighbour, action) > CASCADE_RADIUS || this.state(neighbour) !== HIDDEN) continue;
         const key = cellKey(neighbour);
         if (!scheduled.has(key)) {
           scheduled.add(key);
@@ -197,46 +206,44 @@ class ChunkedWorld implements World, SolverView {
     return { type: "safe", opened, cascade: opened.length > 1 };
   }
 
-  private localClues(center: Cell): Cell[] {
-    const clues: Cell[] = [];
-    for (let y = center.y - 3; y <= center.y + 3; y++) {
-      for (let x = center.x - 3; x <= center.x + 3; x++) {
-        const clue = { x, y };
-        if (this.frontier.has(cellKey(clue))) clues.push(clue);
+  private nearestLocal(center: Cell): Cell | undefined {
+    for (let radius = 1; radius <= HINT_RADIUS; radius++) {
+      for (let dy = -radius; dy <= radius; dy++) {
+        for (let dx = -radius; dx <= radius; dx++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
+          const cell = this.safeMoves.get(cellKey({ x: center.x + dx, y: center.y + dy }));
+          if (cell) return cell;
+        }
       }
     }
-    return clues;
+    return undefined;
   }
 
-  private ensureMove(): void {
-    if (this.pendingStack.length > 2 * this.pending.size + 1024) {
-      this.pendingStack = [...this.pending.values()];
+  private ensureMove(action: Cell): void {
+    // Normally every commitment is proved as soon as its clue is revealed.
+    // The full public solver remains a recovery path if the cache is empty.
+    if (!this.safeMoves.size) this.remember(solveFrontier(this, this.frontier.values(), this.proofs));
+    const local = this.nearestLocal(action);
+    if (local) {
+      this.hint = local;
+      return;
     }
-    if (this.hiddenSafe.size) return;
-    const recent = this.takeClue();
-    if (recent) this.remember(solveFrontier(this, this.localClues(recent), this.proofs));
-    while (!this.hiddenSafe.size) {
-      const clue = this.takeClue();
-      if (!clue) break;
-      this.remember(singleCellRules(readConstraints(this, [clue], this.proofs)));
+    // Old mines in an already explored area need not have a live frontier.
+    // Keep the previous valid hint, or choose the closest remaining proof.
+    if (this.safeMoves.has(cellKey(this.hint))) return;
+    let nearest = Infinity;
+    for (const cell of this.safeMoves.values()) {
+      const separation = distance(action, cell);
+      if (separation < nearest) {
+        nearest = separation;
+        this.hint = cell;
+      }
     }
-    if (this.hiddenSafe.size) return;
-
-    // The passage proof works across every gate. Scan all remaining clues if
-    // local searches did not find it, including clues used to infer mines.
-    this.remember(singleCellRules(readConstraints(this, this.frontier.values(), this.proofs)));
-    if (this.hiddenSafe.size) return;
-
-    // Player flags cannot be allowed to hide every proved move. Release just
-    // one proved-safe flag if necessary, and report its change to the renderer.
-    const cell = this.flaggedSafe.values().next().value;
-    if (!cell) throw new Error("No provably safe frontier cell");
-    this.setFlag(cell, false);
   }
 
   reveal(cell: Cell): RevealOutcome {
-    const outcome = this.revealCell(cell, CASCADE_LIMIT);
-    this.ensureMove();
+    const outcome = this.revealCell(cell, cell, CASCADE_LIMIT);
+    if (outcome.type !== "noop") this.ensureMove(cell);
     return outcome;
   }
 
@@ -255,11 +262,11 @@ class ChunkedWorld implements World, SolverView {
     for (const [i, target] of targets.entries()) {
       if (this.state(target) !== HIDDEN) continue;
       // Reserve one reveal for every remaining direct chord target.
-      const outcome = this.revealCell(target, budget - (targets.length - i - 1));
+      const outcome = this.revealCell(target, cell, budget - (targets.length - i - 1));
       outcomes.push(outcome);
       if (outcome.type === "safe") budget -= outcome.opened.length;
     }
-    this.ensureMove();
+    if (outcomes.length) this.ensureMove(cell);
     return outcomes;
   }
 
@@ -268,8 +275,6 @@ class ChunkedWorld implements World, SolverView {
     const chunk = this.chunk(cell, true);
     chunk.states[offset(cell, chunk)] = flag ? FLAGGED : HIDDEN;
     const key = cellKey(cell);
-    if (flag && this.hiddenSafe.delete(key)) this.flaggedSafe.set(key, cell);
-    if (!flag && this.flaggedSafe.delete(key)) this.hiddenSafe.set(key, cell);
     this.dirty.set(key, cell);
   }
 
@@ -277,13 +282,11 @@ class ChunkedWorld implements World, SolverView {
     const state = this.state(cell);
     if (state >= EXPLODED) return "noop";
     this.setFlag(cell, state === HIDDEN);
-    this.ensureMove();
-    if (state === FLAGGED) return "unflagged";
-    return this.state(cell) === FLAGGED ? "flagged" : "noop";
+    return state === FLAGGED ? "unflagged" : "flagged";
   }
 
   nextSafeMove(): Cell {
-    return { ...this.hiddenSafe.values().next().value! };
+    return { ...this.hint };
   }
 
   drainDirty(): Cell[] {
@@ -295,8 +298,8 @@ class ChunkedWorld implements World, SolverView {
 
 export const createWorld: WorldFactory = config => new ChunkedWorld(config);
 
-/** Test-only access to the private generated terrain, never part of World. */
-export function inspectMineForTest(world: World, cell: Cell): boolean {
+/** Test-only access to private commitments. Undefined means still undecided. */
+export function inspectMineForTest(world: World, cell: Cell): boolean | undefined {
   if (!(world instanceof ChunkedWorld)) throw new Error("Expected an engine world");
   return world.inspectMineForTest(cell);
 }
