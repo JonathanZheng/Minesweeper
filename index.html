@@ -377,6 +377,19 @@
           <span id="difficulty"></span><span id="hint-cost"></span><small id="feedback"></small>
         </div>
       </header>
+      <div id="tap-hint" class="tap-hint" role="note" hidden>
+        <span data-tap-hint-text></span>
+        <button
+          data-tap-hint-dismiss
+          class="tap-hint-dismiss"
+          type="button"
+          aria-label="Dismiss tap hint"
+        >
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
       <div
         id="board"
         tabindex="-1"
