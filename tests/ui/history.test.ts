@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createHistory, type Run } from "../../src/ui/history";
+import { createHistory, historyRows, type Run } from "../../src/ui/history";
 
 const run: Run = {
   date: "2026-01-01",
@@ -96,4 +96,20 @@ it("keeps legacy records separate from time bank bests", () => {
   expect(fresh.value.recent).toEqual([]);
   expect(fresh.record({ ...run, score: 1 })).toBe(true);
   expect(store.get("sweep.history.v1")).toBe(legacy);
+});
+
+it("recovers v2 bests by difficulty and filters without reordering recent runs", () => {
+  const legacy = { ...run, difficulty: undefined, number: 1 };
+  const relaxed = { ...run, difficulty: "relaxed", score: 500, number: 2 };
+  const raw = JSON.stringify({ recent: [relaxed, legacy], bests: [relaxed], mostCells: 22, bestCombo: 4 });
+  const history = createHistory(() => ({ getItem: () => raw, setItem: () => {} }));
+  expect(history.record(run)).toBe(false);
+  expect(historyRows(history.value, false, "standard").map(r => r.number)).toEqual([3, 1]);
+  expect(historyRows(history.value, true, "standard").map(r => r.number)).toEqual([1]);
+  expect(historyRows(history.value, false, "tricky")).toEqual([]);
+  expect(history.record({ ...run, difficulty: "tricky", score: 50 })).toBe(true);
+  expect(history.record({ ...run, difficulty: "tricky", score: 60 })).toBe(true);
+  expect(history.record({ ...run, difficulty: "relaxed", score: 499 })).toBe(false);
+  expect(historyRows(history.value, true, "all").map(r => r.score)).toEqual([500, 200, 60]);
+  expect(historyRows(history.value, false, "all").map(r => r.number)).toEqual([6, 5, 4, 3, 2, 1]);
 });

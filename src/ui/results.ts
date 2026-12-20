@@ -1,4 +1,4 @@
-import { createHistory, type Run } from "./history";
+import { createHistory, difficultyOf, historyRows, type Run } from "./history";
 import { beatModeLabels } from "./labels";
 import "./results.css";
 
@@ -7,10 +7,13 @@ const history = createHistory();
 const format = (n: number) => n.toLocaleString();
 const time = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 
+function levelLabel(run: Run) {
+  const level = difficultyOf(run);
+  return level[0]!.toUpperCase() + level.slice(1);
+}
+
 function trackLabel(run: Run) {
-  if (!run.dailyDate) return run.track;
-  const level = run.difficulty ?? "standard";
-  return `Daily · ${level[0]!.toUpperCase() + level.slice(1)} · ${run.track}`;
+  return run.dailyDate ? `Daily · ${levelLabel(run)} · ${run.track}` : run.track;
 }
 
 export function finish(run: Run) {
@@ -59,7 +62,12 @@ function chart() {
 export function setupHistory(start: () => void) {
   const dialog = el("history") as HTMLDialogElement;
   const confirm = el("confirm-clear") as HTMLDialogElement;
+  const levels = el("history-levels").querySelectorAll("button");
+  let filter: NonNullable<Run["difficulty"]> | "all" = "all";
+  let showingBests = false;
   function render(bests = false) {
+    showingBests = bests;
+    for (const button of levels) button.ariaPressed = String(button.value === filter);
     const { recent, bests: records, mostCells, bestCombo } = history.value;
     el("empty").hidden = !!recent.length;
     el("history-data").hidden = el("clear").hidden = !recent.length;
@@ -72,13 +80,17 @@ export function setupHistory(start: () => void) {
     el("bests").ariaPressed = String(bests);
     const body = el("rows");
     body.replaceChildren();
-    for (const r of bests ? records : recent) {
+    const rows = historyRows(history.value, bests, filter);
+    el("table-wrap").hidden = !rows.length;
+    el("no-runs").hidden = !!rows.length;
+    el("no-runs").textContent = rows.length ? "" : `No ${filter[0]!.toUpperCase() + filter.slice(1)} runs yet.`;
+    for (const r of rows) {
       const row = document.createElement("tr");
       const best = records.some((b) => b.number === r.number);
       row.classList.toggle("best", best);
       row.innerHTML = `<td>${r.number}</td><th scope="row"></th><td>${beatModeLabels[r.mode]}</td><td>${format(r.score)}</td>
         <td>${best ? '<svg class="icon" role="img" aria-label="Personal best" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg>' : ""}</td>`;
-      row.cells[1]!.textContent = trackLabel(r);
+      row.cells[1]!.textContent = r.dailyDate ? trackLabel(r) : `${r.track} · ${levelLabel(r)}`;
       const date = document.createElement("small");
       date.textContent = r.dailyDate ? r.dailyDate + " UTC" : new Date(r.date).toLocaleDateString();
       row.cells[1]!.append(date);
@@ -86,7 +98,14 @@ export function setupHistory(start: () => void) {
     }
     el("table-wrap").scrollTop = 0;
   }
+  for (const button of levels) {
+    button.onclick = () => {
+      filter = button.value as typeof filter;
+      render(showingBests);
+    };
+  }
   el("show-history").onclick = () => {
+    filter = "all";
     render();
     dialog.showModal();
     dialog.scrollTop = 0;

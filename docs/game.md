@@ -33,9 +33,9 @@ A paid hint resets only hint-free progress. Reusing a visible hint is free until
 
 ## Completed runs
 
-An empty bank or losing the final life records one result. History and bests use sweep.history.v2 and leave older records untouched. A restart or return to the menu abandons the current run. Play again starts a fresh board with the selected track and mode. The results show a new personal best for the first score or a strict improvement on that track in the finishing beat mode.
+An empty bank or losing the final life records one result. History and bests use sweep.history.v2 and leave older records untouched. A restart or return to the menu abandons the current run. Play again starts a fresh board with the selected track and mode. The results show a new personal best for the first score or a strict improvement on that track in the finishing beat mode and starting board difficulty for regular runs.
 
-History saves the completion date, track name, finishing beat mode, starting board difficulty, score, cells opened, longest combo, total perfect moves and elapsed whole seconds on the audio clock. Perfect moves count across broken streaks. Easy moves and chords that hit mines do not count as perfect.
+Missing board difficulties count as Standard. History saves the completion date, track name, finishing beat mode, starting board difficulty, score, cells opened, longest combo, total perfect moves and elapsed whole seconds on the audio clock. Perfect moves count across broken streaks. Easy moves and chords that hit mines do not count as perfect.
 
 ### Daily runs
 
