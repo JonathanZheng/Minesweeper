@@ -43,3 +43,9 @@ Change modes in Pause. Switching clears timing streaks and keeps score, lives, h
 Multiply base, extra cells and timing together by 1 plus one per four consecutive good or perfect moves, capped at 5. The fourth move already earns double. Add all qualifying special bonuses afterwards. A paid hint resets only hint-free progress. Reusing the same visible hint is free until a reveal or chord changes the board. Insufficient points leave the score untouched.
 
 To add a bonus, append a row to the specials array in src/game/scoring.ts with name, points and the desired conditions. For example, `{ name: "Double time", chord: true, minimumOpened: 6, onBeat: true, points: 80 }` rewards timed chords opening at least six cells. Conditions in a row must all match. Use perfectEvery or hintFreeEvery for repeating milestones. Add an example to tests/game/game.test.ts.
+
+## Completed runs
+
+Losing the final life records one result. A restart or return to the menu abandons the current run. Play again starts a fresh board with the selected track and mode. The results show a new personal best for the first score or a strict improvement on that track in the finishing beat mode.
+
+History saves the completion date, track name, finishing beat mode, starting board difficulty, score, cells opened, longest combo, total perfect moves and elapsed whole seconds on the audio clock. Perfect moves count across broken streaks. Easy moves and chords that hit mines do not count as perfect.

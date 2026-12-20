@@ -1,0 +1,59 @@
+import { expect, it } from "vitest";
+import { createHistory, type Run } from "../../src/ui/history";
+
+const run: Run = {
+  date: "2026-01-01",
+  track: "Prism",
+  mode: "medium",
+  difficulty: "standard",
+  score: 200,
+  cells: 22,
+  combo: 4,
+  perfect: 2,
+  duration: 31,
+};
+
+it("retains records beyond 50 entries, reloads and clears", () => {
+  const store = new Map<string, string>();
+  const open = () =>
+    createHistory(() => ({
+      getItem: (k) => store.get(k) ?? null,
+      setItem: (k, v) => store.set(k, v),
+    }));
+  const history = open();
+  expect(history.record(run)).toBe(true);
+  expect(history.record(run)).toBe(false);
+  for (let i = 0; i < 50; i++) history.record({ ...run, score: i, combo: 0, cells: 1 });
+  const loaded = open();
+  expect(loaded.value.recent).toHaveLength(50);
+  expect(loaded.value.recent[0]?.number).toBe(52);
+  expect(loaded.value.bests).toEqual([{ ...run, number: 1 }]);
+  expect(loaded.value).toMatchObject({ bestCombo: 4, mostCells: 22 });
+  loaded.clear();
+  expect(open().value).toEqual({ recent: [], bests: [], mostCells: 0, bestCombo: 0 });
+});
+
+it("compares only matching track and mode when storage is blocked", () => {
+  const history = createHistory(() => {
+    throw Error();
+  });
+  history.record(run);
+  expect(history.record({ ...run, mode: "hard", score: 0 })).toBe(true);
+  expect(history.record({ ...run, track: "Bedrock", score: 10 })).toBe(true);
+  expect(history.record({ ...run, score: 201 })).toBe(true);
+  expect(history.value.bests.map((b) => b.score)).toEqual([201, 10, 0]);
+});
+
+it.each(["{", '{"recent":[{}],"bests":[],"mostCells":0,"bestCombo":0}'])(
+  "ignores malformed data %s",
+  (raw) => {
+    const history = createHistory(() => ({
+      getItem: () => raw,
+      setItem: () => {
+        throw Error();
+      },
+    }));
+    expect(history.record(run)).toBe(true);
+    expect(history.value.recent).toHaveLength(1);
+  },
+);

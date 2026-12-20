@@ -136,7 +136,7 @@
           <circle cx="9.5" cy="17" r="2.5" /></svg
         >Settings
       </button>
-      <button disabled>
+      <button id="show-history">
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v16h18M7 14l4-5 4 3 6-8" /></svg
         >Run history
       </button>
@@ -233,25 +233,89 @@
         <button id="reset">Reset to defaults</button><button class="primary" id="done">Done</button>
       </footer>
     </dialog>
+    <dialog id="history" class="history" aria-labelledby="history-title">
+      <header class="bar">
+        <button id="history-back" class="back" autofocus>← Home</button
+        ><button id="clear">Clear history</button>
+      </header>
+      <main class="sheet">
+        <h1 id="history-title">Run history</h1>
+        <p id="empty">Finish a run to see your scores and personal bests here.</p>
+        <div class="columns" id="history-data">
+          <section>
+            <dl class="records">
+              <div>
+                <dt>Best score</dt>
+                <dd id="high"></dd>
+              </div>
+              <div>
+                <dt>Best combo</dt>
+                <dd id="combo-best"></dd>
+              </div>
+              <div>
+                <dt>Most cleared</dt>
+                <dd id="most"></dd>
+              </div>
+            </dl>
+            <h2>Score by run</h2>
+            <div id="plot"></div>
+          </section>
+          <section>
+            <div class="segments">
+              <button id="recent">Recent runs</button><button id="bests">Personal bests</button>
+            </div>
+            <div id="table-wrap" tabindex="0" role="region" aria-label="Run scores">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Track</th>
+                    <th>Mode</th>
+                    <th>Score</th>
+                    <th aria-label="Personal best"></th>
+                  </tr>
+                </thead>
+                <tbody id="rows"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <button class="primary" id="history-start">New run</button>
+      </main>
+    </dialog>
+    <dialog id="confirm-clear" aria-labelledby="clear-title">
+      <h2 id="clear-title">Clear history?</h2>
+      <p>This deletes all runs and personal bests on this device.</p>
+      <button autofocus id="cancel-clear">Cancel</button><button id="erase">Clear history</button>
+    </dialog>
+    <div id="announce" aria-live="polite" aria-atomic="true"></div>
     <section id="run" hidden>
       <header id="status">
         <button class="round" id="pause" aria-label="Pause" title="Pause">
           <svg class="icon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></svg>
         </button>
-        <div id="health"></div>
+        <div id="health" role="img"></div>
         <div>
           <strong id="score"></strong>
-          <div id="ticks" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div id="ticks" role="img"><i></i><i></i><i></i><i></i></div>
         </div>
         <div id="chain"></div>
-        <div id="details"><span id="difficulty"></span><small id="feedback"></small></div>
+        <div id="details">
+          <span id="difficulty"></span><span id="hint-cost"></span><small id="feedback"></small>
+        </div>
       </header>
       <div id="board" tabindex="-1"><div id="line" hidden></div></div>
     </section>
     <div id="overlay" hidden>
-      <section role="dialog" aria-modal="true" aria-labelledby="heading">
+      <section role="dialog" aria-modal="true" aria-labelledby="heading" aria-describedby="summary">
         <h2 id="heading"></h2>
         <p id="summary"></p>
+        <div id="result" hidden>
+          <p id="final-track"></p>
+          <strong id="final-score"></strong>
+          <div id="record">New personal best</div>
+          <dl id="stats"></dl>
+        </div>
         <div id="options"></div>
         <div id="keys"><button data-settings>Settings</button><button data-show="keys">Keys</button></div>
         <button class="primary" id="continue">Resume</button>

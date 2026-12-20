@@ -137,3 +137,13 @@ it("plays 200 safe moves with strictly increasing scores", () => {
     expect(state.lives).toBe(3);
   }
 });
+it("keeps total perfect moves across streaks and excludes Easy moves", () => {
+  const { safe, state, setMode } = setup();
+  safe();
+  safe(1.15);
+  safe();
+  expect(state.chain.perfect).toBe(1);
+  setMode("soft");
+  safe();
+  expect(state.perfectCount).toBe(2);
+});

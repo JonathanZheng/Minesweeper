@@ -1,6 +1,6 @@
 # Start and settings
 
-Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause. Run history is disabled pending #19.
+Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause. Run history opens the score chart and recent runs. Switch to Personal bests for the highest score on each track in each beat mode. Trophies mark those scores. Tab to the table and use arrow keys to scroll. Escape returns home or cancels a pending clear.
 
 Settings opens from Start and Pause. Back or Escape returns to the previous screen. Changes apply immediately, including to a paused run. The palette accepts arrow keys and Tab. Use Enter or Space to select a colour.
 
@@ -15,3 +15,9 @@ Master, music and effects are percentages. Animation speed (`animationSpeed`) ru
 The saved `difficulty` defaults to `standard` and has no control on this screen yet.
 
 The versioned local storage key is `sweep.settings.v1`. Existing track and accent choices are imported when the key is absent. Invalid settings fall back to defaults. Blocked storage keeps session changes in memory.
+
+## Run history and HUD
+
+The local storage key `sweep.history.v1` holds the 50 most recent completed runs, numbered in play order, plus best scores, most cells opened and longest combo across all completed runs. Ties preserve the first record. Clear history asks for confirmation before resetting both lists and the totals. If storage is blocked, scores remain available in memory until reload.
+
+The HUD sits above the board. Its four segments follow the audio beat. The hint label shows the point cost or indicates that the current hint is free to revisit. A polite live region reports changed scores and remaining lives at most once per audio second during play. Game over announces the final score immediately.
