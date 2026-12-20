@@ -1,5 +1,7 @@
 # Infinite Minesweeper
 
+[![CI status](https://img.shields.io/github/actions/workflow/status/JonathanZheng/Minesweeper/deploy.yml?branch=main&label=CI)](https://github.com/JonathanZheng/Minesweeper/actions/workflows/deploy.yml) · [Play the demo on GitHub Pages](https://jonathanzheng.github.io/Minesweeper/)
+
 An endless Minesweeper that you play to the beat. The board never ends, every move is graded against the music, and there is always a provably safe move nearby, so you never have to guess.
 
 ![Game board with the heads up display](docs/screenshots/history/hud-1440.png)
@@ -14,8 +16,6 @@ An endless Minesweeper that you play to the beat. The board never ends, every mo
 - **Global leaderboard.** Compare daily and track scores in Run history. Posting is optional. See [setup and privacy](docs/leaderboard.md).
 
 ## Play
-
-Play in the browser at https://jonathanzheng.github.io/Minesweeper/.
 
 To run locally, you need Node.js and npm.
 
