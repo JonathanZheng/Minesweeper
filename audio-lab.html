@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Audio lab | Infinite Minesweeper</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/src/audio/lab.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Audio lab</h1>
+        <button id="unlock">Unlock audio</button>
+      </header>
+      <nav aria-label="Tracks" id="tracks"></nav>
+      <section aria-label="Playback">
+        <div class="transport">
+          <button id="start">▶ Start</button>
+          <button disabled id="stop">■ Stop</button>
+          <span id="status" role="status">Audio locked</span>
+        </div>
+        <div class="monitor">
+          <div class="metrics">
+            <div><small>Section</small><strong id="section">Intro</strong></div>
+            <div><small>Bar</small><strong id="bar">01</strong></div>
+            <div><small>Beat</small><div id="beats"><b>1</b><b>2</b><b>3</b><b>4</b></div></div>
+          </div>
+          <div class="scope">
+            <canvas aria-label="Live output waveform" width="880" height="160"></canvas>
+            <small id="peak">Peak</small>
+          </div>
+        </div>
+      </section>
+      <div class="controls">
+        <section>
+          <h2>Mix</h2>
+          <div id="sliders"></div>
+        </section>
+        <section>
+          <h2>Sound effects</h2>
+          <small>Reveal by cell value</small>
+          <div id="notes"></div>
+          <div id="effects"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/audio/lab.ts"></script>
+  </body>
+</html>
