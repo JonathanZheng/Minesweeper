@@ -1,0 +1,55 @@
+.segments[data-glide="true"] {
+  position: relative;
+}
+.segments[data-glide="true"] button {
+  position: relative;
+  z-index: 1;
+}
+.segments[data-glide="true"] button[aria-pressed="true"] {
+  background: transparent;
+}
+.segments[data-glide="true"] .pill-glide {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 220ms cubic-bezier(.22, .8, .3, 1);
+}
+:root[data-settings-motion="off"] .segments[data-glide="true"] .pill-glide {
+  transition: none;
+}
+.squash {
+  animation: toggle-squash 140ms ease-out;
+}
+@keyframes toggle-squash {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.02, 0.96); }
+  100% { transform: scale(1); }
+}
+:root[data-settings-motion="off"] .squash {
+  animation: none;
+}
+#settings input[type="range"]::-webkit-slider-thumb {
+  transform: rotate(var(--thumb-tilt, 0deg));
+}
+#settings input[type="range"]::-moz-range-thumb {
+  transform: rotate(var(--thumb-tilt, 0deg));
+}
+:root[data-settings-motion="off"] #settings input[type="range"]::-webkit-slider-thumb {
+  transform: none;
+}
+:root[data-settings-motion="off"] #settings input[type="range"]::-moz-range-thumb {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .squash { animation: none; }
+  .segments[data-glide="true"] .pill-glide { transition: none; }
+  #settings input[type="range"]::-webkit-slider-thumb { transform: none; }
+  #settings input[type="range"]::-moz-range-thumb { transform: none; }
+}

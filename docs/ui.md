@@ -12,6 +12,8 @@ Import `settings` and the `Settings` type from `src/ui/settings.ts`. Read `setti
 
 Master, music and effects are percentages. Animation speed (`animationSpeed`) runs from 0 to 150 percent with 100 as normal. The feel layer uses the percentage divided by 100, clamped to 0.5 through 1.5. Values below 50 percent use half speed. The preview stays on the audio beat. Screen shake follows `screenShake`. Either the system preference or the Reduce motion switch enables reduced motion, including during a run. Reduced motion drops shake, particles, board follow animation, the track preview echo pulse, the beat tick highlight and large flashes. Hit feedback still shows the exploded tile glyph and the feedback text.
 
+Settings micro motion uses transforms only. Releasing a switch or round button squashes it to 1.02 wide and 0.96 tall over 140 ms before it rests. Segmented groups slide one shared highlight to the chosen option while keeping `aria-pressed` and keyboard activation. Range sliders in the settings dialog tilt the thumb by up to 6 degrees from pointer drag velocity and ease back to zero on release. All three effects are skipped when reduced motion is on or Animation speed is below 50 percent. [Settings motion](screenshots/ui/settings-motion.png)
+
 Start and Settings share the saved board difficulty. Relaxed (12% mines), Standard (18%, default) and Tricky (24%) affect the next new run independently of beat mode. See [board difficulty](engine.md#board-difficulty) for the deduction comparison.
 
 Board size sets the normal tile pitch from 24 to 96 CSS pixels, including the gap. Number size scales digits from 50% to 150% of the Warm design. Both sliders update the saved `boardLook` and preserve relative zoom. The defaults are 52 px and 100%.
