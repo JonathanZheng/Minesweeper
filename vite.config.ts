@@ -7,10 +7,11 @@ export default defineConfig(({ command }) => ({
     rollupOptions: {
       input: {
         main: "index.html",
-        audioLab: "audio-lab.html",
-        renderLab: "render-lab.html",
-        inputLab: "input-lab.html",
-        feelLab: "feel-lab.html",
+        audioLab: "labs/audio-lab.html",
+        renderLab: "labs/render-lab.html",
+        inputLab: "labs/input-lab.html",
+        feelLab: "labs/feel-lab.html",
+        perfLab: "labs/perf-lab.html",
       },
     },
   },

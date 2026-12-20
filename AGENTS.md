@@ -6,13 +6,13 @@ Shared project instructions for every agent in this repo. Also read a root level
 An infinite Minesweeper web game with music. Every move is graded against the beat, a safe move is always provable nearby, and the board never ends. Stack: TypeScript, Vite, Vitest, PixiJS 8, Web Audio. Web first, desktop and Android later.
 
 ## Commands (macOS, use python3 for scripts)
-- `npm run dev` starts the game. Lab pages: `audio-lab.html`, `render-lab.html`, `input-lab.html`.
+- `npm run dev` starts the game. Lab pages: `labs/audio-lab.html`, `labs/render-lab.html`, `labs/input-lab.html`, `labs/feel-lab.html`, `labs/perf-lab.html`.
 - `npm run typecheck`, `npm test` (about 10 s), `npm run build`.
 - `npm run test:stress` runs the full 200 seed engine stress run. Run it before touching src/engine.
 
 ## Layout and ownership
 - `src/contracts/` is the only coupling between modules. Read `docs/CONTRACTS.md` first. Change a contract only with an additive, explained change in the PR.
-- `src/engine` world and solver, `src/audio` clock, music and effects, `src/render` PixiJS board, `src/input` keyboard and pointer, `src/game` rules and scoring, `src/ui` tokens and labels, `design/` approved design and prototypes.
+- `src/engine` world and solver, `src/audio` clock, music and effects, `src/render` PixiJS board, `src/input` keyboard and pointer, `src/game` rules and scoring, `src/ui` tokens, base stylesheet and labels, `labs/` test pages, `public/fonts` local webfonts and licences, `design/` approved design and screenshots, `design/prototypes/` static prototypes.
 - Each area has a doc in `docs/`. Update the doc in the same PR as the behaviour.
 - Own your folder. Touch another area only through its contract.
 

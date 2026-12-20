@@ -101,7 +101,7 @@ try {
   await cdp.send("Page.enable", {}, sessionId);
   await cdp.send("Emulation.setDeviceMetricsOverride",
     { width, height, deviceScaleFactor: dpr, mobile: false }, sessionId);
-  const url = `${base}perf-lab.html?frames=${frames}&warmup=${warmup}`;
+  const url = `${base}labs/perf-lab.html?frames=${frames}&warmup=${warmup}`;
   await cdp.send("Page.navigate", { url }, sessionId);
   const evaluated = await cdp.send("Runtime.evaluate", {
     expression: `new Promise((resolve, reject) => {

@@ -1,5 +1,5 @@
-import { createWorld } from "../engine";
-import { createBoardRenderer } from "./index";
+import { createWorld } from "../src/engine";
+import { createBoardRenderer } from "../src/render";
 
 const world = createWorld({ seed: 1, density: 0.18 });
 const board = createBoardRenderer(world);

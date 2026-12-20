@@ -1,8 +1,8 @@
-import { createEventBus, type GameEvent } from "../contracts/events";
-import { createWorld } from "../engine";
-import { createBoardRenderer, BASE_SIZE, MIN_ZOOM } from "../render";
-import { tokens } from "../ui/tokens";
-import { mountFeel } from "./mount";
+import { createEventBus, type GameEvent } from "../src/contracts/events";
+import { createWorld } from "../src/engine";
+import { createBoardRenderer, BASE_SIZE, MIN_ZOOM } from "../src/render";
+import { tokens } from "../src/ui/tokens";
+import { mountFeel } from "../src/feel/mount";
 
 const host = document.querySelector("main")!;
 const nav = document.querySelector("nav")!;

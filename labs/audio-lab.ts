@@ -1,5 +1,5 @@
-import type { SfxName } from "../contracts/audio";
-import { createAudioEngine, MAX_QUANTISE_WAIT_SECONDS, TRACKS } from "./index";
+import type { SfxName } from "../src/contracts/audio";
+import { createAudioEngine, MAX_QUANTISE_WAIT_SECONDS, TRACKS } from "../src/audio";
 
 const element = (id: string) => document.getElementById(id)!;
 const context = new AudioContext();

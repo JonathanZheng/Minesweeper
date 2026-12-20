@@ -1,6 +1,6 @@
 # Audio engine
 
-Run `npm run dev` and open `/audio-lab.html`. Unlock audio, select a track and press Start. Selecting a track during playback restarts at its intro. The peak readout holds the highest sampled level since Start. Lower intensity to hear the pad and hats alone.
+Run `npm run dev` and open `/labs/audio-lab.html`. Unlock audio, select a track and press Start. Selecting a track during playback restarts at its intro. The peak readout holds the highest sampled level since Start. Lower intensity to hear the pad and hats alone.
 
 | Track | BPM | Key | Bars | Feel |
 | --- | ---: | --- | ---: | --- |

@@ -1,5 +1,5 @@
-import { createInput } from "./index";
-import type { Cell } from "../contracts/board";
+import { createInput } from "../src/input";
+import type { Cell } from "../src/contracts/board";
 
 const board = document.querySelector("canvas")!;
 const context = board.getContext("2d")!;
