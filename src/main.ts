@@ -236,6 +236,9 @@ async function start() {
       get easyDig() {
         return settings.value.easyDig;
       },
+      get easyFlag() {
+        return settings.value.easyFlag;
+      },
       get touchDefault() {
         return settings.value.touchDefault;
       },

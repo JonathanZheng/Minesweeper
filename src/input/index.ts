@@ -8,6 +8,7 @@ export interface InputOptions {
   now(): number;
   view(cell: Cell): CellView;
   easyDig?: boolean;
+  easyFlag?: boolean;
   /** Game checks eligibility, charges the cost and returns the destination. */
   hint(at: number): Cell | null;
   cursorClient(cell: Cell): { x: number; y: number };
@@ -175,6 +176,11 @@ export function createInput(options: InputOptions): InputSource {
     if (!cell) return;
     cursor.cell = cell;
     cursor.active = false;
+    if (type === "easyFlag") {
+      for (const neighbour of neighbours(cell))
+        if (options.view(neighbour).kind === "hidden") actions.emit({ type: "flag", cell: neighbour, at });
+      return;
+    }
     if (type) actions.emit({ type, cell, at });
   }, (event) => {
     const cell = picker(event.clientX, event.clientY);
@@ -185,6 +191,17 @@ export function createInput(options: InputOptions): InputSource {
     for (const neighbour of neighbours(cell)) {
       const { kind } = options.view(neighbour);
       if (kind === "flagged" || kind === "exploded") count++;
+    }
+    return count === view.adjacentMines;
+  }, (event) => {
+    const cell = picker(event.clientX, event.clientY);
+    if (!cell) return false;
+    const view = options.view(cell);
+    if (view.kind !== "revealed" || !view.adjacentMines) return false;
+    let count = 0;
+    for (const neighbour of neighbours(cell)) {
+      const { kind } = options.view(neighbour);
+      if (kind === "hidden" || kind === "flagged") count++;
     }
     return count === view.adjacentMines;
   });

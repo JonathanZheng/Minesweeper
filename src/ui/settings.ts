@@ -12,6 +12,7 @@ export interface Settings {
   screenShake: boolean;
   reducedMotion: boolean;
   easyDig: boolean;
+  easyFlag: boolean;
   touchDefault: "flag" | "reveal";
   accent: WarmAccent;
   track: string;
@@ -28,6 +29,7 @@ export const defaults: Settings = {
   screenShake: true,
   reducedMotion: false,
   easyDig: true,
+  easyFlag: true,
   touchDefault: "reveal",
   accent: "ochre",
   track: "prism",
@@ -92,7 +94,7 @@ function read(storage: StorageAccess): Settings {
     const n = data[key];
     if (typeof n === "number" && n >= 0 && n <= (key === "animationSpeed" ? 150 : 100)) result[key] = n;
   }
-  for (const key of ["screenShake", "reducedMotion", "easyDig"] as const) {
+  for (const key of ["screenShake", "reducedMotion", "easyDig", "easyFlag"] as const) {
     if (typeof data[key] === "boolean") result[key] = data[key];
   }
   result.boardLook = readLook(data.boardLook);

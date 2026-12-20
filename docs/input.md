@@ -31,7 +31,7 @@ Read `cursor` each frame to update the renderer and follow the active keyboard c
 
 Subscribe with `onAction`. Game actions dispatch synchronously on key down or pointer release. The handler subtracts the queue age in seconds, computed from `performance.now() - event.timeStamp`, from the injected audio clock. This assumes a running clock and a shared monotonic DOM time origin. Missing or future timestamps use the current audio sample. A long press grades when the 450 ms hold qualifies. The timer uses the pointer down event stamp plus the hold duration to subtract any timer delay, even if the finger lifts later. Timers govern gestures and key repeat only.
 
-Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms performs the opposite action once. With `easyDig` enabled (the default), primary clicks and taps chord a positive number when flags plus exploded mines match it. Set `easyDig: false` to require an explicit chord.
+Left click reveals, right click flags, and middle or combined left and right buttons chord. Touch taps use `touchDefault` (reveal by default, optionally flag). Holding for 450 ms performs the opposite action once. With `easyDig` enabled (the default), primary clicks and taps chord a positive number when flags plus exploded mines match it. Set `easyDig: false` to require an explicit chord. With `easyFlag` enabled (the default), primary clicks and taps on a positive number whose hidden and flagged neighbours equal it emit a flag action for each hidden neighbour. Set `easyFlag: false` to disable it. When both apply, easy dig wins.
 
 ## Camera
 
