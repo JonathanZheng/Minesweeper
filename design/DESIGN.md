@@ -2,7 +2,7 @@
 
 ## Warm
 
-**Recommendation.** Use Warm as the default, with ochre selected. The charcoal field gives the eyes a quiet place to rest. The score sits directly above the cursor's playing area. A thin edge catches the beat while the numbers stay still. The player can change the accent without relearning the number colours. Lunaria, Sounding and Opaline remain available as alternatives.
+**Recommendation.** Use Warm as the default, with ochre selected. The charcoal field gives the eyes a quiet place to rest. The score sits directly above the cursor's playing area. Four ticks mark the beat while the numbers stay still. The player can change the accent without relearning the number colours. Lunaria, Sounding and Opaline remain available as alternatives.
 
 [Home](warm-home.html) · [Board](warm-game.html) · [Settings](warm-settings.html) · [Run history](warm-history.html)
 
@@ -10,14 +10,14 @@
 
 ### Review the screens
 
-Open `design/warm-home.html` in the checkout. These four static pages share local styles, scripts and fonts. They work offline. The mine on the home screen carries the same four beat marks as the meter in play. Choose a track with the arrows and a mode with the pill control. Try the five colour buttons in the upper right corner of any page. The selected button has an outer ring and an accessible pressed state.
+Open `design/warm-home.html` in the checkout. These four static pages share local styles, scripts and fonts. They work offline. The mine on the home screen carries the same four beat marks as the meter in play. Choose a track with the arrows and a mode with the pill control. Open the [accent popover](screenshots/warm-palette.png) from the circular palette button at top right. Its icon uses the current accent. The labelled native popover focuses the selected swatch, marked by a ring and a pressed state. Use Tab or arrow keys to navigate the five colours and Enter or Space to select. Selection, Escape and outside clicks dismiss it. Save the choice in local storage and pass it through local links for offline browsing.
 
-The game screen always shows a fixed 120 BPM Hard mode example for comparison. Click the board to preview an impact. Move the cursor with the arrow keys, including across a flag, numeral or hint. Escape opens Pause. The scores, history and board position are samples. The prototypes preview settings and movement without running the audio engine, saving runs, rebinding game inputs or vibrating the device.
+The game screen always shows a fixed 120 BPM Hard mode example for comparison. Click the board to preview an impact. Pan the field under the centre cursor with the arrow keys. Escape opens Pause. The scores, history and board position are samples. The prototypes preview settings and movement without running the audio engine, saving runs, rebinding game inputs or vibrating the device.
 
 | Screen | Review image | Hierarchy and behaviour |
 | --- | --- | --- |
 | Home | [1440 × 900](screenshots/warm-home.png) | Centre a mine inside a circular tempo scale. Follow it with the game name, track, mode, a single line of help and New run. Give Settings, Run history and Keys quiet text labels. |
-| Board | [52 px](screenshots/warm-game.png) · [36 px](screenshots/warm-game-36px.png) · [28 px](screenshots/warm-game-28px.png) | The score stays centred between three life slots and the multiplier with combo. Hollow slots show lives lost. Put the meter immediately above the field and the key legend beneath it. |
+| Board | [40 px](screenshots/warm-game.png) · [36 px](screenshots/warm-game-36px.png) · [28 px](screenshots/warm-game-28px.png) | The score stays centred between three life slots and the multiplier with combo. Hollow slots show lives lost. Place the meter under the score and the keyboard legend in Pause. |
 | Settings | [1440 × 900](screenshots/warm-settings.png) | Centre the title above two balanced columns. Sound and Motion stack on the left. Play and Theme stack on the right. At 940 px and below, read down one column. |
 | Run history | [1440 × 900](screenshots/warm-history.png) | Show best score, best combo and most cells cleared alongside recent runs. Mark the peak of the twelve run chart and the matching row with a trophy. Hover a row to locate the run on the chart. |
 
@@ -39,15 +39,15 @@ Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tok
 | Ochre, sage, clay | `#c3a45e`, `#9db39a`, `#d98c6a` | Accent names `ochre`, `sage`, `clay` |
 | Dusty blue, bone | `#8fb0c0`, `#ece5d6` | Accent names `dustyBlue`, `bone` |
 
-Use 4 px spacing increments and 1 px hairlines. Keep fills flat. A 44 px circle holds a single icon. Text actions use a 56 px pill. Keep the main menu controls at most 352 px wide. The board frame has 18 px corners and 14 px padding. The field needs no shadow.
+Use 4 px spacing increments and 1 px hairlines. Keep fills flat. A 44 px circle holds a single icon. Text actions use a 56 px pill. Keep the main menu controls at most 352 px wide. Let the field reach each edge without a frame, padding or shadow.
 
 ### Typography
 
 | Typeface | Size / weight | Role |
 | --- | --- | --- |
 | Space Grotesk | 44 / 600, 36 / 600, 30 / 600 | Game title, screen title and track |
-| Space Grotesk | 48 / 600, 36 / 600, 22 / 600 | Personal bests, live score and multiplier |
-| Space Grotesk | 24 / 700, 20 / 700, 16 / 700 | Digits in 52, 36 and 28 px cells |
+| Space Grotesk | 48 / 600, 26 / 600, 22 / 600 | Personal bests, live score and multiplier |
+| Space Grotesk | 22 / 700, 20 / 700, 16 / 700 | Digits in 40, 36 and 28 px cells |
 | Inter | 16 / 400, 14 / 500, 13 / 400 | Control names, actions and short explanations |
 | Inter | 12 / 600 | Group names with 0.15 em tracking |
 
@@ -55,18 +55,24 @@ Use tabular figures for measurements, scores and rows of history. The two local 
 
 ### The field
 
-- At full size, arrange 16 columns and 10 rows of 52 px squares with 8 px corners and 4 px gaps. Zero leaves the open cell empty. A nonzero cell contains exactly one centred bold digit. Keep the same rule at every zoom.
+Fill the viewport below a 64 px desktop bar. At 100%, use 40 px tiles, 8 px corners and 3 px gaps. Seed each tile by its world coordinates and render two extra rows and columns past each edge. Revisiting a location restores its pattern. The sample numbers illustrate typography and do not encode mine counts.
+
+Intersect horizontal and vertical CSS gradient masks on the viewport with `mask-composite: intersect`. Fade from full opacity at 14% inward to transparent at each edge, revealing the ground colour (#161514). Keep the mask stationary while the tiles move. Keep the bar and zoom controls outside the mask.
+
+- Drag, scroll on either axis or use WASD or arrows to pan. Shift with a movement key advances five cells.
+- Pinch around the midpoint, or use Ctrl or Cmd with the wheel or the plus and minus keys around the pointer. Without a pointer, use the centre. The lower right control shows the percentage and zooms in 25 percentage point steps. Reset or 0 restores the origin at 100%.
+- Zoom from [50%](screenshots/warm-game-zoomed-out.png) to 250%. Compare the [175% view](screenshots/warm-game-zoomed-in.png). Leave zero empty. Centre one bold digit per numbered tile, sized at half the tile width plus 2 px. This gives 16 px at 28 px and 12 px at 20 px. If a renderer goes below 14 px, hide digits and tint each numbered tile with its number colour.
 - Read the numbers in order using linen, ochre, rust, sage, blue, rose, straw and ivory. Each has a distinct lightness. Contrast against open paper ranges from 5.59:1 to 14.75:1. Keep the digits at full opacity, even near danger.
 - Use a solid 2 px ivory outline for the keyboard cursor. Deepen it to 3 px on keyboard focus. Preserve the underlying symbol or number. A hint has a dashed accent outline and an outlined four point star. Both indications can occupy one tile.
 - The flag has a notched end and upright mast. A hit replaces the cover with a burnt orange cell and a dark eight spoke mine. Remove one life, clear the combo and keep the crater visible. At zero lives show final score, revealed count, best combo and retry.
-- The dashed danger line sits in the gap before the last row. In Hard mode it advances on the bar. Dim only the cells behind it. Keep the line out of Soft and Medium.
-- Inspect row 2, column 2 at `warm-game.html?cell=28` or `?cell=36`. Both openings of the eight stay visible. The small screen study fits the whole fixture. For touch play, pan the camera over a smaller section to retain at least 44 px targets.
+- Omit the danger line in this static example. A stationary boundary would suggest a last row in an endless field. In live Hard mode the boundary advances on the bar.
+- Inspect the eight three columns left and two rows above centre at `warm-game.html?cell=28` or `?cell=36`. Both openings stay visible.
 
 ### Beat, input and motion
 
-**The field lights in time with the track.** A faint 1 px outline on the frame brightens at the start of the beat and returns to the resting hairline by 70% of the period. Four 44 × 3 px strokes advance one at a time. The numbers and cursor never pulse. A board impact travels up to 5 px and settles over 240 ms at normal speed. Leave the HUD fixed. Both the operating system preference and the Reduce motion switch disable pulses and shake, leaving the first tick visible.
+Four 18 × 2 px strokes beneath the score advance one at a time. The numbers and cursor never pulse. A board impact travels up to 5 px and settles over 240 ms at normal speed. Leave the HUD fixed. Both the operating system preference and the Reduce motion switch disable pulses and shake, leaving the first tick visible.
 
-The home ring previews Bedrock at 96 BPM, Prism at 118, Switchback at 140 and Tripwire at 160. The board study uses `--beat-ms: 500ms`. In play derive the period from 60000 divided by BPM and the phase from `BeatClock.beatPhase()` on the audio clock. Use one local light cycle per beat, at most 2.67 per second. Soft leaves scoring independent of timing. Medium rewards on beat reveals with a multiplier. Hard adds the moving boundary.
+The home ring previews Bedrock at 96 BPM, Prism at 118, Switchback at 140 and Tripwire at 160. The board study uses `--beat-ms: 500ms`. In play derive the period from 60000 divided by BPM and the phase from `BeatClock.beatPhase()` on the audio clock. Use one local light cycle per beat, at most 2.67 per second. Easy leaves scoring independent of timing. Medium rewards on beat reveals with a multiplier. Hard adds the moving boundary.
 
 Sound groups Master, Music, Effects and Sound timing. The last control caps the wait for the next musical subdivision at 70 ms by default. Allow 0 to 150 ms in 5 ms steps. Pass seconds to `setMaxQuantiseWait`. Animation speed ranges from 0 to 150% and changes cosmetic durations only. Play includes Easy dig for a satisfied number, the future touch default of Dig or Flag, vibration and editable key bindings. The Theme row links to **Warm**, Lunaria, Sounding and Opaline, in that order.
 

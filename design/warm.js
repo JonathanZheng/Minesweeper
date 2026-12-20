@@ -16,17 +16,43 @@ function read(key, fallback) {
 function syncLinks() {
   const params = new URLSearchParams(query);
   params.delete("cell");
+  params.delete("zoom");
   for (const link of all("a[href]")) {
     if (link.pathname.split("/").pop().startsWith("warm-")) link.search = params.toString();
   }
 }
 function colour(name) {
+  const selected = swatches.find(dot => dot.dataset.colour === name) ?? swatches[0];
+  name = selected.dataset.colour;
   root.dataset.accent = name;
+  byId("colour-name").textContent = selected.title;
   for (const dot of all("[data-colour]")) dot.setAttribute("aria-pressed", dot.dataset.colour === name);
   save("accent", name);
   syncLinks();
 }
-for (const dot of all("[data-colour]")) dot.onclick = () => colour(dot.dataset.colour);
+const palette = byId("palette");
+const swatches = [...all("[data-colour]")];
+const paletteButton = document.querySelector("[popovertarget=palette]");
+palette.addEventListener("toggle", event => {
+  if (event.newState === "open") palette.querySelector('[aria-pressed="true"]').focus();
+});
+palette.addEventListener("keydown", event => {
+  const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
+  if (!Object.hasOwn(offsets, event.key)) return;
+  event.preventDefault();
+  swatches[(swatches.indexOf(event.target) + offsets[event.key] + swatches.length) % swatches.length].focus();
+});
+for (const dot of swatches) dot.onclick = () => {
+  colour(dot.dataset.colour);
+  palette.hidePopover();
+  paletteButton.focus();
+  // Keep the file URL fallback current after navigating here with a previous accent.
+  if (location.search) {
+    const url = new URL(location.href);
+    url.searchParams.set("accent", root.dataset.accent);
+    history.replaceState(null, "", url);
+  }
+};
 colour(read("accent", "ochre"));
 
 for (const button of all("[data-show]")) button.onclick = () => byId(button.dataset.show).showModal();
@@ -47,7 +73,7 @@ function audition(step) {
 if (byId("track")) audition(0);
 for (const button of all("[data-step]")) button.onclick = () => audition(Number(button.dataset.step));
 const modes = {
-  Soft: "Play at your own pace with no timing penalty.",
+  Easy: "Play at your own pace with no timing penalty.",
   Medium: "Reveal on the beat to build a combo.",
   Hard: "Build combos and outrun the danger line."
 };
@@ -80,35 +106,6 @@ for (const control of all(".row input[name]")) {
   };
 }
 
-const board = document.querySelector(".board");
-if (board) {
-  const cells = [...all(".tile")];
-  const moves = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -16, ArrowDown: 16 };
-  if (query.get("cell") === "28") board.parentNode.classList.add("compact");
-  if (query.get("cell") === "36") board.parentNode.style.setProperty("--tile-size", "36px");
-  function impact() {
-    const speed = Number(read("speed", "100"));
-    if (read("shake", "true") === "false" || speed <= 0) return;
-    board.style.setProperty("--duration-impact", 24000 / speed + "ms");
-    board.classList.remove("impact");
-    void board.offsetWidth;
-    board.classList.add("impact");
-  }
-  board.onclick = impact;
-  document.addEventListener("keydown", event => {
-    if (document.querySelector("dialog[open]")) return;
-    if (event.key === "Escape") { event.preventDefault(); byId("pause").showModal(); }
-    if (event.target === board && [" ", "Enter"].includes(event.key)) { event.preventDefault(); impact(); }
-    if (!Object.hasOwn(moves, event.key)) return;
-    event.preventDefault();
-    const current = cells.indexOf(board.querySelector(".cursor"));
-    const next = current + moves[event.key];
-    if (!cells[next] || Math.abs(next % 16 - current % 16) > 1) return;
-    cells[current].classList.remove("cursor");
-    cells[next].classList.add("cursor");
-    board.focus({ preventScroll: true });
-  });
-}
 for (const row of all("tr[data-run]")) {
   const point = document.querySelector('circle[data-run="' + row.dataset.run + '"]');
   row.onmouseenter = () => point.classList.add("active");
