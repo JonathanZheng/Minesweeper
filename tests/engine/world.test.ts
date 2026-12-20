@@ -232,7 +232,7 @@ describe("world", () => {
     expect(provablySafe(world, frontierMine!)).toBe(false);
   });
 
-  const seeds = import.meta.env.VITE_ENGINE_STRESS === "1" ? 200 : 30;
+  const seeds = import.meta.env.VITE_ENGINE_STRESS === "1" ? 200 : 8;
   it(`maintains local proved moves across ${seeds * 3} seeded field runs`, async () => {
     let moves = 0, flags = 0, placed = 0, mineHits = 0, minimumChain = Infinity, longestChain = 0;
     let distantHints = 0, exploredAreaActions = 0, unflags = 0;

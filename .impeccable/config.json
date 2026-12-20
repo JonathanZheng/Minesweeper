@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-20T11:46:05.104Z",
+        "reason": "Warm design the owner approved specifies Space Grotesk for display type; kept as designed, not a font choice the owner discussed separately"
+      },
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-12-20T11:46:05.131Z",
+        "reason": "Warm design the owner approved specifies Inter for UI text; kept as designed, not a font choice the owner discussed separately"
+      },
+      {
+        "rule": "low-contrast",
+        "value": "*",
+        "files": [
+          "input-lab.html"
+        ],
+        "createdAt": "2026-12-20T12:15:42.541Z",
+        "reason": "Claude measured every text colour in this dev lab page against its #10171f background: 10.45 to 16.27 to 1, above AA. Detector misread the canvas. Not user confirmed."
+      }
+    ]
+  }
+}
