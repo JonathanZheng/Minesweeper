@@ -11,7 +11,7 @@ it("reproduces a completed run after serialization and a late frame", () => {
   const grade = () => ({ grade: "perfect" as const, errorSeconds: 0 });
   const game = createGame(world, { grade }, config);
   const record = recorder(log, 10);
-  game.start();
+  game.start(10);
   for (let i = 0; i < 8; i++) {
     const action = { type: "reveal" as const, at: 11 + i, cell: world.nextSafeMove() };
     record.move(action, grade());
@@ -21,6 +21,7 @@ it("reproduces a completed run after serialization and a late frame", () => {
   record.move(flag, grade());
   game.act(flag);
   record.mode(20, "hard");
+  game.advance(20);
   game.setMode("hard");
   const first = { audioTime: 20, beat: 0, bar: 0, beatInBar: 0 };
   record.beat(20, first);
@@ -28,19 +29,34 @@ it("reproduces a completed run after serialization and a late frame", () => {
   const tick = { audioTime: 21, beat: 80, bar: 20, beatInBar: 0 };
   record.beat(21, tick);
   game.beat(tick);
+  game.bus.on("gameOver", () => record.timeout(110));
+  game.advance(110);
   expect(game.state.phase).toBe("over");
   expect(game.state.score).toBeGreaterThan(0);
 
   const copy = createWorld(config);
   const player = playback(JSON.parse(JSON.stringify(log)), () => {});
   const replay = createGame(copy, player, config);
-  replay.start();
+  replay.start(100);
   expect(player.advance(100, 100, replay)).toBe(false);
   player.advance(112, 100, replay);
+  player.advance(200, 100, replay);
   expect(replay.state).toEqual(game.state);
   const snapshot = (board: typeof world) => Array.from({ length: 6561 }, (_, i) =>
     board.view({ x: i % 81 - 40, y: Math.floor(i / 81) - 40 }));
   expect(snapshot(copy)).toEqual(snapshot(world));
+});
+
+it("ends an idle replay on the recorded timeout with all lives left", () => {
+  const log: Replay = { seed: 42, mode: "medium", difficulty: "standard", track: "test", events: [] };
+  recorder(log, 10).timeout(68);
+  const player = playback(log, () => {});
+  const game = createGame(createWorld(DEFAULT_GAME_CONFIG), player);
+  game.start(100);
+  player.advance(157, 100, game);
+  expect(game.state).toMatchObject({ phase: "playing", seconds: 60 });
+  player.advance(158, 100, game);
+  expect(game.state).toMatchObject({ phase: "over", seconds: 0, lives: 3 });
 });
 
 it("keeps five newest logs and evicts older runs to fit the cap", () => {

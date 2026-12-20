@@ -81,3 +81,19 @@ it("keeps a lower Tricky Daily best alongside a higher Relaxed score on the same
     { difficulty: "relaxed", score: 500 },
   ]);
 });
+
+it("keeps legacy records separate from time bank bests", () => {
+  const store = new Map<string, string>();
+  const open = () => createHistory(() => ({
+    getItem: key => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+  }));
+  open().record(run);
+  const legacy = store.get("sweep.history.v2")!;
+  store.clear();
+  store.set("sweep.history.v1", legacy);
+  const fresh = open();
+  expect(fresh.value.recent).toEqual([]);
+  expect(fresh.record({ ...run, score: 1 })).toBe(true);
+  expect(store.get("sweep.history.v1")).toBe(legacy);
+});

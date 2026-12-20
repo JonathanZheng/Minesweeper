@@ -131,7 +131,7 @@
         <button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button
         ><button aria-pressed="false">Hard</button>
       </div>
-      <p class="help" id="mode" aria-live="polite">Reveal on the beat to build a combo.</p>
+      <p class="help" id="mode" aria-live="polite">Play on the beat for extra points and time.</p>
       <div id="run-options">
         <button class="primary" id="start">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -412,13 +412,14 @@
           </svg>
         </button>
       </div>
+      <div id="bank" role="meter" aria-label="Time bank in seconds" aria-valuemin="0"></div>
       <div
         id="board"
         tabindex="-1"
         role="application"
         aria-label="Minesweeper board"
         aria-describedby="board-help"
-      ><div id="line" hidden></div></div>
+      ></div>
     </section>
     <div id="overlay" hidden>
       <section role="dialog" aria-modal="true" aria-labelledby="heading" aria-describedby="summary">

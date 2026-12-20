@@ -26,7 +26,7 @@ The versioned local storage key is `sweep.settings.v1`. Existing track and accen
 
 ## Run history and HUD
 
-The local storage key `sweep.history.v1` holds the 50 most recent completed runs, numbered in play order, plus best scores, most cells opened and longest combo across all completed runs. Ties preserve the first record. Clear history asks for confirmation before resetting both lists and the totals. If storage is blocked, scores remain available in memory until reload.
+The local storage key `sweep.history.v2` holds the 50 most recent completed runs, numbered in play order, plus best scores, most cells opened and longest combo across all completed runs. Ties preserve the first record. Clear history asks for confirmation before resetting both lists and the totals. If storage is blocked, scores remain available in memory until reload.
 
 The HUD sits above the board. Its four segments follow the audio beat, and the active segment is taller as well as brighter so colour is not the only cue. Digits are painted as glyphs with at least 4.5 to 1 contrast against the open tile on every theme. The hint label shows the point cost or indicates that the current hint is free to revisit. Lives, score and combo carry accessible labels. A polite live region reports changed scores, remaining lives and the current combo at most once per audio second during play. Game over announces the final score immediately and labels the final score in the results dialog as the score. Values in the results and history dialogs are grouped under labelled headings.
 

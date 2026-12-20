@@ -1,3 +1,4 @@
+import { MAX_BANK_SECONDS } from "./game/bank";
 import { dailyRun } from "./game/daily";
 import { recorder, playback, saveReplay, type Replay } from "./replay";
 import { setupHistory, finish } from "./ui/results";
@@ -18,9 +19,9 @@ const el = (id: string) => document.getElementById(id)!;
 const board = el("board");
 const modes = Object.keys(beatModeLabels) as BeatMode[];
 const help = {
-  soft: "Play at your own pace. Timing does not affect points.",
-  medium: "Reveal on the beat to build a combo.",
-  hard: "Reveal farther down to stay ahead of the line.",
+  soft: "Open cells to refill time. No beat bonuses.",
+  medium: "Play on the beat for extra points and time.",
+  hard: "The time bank drains 35% faster.",
 };
 let mode = DEFAULT_GAME_CONFIG.beatMode;
 
@@ -96,10 +97,10 @@ function update() {
   el("chain").ariaLabel = chainLabel(s.chain.multiplier, s.chain.combo);
   el("difficulty").textContent =
     (player ? "Replay · " : "") + beatModeLabels[s.mode] +
-    (s.mode === "hard" ? " · " + (s.playerY - s.line) + " rows left" : " · " + tracks.track.name);
+    " · " + tracks.track.name;
   el("feedback").textContent = s.feedback;
   renderer?.setHint(s.hint);
-  el("line").hidden = s.mode !== "hard";
+  showBank(s.seconds);
   const over = s.phase === "over";
   const paused = s.phase === "paused";
   el("overlay").hidden = !over && !paused;
@@ -130,7 +131,11 @@ function frame() {
   requestAnimationFrame(frame);
   tracks.pulse();
   if (!game || !renderer || !input || game.state.phase !== "playing") return;
-  if (player?.advance(clock.now(), started, game)) update();
+  if (player) {
+    if (player.advance(clock.now(), started, game)) update();
+  } else game.advance(clock.now());
+  if (game.state.phase !== "playing") return;
+  showBank(game.state.seconds);
   if (clock.now() >= nextAnnouncement) {
     const { score, lives, chain: { multiplier, combo } } = game.state;
     const message = hudAnnouncement(score, lives, multiplier, combo);
@@ -149,18 +154,19 @@ function frame() {
   el("ticks")
     .querySelectorAll("i")
     .forEach((tick, i) => tick.classList.toggle("active", !reduced && i === beat));
-  if (game.state.mode === "hard") {
-    const { centre, cellSize } = renderer.viewport;
-    const y = board.clientHeight / 2 + (game.state.line - centre.y + 0.5) * cellSize;
-    el("line").style.transform = "translateY(calc(" + y + "px - 100%))";
-  }
+}
+function showBank(seconds: number) {
+  const bar = el("bank");
+  const value = document.documentElement.dataset.reducedMotion === "true" ? Math.ceil(seconds) : seconds;
+  bar.style.setProperty("--remaining", String(value / MAX_BANK_SECONDS));
+  const remaining = String(Math.ceil(seconds));
+  if (bar.ariaValueNow !== remaining) bar.ariaValueNow = remaining;
 }
 frame();
 clock.onBeat((tick) => {
   if (player) return;
   if (game?.state.phase === "playing") recording?.beat(clock.now(), tick);
   game?.beat(tick);
-  if (mode === "hard" && game?.state.phase === "playing") update();
 });
 clock.onSection((name) => game?.bus.emit({ type: "section", name }));
 function dispose() {
@@ -233,6 +239,7 @@ async function start(isDaily = false, replay?: Replay) {
     });
     const log: Replay = replay ?? { seed: config.seed, mode, difficulty, track: track.name, events: [] };
     run.bus.on("gameOver", (e) => {
+      if (!run.state.seconds) recording?.timeout(clock.now());
       lastRun = log;
       recording = undefined;
       if (!replay) saveReplay(log);
@@ -248,15 +255,12 @@ async function start(isDaily = false, replay?: Replay) {
         perfect: run.state.perfectCount,
         duration: Math.max(0, Math.floor(clock.now() - started)),
       });
-      el("announce").textContent = "Game over, zero lives, " + e.score + " points";
+      el("announce").textContent = "Game over, " + (run.state.lives ? "time ran out" : "zero lives") + ", " + e.score + " points";
       audio.stop();
       audio.playSfx("gameOver");
       update();
     });
     run.bus.on("mineHit", () => audio.playSfx("mineHit"));
-    run.bus.on("dangerAdvanced", (e) => {
-      if (e.distanceToPlayer <= 0) audio.playSfx("lifeLost");
-    });
     run.bus.on("reveal", (e) => audio.playSfx(e.cascade ? "cascade" : "reveal", { value: e.adjacentMines }));
     run.bus.on("flag", (e) => audio.playSfx(e.placed ? "flag" : "unflag"));
     run.bus.on("chord", () => audio.playSfx("chord"));
@@ -276,6 +280,7 @@ async function start(isDaily = false, replay?: Replay) {
       disabled: () => busy || run.state.phase !== "playing",
       hint: (at) => {
         if (replay) return null;
+        run.advance(at);
         recording?.hint(at);
         const cell = run.hint();
         update();
@@ -304,17 +309,19 @@ async function start(isDaily = false, replay?: Replay) {
         recording?.move(a, clock.grade(a.at));
       }
       if (a.type === "reveal") tapHint.dismiss();
+      if (replay && a.type === "pause") return run.pause(true);
       run.act(a);
       update();
     });
     started = nextAnnouncement = clock.now();
     if (!replay) recording = recorder(log, started);
     el("ticks").ariaLabel = track.bpm + " BPM, four beats per bar";
-    run.start();
+    el("bank").ariaValueMax = String(MAX_BANK_SECONDS);
+    run.start(started);
     audio.start();
     update();
     board.focus();
-    if (!document.hasFocus()) run.pause(true);
+    if (!document.hasFocus()) run.pause(true, player ? undefined : clock.now());
   } catch (error) {
     el("links").inert = el("menu").inert = false;
     menu();
@@ -330,7 +337,7 @@ async function resume() {
   try {
     await audio.resume();
     if (document.hasFocus()) {
-      game?.pause(false);
+      game?.pause(false, player ? undefined : clock.now());
       board.focus();
     } else audio.pause();
   } catch {
@@ -347,8 +354,8 @@ el("replay").onclick = () => start(daily, lastRun);
 el("home").onclick = () => {
   if (!busy) menu();
 };
-el("pause").onclick = () => game?.pause(true);
-window.addEventListener("blur", () => game?.pause(true));
+el("pause").onclick = () => game?.pause(true, player ? undefined : clock.now());
+window.addEventListener("blur", () => game?.pause(true, player ? undefined : clock.now()));
 window.addEventListener(
   "keydown",
   (e) => {

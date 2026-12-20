@@ -12,7 +12,7 @@ function setup() {
   const clock = new Transport(context, TRACKS[0]!);
   clock.start(1);
   const game = createGame(world, clock);
-  game.start();
+  game.start(1);
   const safe = (at = 1) => game.act({ type: "reveal", cell: world.nextSafeMove(), at });
   const beat = (bar: number) =>
     game.beat({ bar, beat: bar * 4, beatInBar: 0, audioTime: clock.timeAt(bar * 4) });
@@ -21,9 +21,9 @@ function setup() {
 describe("score", () => {
   it.each([
     ["off", false, 1, 10],
-    ["good", false, 3, 30],
-    ["perfect", true, 1, 95],
-    ["good", false, 12, 150],
+    ["good", false, 3, 25],
+    ["perfect", true, 1, 30],
+    ["good", false, 12, 70],
   ] as const)("grades %s, chord %s and %i cells", (grade, chord, count, total) => {
     expect(scoreMove(initialChain, "medium", grade, chord, count).points).toBe(total);
   });
@@ -35,17 +35,17 @@ describe("score", () => {
       false,
       1,
     );
-    expect(move.points).toBe(260);
+    expect(move.points).toBe(125);
     expect(move.chain.multiplier).toBe(2);
   });
   it.each([
     [-91, 10],
-    [-90, 20],
-    [-46, 20],
-    [-45, 30],
-    [45, 30],
-    [46, 20],
-    [90, 20],
+    [-90, 15],
+    [-46, 15],
+    [-45, 15],
+    [45, 15],
+    [46, 15],
+    [90, 15],
     [91, 10],
   ])("uses action time at %i ms", (ms, points) => {
     const { safe, state, context } = setup();
@@ -54,7 +54,7 @@ describe("score", () => {
     expect(state.score).toBe(points + 5 * (state.cellsRevealed - 1));
   });
 });
-it("breaks on a miss, ignores flags and noops", () => {
+it("keeps safe moves across misses, ignores flags and noops", () => {
   const { safe, act, state, world } = setup();
   safe();
   const cell = world.nextSafeMove();
@@ -63,7 +63,7 @@ it("breaks on a miss, ignores flags and noops", () => {
   expect(state.chain.combo).toBe(1);
   act({ type: "flag", cell, at: 1.2 });
   safe(1.2);
-  expect(state.chain.combo).toBe(0);
+  expect(state.chain.combo).toBe(2);
 });
 it("charges once per visible hint and refuses unaffordable hints", () => {
   const { state, safe, hint, world } = setup();
@@ -109,35 +109,60 @@ it("ignores paused actions and resumes on the frozen audio beat", () => {
   safe(clock.now());
   expect(state.chain.perfect).toBe(1);
 });
-it("starts the Hard danger line on the first playing beat without a mid-bar jump", () => {
-  const { setMode, state, beat } = setup();
-  setMode("hard");
-  const start = state.playerY - state.line;
-  beat(37);
-  expect(state.lives).toBe(3);
-  expect(state.playerY - state.line).toBe(start);
-  beat(38);
-  expect(state.lives).toBe(3);
-  expect(state.playerY - state.line).toBe(start - 1);
+it("drains by active audio time and skips the pause gap", () => {
+  const { state, advance, pause } = setup();
+  pause(true, 11);
+  advance(101);
+  expect(state.seconds).toBeCloseTo(60 - 10 - 100 / 1200);
+  pause(false, 101);
+  advance(121);
+  expect(state.seconds).toBeCloseTo(29.25);
 });
-it("switches modes without changing the world and counts elapsed Hard bars", () => {
-  const { setMode, safe, state, beat } = setup();
+
+it("ends once before a late reveal even with lives remaining", () => {
+  const { state, safe, advance, bus } = setup();
+  const end = vi.fn();
+  bus.on("gameOver", end);
+  safe(61);
+  advance(90);
+  expect(state).toMatchObject({ phase: "over", lives: 3, seconds: 0, score: 0 });
+  expect(end).toHaveBeenCalledTimes(1);
+});
+
+it("applies Hard drain independently of frame cadence", () => {
+  const normal = setup();
+  const hard = setup();
+  hard.setMode("hard");
+  hard.advance(11);
+  hard.advance(31);
+  normal.advance(31);
+  expect(60 - hard.state.seconds).toBeCloseTo((60 - normal.state.seconds) * 1.35);
+});
+
+it("refills safe openings and caps the bank and multiplier in Easy", () => {
+  const { safe, state, setMode } = setup();
   setMode("soft");
   safe();
-  expect(state.score).toBe(10 + 5 * (state.cellsRevealed - 1));
-  expect(state.chain.combo).toBe(0);
-  beat(10);
-  setMode("medium");
-  safe();
-  expect(state.chain.combo).toBe(1);
-  setMode("hard");
-  beat(15);
-  expect(state.playerY - state.line).toBe(1);
-  beat(16);
-  expect(state.lives).toBe(2);
-  setMode("medium");
-  beat(50);
-  expect(state.lives).toBe(2);
+  expect(state.seconds).toBeCloseTo(61.5 + (state.cellsRevealed - 1) * 0.15);
+  for (let i = 0; i < 25; i++) safe();
+  expect(state.seconds).toBe(90);
+  expect(state.chain.multiplier).toBe(3);
+});
+
+it("keeps the bank unchanged when placing or removing flags across the frontier", () => {
+  const { world, state, act } = setup();
+  const { x, y } = world.origin;
+  for (let dx = -10; dx <= 10; dx++) {
+    for (let dy = -10; dy <= 10; dy++) {
+      const cell = { x: x + dx, y: y + dy };
+      if (world.view(cell).kind !== "hidden") continue;
+      for (const kind of ["flagged", "hidden"]) {
+        act({ type: "flag", cell, at: 1 });
+        expect(world.view(cell).kind).toBe(kind);
+        expect(state.seconds).toBe(60);
+      }
+    }
+  }
 });
 it("plays 200 safe moves with strictly increasing scores", () => {
   const { safe, state } = setup();
@@ -157,4 +182,23 @@ it("keeps total perfect moves across streaks and excludes Easy moves", () => {
   setMode("soft");
   safe();
   expect(state.perfectCount).toBe(2);
+});
+
+it("adds the same flat beat reward at triple score and keeps off-beat combos", () => {
+  const chain = { ...initialChain, combo: 7 };
+  for (const grade of ["perfect", "good", "off"] as const) {
+    expect(scoreMove(chain, "soft", grade, true, 2).points).toBe(90);
+    expect(scoreMove(chain, "hard", grade, true, 2).points).toBe(grade === "off" ? 90 : 95);
+  }
+});
+
+it("adds beat time once and deducts a mine penalty", () => {
+  const { state, world, safe, act } = setup();
+  safe();
+  expect(state.seconds).toBeCloseTo(61.75 + (state.cellsRevealed - 1) * 0.15);
+  const before = state.seconds;
+  const mine = Array.from({ length: 441 }, (_, i) => ({ x: i % 21 - 10, y: Math.floor(i / 21) - 10 }))
+    .find(cell => inspectMineForTest(world, cell))!;
+  act({ type: "reveal", cell: mine, at: 1 });
+  expect(state.seconds).toBeCloseTo(before - 10);
 });

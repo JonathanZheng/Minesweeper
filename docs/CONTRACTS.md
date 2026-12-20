@@ -13,7 +13,7 @@ Each worker edits only the folders it owns, to keep parallel branches mergeable.
 | `src/engine/` and `tests/engine/` | World engine | Chunked generator, constraint solver, `World` implementation, bot stress test |
 | `src/audio/` and `tests/audio/` | Audio engine | `AudioEngine`, `BeatClock`, procedural music, quantised sound effects |
 | `src/render/` | Board renderer | `BoardRenderer`, camera, picking |
-| `src/feel/` | Feel layer | `FeelLayer`: shake, pulses, particles, flashes, combo and danger line visuals |
+| `src/feel/` | Feel layer | `FeelLayer`: shake, pulses, particles, flashes, combo visuals |
 | `src/input/` | Input | `InputSource`: keyboard, mouse, cursor |
 | `src/game/` | Integration | Game loop, lives, score, combo, beat modes, wiring |
 | `src/ui/` and `design/` | UI design and build | Tokens, base stylesheet, HUD, menus, theme, with static prototypes in `design/prototypes/` and local webfonts in `public/fonts/` |

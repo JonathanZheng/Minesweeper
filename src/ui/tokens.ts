@@ -73,7 +73,7 @@ const lunaria = {
   reducedMotion: { shakeDistance: 0, meterScale: 1, impact: 0, reveal: 0 },
 } as const;
 
-/** RGB values for the renderer. The number inks and danger line stay fixed. */
+/** RGB values for the renderer. The number inks stay fixed. */
 export const warmAccents = {
   ochre: 0xc3a45e,
   sage: 0x9db39a,

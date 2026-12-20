@@ -8,9 +8,8 @@ An endless Minesweeper that you play to the beat. The board never ends, every mo
 
 - **Infinite board.** Pan in any direction and zoom from 0.5x to 2.5x. The board fades into the background at the screen edges, so it reads as an endless field.
 - **Never a forced guess.** After every reveal or chord, the engine can point to a cell that is provably safe within 12 cells of where you just played. An independent checker verifies this in the test suite.
-- **Played to music.** Four original tracks set the tempo. Reveal on the beat to build a combo and a score multiplier, with bonuses for perfect streaks, big cascades on the beat and timed chords.
-- **Keyboard as fast as mouse.** Every action has a key, with leaps, a frontier jump and a hint key. Both hands layouts work.
-- **Three lives.** A mine costs a life and breaks your combo. Hard mode adds a danger line that moves down one row every bar.
+- **Played to music.** Four original tracks set the tempo. Safe openings build a multiplier up to 3x. Playing on the beat adds a small bonus.
+- **Three lives and a time bank.** Open cells to refill the bank. A mine costs time and a life and breaks your combo. Emptying either ends the run.
 - **Calm, premium look.** Warm monochrome dark design with one accent colour, flat tiles and digits only.
 
 ## Play
@@ -45,11 +44,11 @@ Open the address that Vite prints. Pick a track and a mode, then choose New run.
 
 ## Beat modes and scoring
 
-- **Easy** follows the music visually. Only base points, extra cells and hint free bonuses score.
-- **Medium** grades each move against the beat: perfect within 45 ms, good within 90 ms. On beat moves chain into a combo, and every four moves raise the multiplier, up to 5x.
-- **Hard** adds a danger line that starts six rows above you and moves down one row per bar. Keep revealing further down, or lose a life.
+- **Easy** uses the standard time bank without timing bonuses.
+- **Medium** adds 5 points and 0.25 seconds for openings within 90 ms of the beat.
+- **Hard** uses Medium scoring and drains time 35% faster.
 
-Scoring values and the table of special combos are in [docs/game.md](docs/game.md). Combos are data, so adding one is a single table row.
+The bank starts at 60 seconds and drains faster as you play. See [game rules](docs/game.md) for refills, penalties and scoring.
 
 ## Tracks
 
