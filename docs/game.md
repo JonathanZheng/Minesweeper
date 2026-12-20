@@ -19,7 +19,7 @@ New run, Restart and Play again create a fresh world and session. Pause and wind
 
 ## Time bank and beat modes
 
-The accent bar starts at 30 seconds and holds up to 45. Reduced motion shows whole seconds. The audio clock drains one second per second at first. The rate increases continuously by 0.15 per active minute, so an idle Medium run lasts about 29 seconds. Hard multiplies the current rate by 1.35. Pause and window blur freeze both time and growth. Daily uses the same curve and UTC seed rules.
+The accent bar starts at 30 seconds and holds up to 45. Reduced motion shows whole seconds. The audio clock drains one second per second at first. The rate increases continuously by 0.3 per active minute, so an idle Medium run lasts about 28 seconds. Hard multiplies the current rate by 1.35. Pause and window blur freeze both time and growth. Daily uses the same curve and UTC seed rules.
 
 Tune these values in src/game/bank.ts. A safe reveal adds 0.8 seconds and a safe chord adds 1.2. Each additional cell adds 0.08. A mine costs 8 seconds and one life. Mixed chords only incur penalties. Placing or removing flags has no effect on the bank. A misplaced flag can cause a chord to open a mine.
 
