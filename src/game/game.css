@@ -1,0 +1,138 @@
+[hidden] {
+  display: none !important;
+}
+#run {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+#board {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  outline: none;
+  touch-action: none;
+}
+canvas {
+  display: block;
+}
+#line {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: 0 0 auto;
+  height: 100%;
+  border-bottom: 3px solid var(--danger);
+  background: var(--wash);
+}
+#status {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  align-items: center;
+  text-align: center;
+  padding: 12px 3vw;
+  gap: 8px;
+  min-height: 86px;
+}
+#status strong {
+  font: 700 30px var(--font-display);
+}
+#health,
+#chain,
+#ticks {
+  color: var(--accent);
+  font-size: 21px;
+}
+#status small {
+  display: block;
+  color: var(--sub);
+  font-size: 13px;
+}
+#details {
+  text-align: right;
+}
+#ticks {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 6px;
+}
+#ticks i {
+  background: var(--rule);
+  height: 3px;
+  width: 18px;
+}
+#ticks i.active {
+  background: var(--accent);
+}
+#overlay {
+  position: fixed;
+  inset: 0;
+  background: #100e0cc9;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 16px;
+  backdrop-filter: blur(5px);
+}
+#overlay section {
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  padding: 32px;
+  border-radius: 24px;
+  text-align: center;
+  width: min(410px, 100%);
+  line-height: 1.8;
+}
+#overlay .primary {
+  width: 100%;
+  margin: 22px 0 12px;
+}
+#overlay button:not(.primary) {
+  padding: 0 12px;
+}
+#overlay p {
+  color: var(--sub);
+  margin: 14px 0;
+  font-size: 14px;
+}
+#overlay #summary {
+  color: var(--accent);
+  font-size: 17px;
+}
+#error:not(:empty) {
+  position: fixed;
+  bottom: 0;
+  background: var(--surface);
+  padding: 16px;
+}
+@media (max-width: 780px) {
+  #status {
+    grid-template-columns: 44px 1fr 1fr 1fr;
+    padding: 8px;
+    gap: 4px;
+  }
+  #details {
+    grid-column: 1/-1;
+    text-align: center;
+    font-size: 13px;
+  }
+  #status #feedback {
+    display: inline;
+    margin-left: 8px;
+  }
+  #health,
+  #chain {
+    font-size: 16px;
+  }
+  #status strong {
+    font-size: 23px;
+  }
+  #ticks i {
+    width: 14px;
+  }
+  #overlay section {
+    padding: 20px;
+  }
+}
