@@ -101,3 +101,63 @@ it("recolours existing flags and the safe marker and rebuilds everything after c
   board.dispose();
   expect(canvas.dispatchEvent(new Event("webglcontextlost", {cancelable: true}))).toBe(true);
 });
+
+it("keeps relative zoom, pan and picking aligned when changing board size", async () => {
+  const { board, draw, fills } = await setup();
+  const count = fills.size;
+  board.zoomAt(280, 290, 1.5);
+  board.setLook({ tileSize: 80, gap: 3, numberScale: 100, fadeWidth: 14 });
+  draw();
+  expect(board.viewport.cellSize).toBe(120);
+  board.panBy(120, -240);
+  expect(board.pickCell(280, 290)).toEqual({ x: -1, y: 2 });
+  const anchor = board.pickCell(400, 170);
+  for (const [zoom, pitch] of [[0.1, 40], [4, 200], [1, 80]] as const) {
+    board.zoomAt(400, 170, zoom);
+    expect(board.viewport.cellSize).toBe(pitch);
+    expect(board.pickCell(400, 170)).toEqual(anchor);
+    draw();
+  }
+  expect(fills.size).toBe(count);
+  board.dispose();
+});
+
+it("coalesces look changes, repaints once and reuses textures across overview zoom", async () => {
+  const { board, draw, fills, tile, world } = await setup();
+  const look = { tileSize: 24, gap: 4, numberScale: 60, fadeWidth: 10 };
+  const initial = fills.size;
+  const old = tile(0);
+  board.setLook({ ...look, gap: 5 });
+  board.setLook(look);
+  draw();
+  expect(tile(0)).not.toBe(old);
+  expect(fills.size).toBe(initial * 2);
+  const index = Array.from({ length: 256 }, (_, i) => i).find(i => {
+    const cell = world.view({ x: i % 16, y: Math.floor(i / 16) });
+    return cell.kind === "revealed" && cell.adjacentMines > 0;
+  })!;
+  expect(index).toBeDefined();
+  const digit = tile(index);
+  board.setLook({ ...look });
+  board.zoomAt(280, 290, 0.5);
+  draw();
+  expect(tile(index)).not.toBe(digit);
+  board.zoomBy(280, 290, 2);
+  draw();
+  expect(tile(index)).toBe(digit);
+  expect(fills.size).toBe(initial * 2);
+  board.dispose();
+});
+
+it("replaces only the affected digit or fade textures", async () => {
+  const { board, fills, draw } = await setup();
+  const initial = fills.size;
+  const look = { tileSize: 52, gap: 3, numberScale: 75, fadeWidth: 14 };
+  board.setLook(look);
+  draw();
+  expect(fills.size).toBe(initial + 8);
+  board.setLook({ ...look, fadeWidth: 0 });
+  draw();
+  expect(fills.size).toBe(initial + 9);
+  board.dispose();
+});

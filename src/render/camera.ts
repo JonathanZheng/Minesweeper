@@ -1,17 +1,19 @@
 import { CHUNK_SIZE, type Cell } from "../contracts/board";
 import type { Viewport } from "../contracts/render";
 
-export const BASE_SIZE = 52;
+import { defaultLook } from "../ui/boardLook";
+
+export const BASE_SIZE = defaultLook.tileSize;
 export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 2.5;
 
-export function clampSize(size: number) {
-  return Math.max(BASE_SIZE * MIN_ZOOM, Math.min(BASE_SIZE * MAX_ZOOM, size));
+export function clampSize(size: number, base = BASE_SIZE) {
+  return Math.max(base * MIN_ZOOM, Math.min(base * MAX_ZOOM, size));
 }
 
 // Screen offsets are relative to the canvas centre. Integer world points are tile centres.
-export function zoomAt(view: Viewport, offset: Cell, zoom: number): Viewport {
-  const cellSize = clampSize(BASE_SIZE * zoom);
+export function zoomAt(view: Viewport, offset: Cell, zoom: number, base = BASE_SIZE): Viewport {
+  const cellSize = clampSize(base * zoom, base);
   const shift = 1 / view.cellSize - 1 / cellSize;
   return { cellSize, centre: {
     x: view.centre.x + offset.x * shift,

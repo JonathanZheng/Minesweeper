@@ -117,6 +117,10 @@
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
         </button>
       </div>
+      <span class="mode-label">Board difficulty</span>
+      <div class="segments difficulty" role="group" aria-label="Board difficulty"></div>
+      <p class="help difficulty-help" aria-live="polite"></p>
+      <span class="mode-label">Beat mode</span>
       <div id="modes" class="segments" role="group" aria-label="Beat mode">
         <button aria-pressed="false">Easy</button><button aria-pressed="true">Medium</button
         ><button aria-pressed="false">Hard</button>
@@ -213,7 +217,22 @@
               </button>
             </section>
             <section>
+              <h2>Board difficulty for new runs</h2>
+              <div class="segments difficulty" role="group" aria-label="Board difficulty"></div>
+              <p class="difficulty-help" aria-live="polite"></p>
+            </section>
+            <section>
               <h2>Appearance</h2>
+              <label class="row range">
+                <span>Board size</span>
+                <input type="range" name="tileSize" step="2" />
+                <output></output>
+              </label>
+              <label class="row range">
+                <span>Number size</span>
+                <input type="range" name="numberScale" step="5" />
+                <output></output>
+              </label>
               <button class="row" popovertarget="palette">
                 Accent colour<span class="edit" id="accent-name"></span>
               </button>

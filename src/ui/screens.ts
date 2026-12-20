@@ -1,4 +1,7 @@
 import type { AudioEngine, TrackMeta } from "../contracts/audio";
+import type { BoardDifficulty } from "../contracts/board";
+import { boardDifficultyLabels, boardDifficultyPresets } from "../engine";
+import { lookRanges } from "./boardLook";
 import { setupKeys } from "./keyEditor";
 import { settings } from "./settings";
 import type { WarmAccent } from "./tokens";
@@ -6,6 +9,27 @@ import type { WarmAccent } from "./tokens";
 const el = (id: string) => document.getElementById(id)!;
 export function setupSettings(audio: AudioEngine) {
   setupKeys();
+  const descriptions = {
+    relaxed: "More safe choices from single clues.",
+    standard: "Single clues often suffice.",
+    tricky: "Some moves need several clues.",
+  };
+  for (const group of document.querySelectorAll(".difficulty")) {
+    for (const level of Object.keys(boardDifficultyLabels) as BoardDifficulty[]) {
+      const button = document.createElement("button");
+      button.textContent = boardDifficultyLabels[level];
+      button.onclick = () => settings.set({ difficulty: level });
+      group.append(button);
+      settings.subscribe(({ difficulty }) => {
+        const selected = level === difficulty;
+        button.ariaPressed = String(selected);
+        if (selected) {
+          const density = boardDifficultyPresets[level].density * 100;
+          group.nextElementSibling!.textContent = density + "% mines · " + descriptions[level];
+        }
+      });
+    }
+  }
   const dialog = el("settings") as HTMLDialogElement;
   const palette = el("palette");
   const toggle = document.querySelector<HTMLButtonElement>(".palette-toggle")!;
@@ -41,12 +65,21 @@ export function setupSettings(audio: AudioEngine) {
       palette.hidePopover();
     };
   for (const input of dialog.querySelectorAll("input")) {
-    const key = input.name as keyof typeof settings.value;
-    const value = settings.value[key];
+    const key = input.name;
+    const lookKey = key === "tileSize" || key === "numberScale" ? key : null;
+    if (lookKey) {
+      const [min, max] = lookRanges[lookKey];
+      input.min = String(min);
+      input.max = String(max);
+    }
+    const value = lookKey ? settings.value.boardLook[lookKey] : settings.value[key as keyof typeof settings.value];
     function display() {
-      input.style.setProperty("--value", (100 * input.valueAsNumber) / Number(input.max) + "%");
-      input.nextElementSibling!.textContent = input.value + "%";
-      input.setAttribute("aria-valuetext", input.value + "%");
+      const min = Number(input.min);
+      const progress = (input.valueAsNumber - min) / (Number(input.max) - min);
+      input.style.setProperty("--value", 100 * progress + "%");
+      const label = input.value + (key === "tileSize" ? " px" : "%");
+      input.nextElementSibling!.textContent = label;
+      input.setAttribute("aria-valuetext", label);
     }
     if (typeof value === "boolean") input.checked = value;
     else {
@@ -55,6 +88,10 @@ export function setupSettings(audio: AudioEngine) {
     }
     input.oninput = () => {
       if (input.type === "range") display();
+      if (lookKey) {
+        settings.set({ boardLook: { ...settings.value.boardLook, [lookKey]: input.valueAsNumber } });
+        return;
+      }
       settings.set({ [key]: input.type === "range" ? input.valueAsNumber : input.checked });
     };
   }

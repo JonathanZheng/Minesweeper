@@ -1,7 +1,10 @@
 import { DEFAULT_BINDINGS, type KeyBindings } from "../contracts/input";
 import { warmAccents, type WarmAccent } from "./tokens";
 
+import { defaultLook, readLook, type BoardLook } from "./boardLook";
+
 export interface Settings {
+  boardLook: BoardLook;
   master: number;
   music: number;
   effects: number;
@@ -17,6 +20,7 @@ export interface Settings {
 }
 
 export const defaults: Settings = {
+  boardLook: defaultLook,
   master: 80,
   music: 70,
   effects: 85,
@@ -91,6 +95,7 @@ function read(storage: StorageAccess): Settings {
   for (const key of ["screenShake", "reducedMotion", "easyDig"] as const) {
     if (typeof data[key] === "boolean") result[key] = data[key];
   }
+  result.boardLook = readLook(data.boardLook);
   if (data.touchDefault === "flag") result.touchDefault = "flag";
   if (typeof data.accent === "string" && Object.hasOwn(warmAccents, data.accent)) result.accent = data.accent;
   if (typeof data.track === "string") result.track = data.track;
@@ -109,6 +114,7 @@ export function createSettings(storage = (): StorageAccess => localStorage) {
   const listeners = new Set<(value: Settings) => void>();
   function set(change: Partial<Settings>) {
     current = { ...current, ...change };
+    if (change.boardLook) current.boardLook = readLook(change.boardLook);
     try {
       storage().setItem(storageKey, JSON.stringify(current));
     } catch {
