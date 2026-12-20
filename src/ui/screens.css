@@ -93,3 +93,29 @@ body:has(dialog[open]) {
     padding: 4px 6px;
   }
 }
+.launch .crest {
+  width: clamp(110px, 18svh, 190px);
+}
+.launch .chooser {
+  margin: 24px 0;
+}
+.mode-label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.launch .help,
+.difficulty-help {
+  color: var(--sub);
+  margin: 8px 0 18px;
+  font-size: 14px;
+}
+#settings .difficulty-help {
+  text-align: center;
+}
+#settings section + section {
+  margin-top: 28px;
+}
+#settings h1 {
+  margin-bottom: 36px;
+}

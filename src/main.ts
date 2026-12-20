@@ -47,6 +47,7 @@ motion.addEventListener("change", applyMotion);
 const tracks = setupTracks(audio, TRACKS);
 settings.subscribe((s) => {
   renderer?.setAccent(s.accent);
+  renderer?.setLook(s.boardLook);
   applyMotion();
   input?.setBindings(s.bindings);
 });
@@ -158,12 +159,13 @@ async function start() {
       seed: crypto.getRandomValues(new Uint32Array(1))[0]!,
       reducedMotion: feelOptions(settings.value, motion.matches).reducedMotion,
     };
-    const world = createWorld(config);
+    const world = createWorld({ ...config, difficulty: settings.value.difficulty });
     el("brand").hidden = el("links").hidden = el("menu").hidden = el("overlay").hidden = true;
     el("run").hidden = false;
     renderer = createBoardRenderer(world);
     const view = renderer;
     view.setAccent(settings.value.accent);
+    view.setLook(settings.value.boardLook);
     view.setReducedMotion(config.reducedMotion);
     await view.mount(board);
     const run = createGame(world, clock, config);

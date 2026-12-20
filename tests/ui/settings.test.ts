@@ -89,3 +89,19 @@ it("defaults existing saves to standard and persists board difficulty", () => {
   store.set({ difficulty: "tricky" });
   expect(createSettings(storage).value.difficulty).toBe("tricky");
 });
+
+it("persists board preferences and falls back independently for invalid fields", () => {
+  const storage = memory();
+  const store = createSettings(storage);
+  const boardLook = { tileSize: 96, numberScale: 50, gap: 0, fadeWidth: 30 };
+  store.set({ difficulty: "tricky", boardLook });
+  expect(createSettings(storage).value).toMatchObject({ difficulty: "tricky", boardLook });
+  storage().setItem(storageKey, JSON.stringify({
+    difficulty: "unknown", boardLook: { tileSize: 23, numberScale: 151, gap: "4", fadeWidth: 0 },
+  }));
+  expect(createSettings(storage).value).toMatchObject({
+    difficulty: "standard", boardLook: { ...defaults.boardLook, fadeWidth: 0 },
+  });
+  store.set({ boardLook: { tileSize: Infinity, numberScale: 49, gap: -1, fadeWidth: 31 } });
+  expect(store.value.boardLook).toEqual(defaults.boardLook);
+});

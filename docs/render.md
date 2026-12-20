@@ -8,9 +8,13 @@ Pass the player's Warm accent to `setAccent(name)` before mount and whenever the
 
 Rendering pauses on WebGL context loss. After restoration the renderer rebuilds every texture using the latest accent and repaints active chunks. Dirty cells remain queued during the interruption.
 
-Integer coordinates denote cell centres. The viewport uses CSS pixels per cell, including the gap. The pitch ranges from 26 to 130 with 52 at normal zoom. Picking accounts for canvas position and CSS scaling. The camera follows a cursor in the outer 18 percent of either axis. A manual viewport change cancels follow.
+Integer coordinates denote cell centres. The viewport uses CSS pixels per cell, including the gap. The pitch ranges from 0.5x to 2.5x the chosen base, normally 52 pixels. Call `setLook(settings.boardLook)` before mount and on settings changes. Changing the base keeps the centre and zoom factor.
 
-The renderer is the only consumer of `world.drainDirty()`. Calling it from the game loop would discard changes before the renderer sees them. The renderer drains world changes each animation frame and combines them with explicit dirty cells. Only chunks intersecting the viewport stay attached. Leaving groups supply sprites for incoming groups. The spare pool retains at most the longer side of the visible chunk rectangle in chunks. Each cell uses one sprite with a shared raster texture. The overview colour variant below 14 pixels is reserved for smaller pitches outside the current zoom limits. One stretched texture fades the outer 14 percent of each axis. Idle frames skip drawing.
+`BoardLook` contains `tileSize` (24 to 96 CSS pixels), `gap` (0 to 8 design units beside a 40 unit Warm tile, default 3), `numberScale` (50 to 150 percent of the Warm digit, default 100) and `fadeWidth` (0 to 30 percent per edge, default 14). The renderer combines pending changes at draw time. Gap changes rebuild the texture set. Number and fade changes replace only their own textures. Pitch changes reuse textures. [Large tiles with small digits](screenshots/look-board.png)
+
+Picking accounts for canvas position and CSS scaling. The camera follows a cursor in the outer 18 percent of either axis. A manual viewport change cancels follow.
+
+The renderer is the only consumer of `world.drainDirty()`. Calling it from the game loop would discard changes before the renderer sees them. The renderer drains world changes each animation frame and combines them with explicit dirty cells. Only chunks intersecting the viewport stay attached. Leaving groups supply sprites for incoming groups. The spare pool retains at most the longer side of the visible chunk rectangle in chunks. Each cell uses one sprite with a shared raster texture. Crossing a pitch of 14 pixels repaints visible chunks, replacing digits with colour below that threshold. One stretched texture fades the edges. Idle frames skip drawing.
 
 ## Measurements
 

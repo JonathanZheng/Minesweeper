@@ -4,7 +4,9 @@ import type { BoardRenderer, FeelView, Viewport } from "../contracts/render";
 import { warmTheme, type WarmAccent } from "../ui/tokens";
 import { BASE_SIZE, clampSize, pick, visible, zoomAt } from "./camera";
 import { Chunks } from "./chunks";
-import { makeTiles } from "./tiles";
+import { defaultLook, type BoardLook } from "../ui/boardLook";
+export type { BoardLook } from "../ui/boardLook";
+import { digitThreshold, makeTiles } from "./tiles";
 
 export { BASE_SIZE, MAX_ZOOM, MIN_ZOOM } from "./camera";
 
@@ -38,6 +40,7 @@ export function createChunks(world: World, field: Container, lookup: (state: Cel
 }
 
 export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
+  setLook(look: BoardLook): void;
   setAccent(name: WarmAccent): void;
   panBy(dxPx: number, dyPx: number): void;
   zoomBy(clientX: number, clientY: number, factor: number): void;
@@ -45,6 +48,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
   setHint(cell: Cell | null): void;
   setReducedMotion(value: boolean): void;
 } {
+  let look = defaultLook;
   let view: Viewport = { centre: world.origin, cellSize: BASE_SIZE };
   let app: Application | undefined;
   let disposed = false;
@@ -62,7 +66,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
 
   function setViewport(next: Viewport) {
     target = null;
-    view = { centre: {...next.centre}, cellSize: clampSize(next.cellSize) };
+    view = { centre: {...next.centre}, cellSize: clampSize(next.cellSize, look.tileSize) };
     redraw = true;
   }
 
@@ -80,7 +84,9 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     if (disposed) return instance.destroy(true);
     app = instance;
     let paintedAccent = accent;
-    tiles = makeTiles(warmTheme(accent));
+    tiles = makeTiles(warmTheme(accent), look);
+    let paintedLook = look;
+    let overview = view.cellSize < digitThreshold;
     const ring = sprite(tiles.cursor);
     const marker = sprite(tiles.hint);
     const fade = sprite(tiles.fade);
@@ -110,20 +116,26 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
         frame = requestAnimationFrame(draw);
         return;
       }
-      if (rebuild || paintedAccent !== accent) {
-        if (rebuild) {
+      const nextOverview = view.cellSize < digitThreshold;
+      if (rebuild || paintedLook !== look || paintedAccent !== accent || overview !== nextOverview) {
+        if (rebuild || paintedLook.gap !== look.gap) {
           const old = tiles;
-          tiles = makeTiles(warmTheme(accent));
+          tiles = makeTiles(warmTheme(accent), look);
           ring.texture = tiles.cursor;
-          fade.texture = tiles.fade;
           old.destroy();
-          rebuild = false;
         } else {
-          tiles.setAccent(warmTheme(accent));
+          if (paintedAccent !== accent) tiles.setAccent(warmTheme(accent));
+          if (paintedLook.numberScale !== look.numberScale) tiles.setNumberScale(look.numberScale);
+          if (paintedLook.fadeWidth !== look.fadeWidth) tiles.setFade(look.fadeWidth);
         }
-        paintedAccent = accent;
+        fade.texture = tiles.fade;
         marker.texture = tiles.hint;
-        chunks.repaint();
+        if (rebuild || paintedLook.gap !== look.gap || paintedLook.numberScale !== look.numberScale ||
+            paintedAccent !== accent || overview !== nextOverview) chunks.repaint();
+        rebuild = false;
+        paintedLook = look;
+        overview = nextOverview;
+        paintedAccent = accent;
         redraw = true;
       }
       const requestedWidth = parent.clientWidth;
@@ -185,7 +197,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     setViewport(zoomAt(view, {
       x: ((x - rect.left) / rect.width - 0.5) * app.screen.width,
       y: ((y - rect.top) / rect.height - 0.5) * app.screen.height,
-    }, zoom));
+    }, zoom, look.tileSize));
   }
 
   return {
@@ -197,6 +209,14 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     pickCell(x, y) {
       return app ? pick(view, app.canvas.getBoundingClientRect(), x, y, app.screen.width, app.screen.height) : null;
     },
+    setLook(next) {
+      if (look === next) return;
+      if (look.tileSize !== next.tileSize) {
+        view = { centre: view.centre, cellSize: view.cellSize / look.tileSize * next.tileSize };
+        redraw = true;
+      }
+      look = next;
+    },
     setAccent(name) { accent = name; },
     panBy(dxPx, dyPx) {
       const { centre, cellSize } = view;
@@ -205,7 +225,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
       }});
     },
     zoomAt: applyZoom,
-    zoomBy(x, y, factor) { applyZoom(x, y, view.cellSize * factor / BASE_SIZE); },
+    zoomBy(x, y, factor) { applyZoom(x, y, view.cellSize * factor / look.tileSize); },
     follow(cell) {
       if (!app) return;
       if (Math.abs(cell.x - view.centre.x) * view.cellSize >= app.screen.width * 0.32 ||
