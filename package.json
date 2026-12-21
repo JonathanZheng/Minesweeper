@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:stress": "VITE_ENGINE_STRESS=1 vitest run tests/engine"
+    "test:stress": "VITE_ENGINE_STRESS=1 vitest run tests/engine",
+    "build:verifier": "vite build --ssr server/check.mjs --outDir server/dist",
+    "verify:runs": "node server/worker.mjs"
   },
   "devDependencies": {
     "jsdom": "^29.1.1",
