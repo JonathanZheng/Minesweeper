@@ -367,7 +367,9 @@ el("restart").onclick = () => start(daily);
 el("continue").onclick = () => (game?.state.phase === "paused" ? resume() : start(daily));
 el("replay").onclick = () => start(daily, lastRun);
 el("home").onclick = () => {
-  if (!busy) menu();
+  if (busy) return;
+  menu();
+  tracks.play();
 };
 el("pause").onclick = () => game?.pause(true, player ? undefined : clock.now());
 window.addEventListener("blur", () => game?.pause(true, player ? undefined : clock.now()));
