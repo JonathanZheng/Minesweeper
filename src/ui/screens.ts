@@ -130,6 +130,9 @@ export function setupTracks(audio: AudioEngine, tracks: readonly (TrackMeta & { 
       return track;
     },
     stop,
+    play() {
+      if (button.ariaPressed !== "true") void preview();
+    },
     pulse() {
       if (button.ariaPressed !== "true") return;
       if (document.documentElement.dataset.reducedMotion === "true") {

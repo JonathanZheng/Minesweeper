@@ -8,6 +8,9 @@ const history = createHistory();
 const format = (n: number) => n.toLocaleString();
 const time = (n: number) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0");
 
+const trophy =
+  '<svg class="icon" role="img" aria-label="Personal best" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg>';
+
 function levelLabel(run: Run) {
   const level = difficultyOf(run);
   return level[0]!.toUpperCase() + level.slice(1);
@@ -161,12 +164,26 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
       const row = document.createElement("tr");
       const best = records.some((b) => b.number === r.number);
       row.classList.toggle("best", best);
-      row.innerHTML = `<td>${r.number}</td><th scope="row"></th><td>${beatModeLabels[r.mode]}</td><td>${format(r.score)}</td><td>${time(r.duration)}</td>
-        <td>${best ? '<svg class="icon" role="img" aria-label="Personal best" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 1 1-10 0zM7 6H3q0 7 5 7m9-7h4q0 7-5 7m-4 2v5m-4 0h8"/></svg>' : ""}</td>`;
-      row.cells[1]!.textContent = r.dailyDate ? trackLabel(r) : `${r.track} · ${levelLabel(r)}`;
+      const cell = (tag: "td" | "th", text: string) => {
+        const c = document.createElement(tag);
+        c.textContent = text;
+        return c;
+      };
+      const mark = cell("td", "");
+      if (best) mark.innerHTML = trophy;
+      const name = cell("th", r.dailyDate ? trackLabel(r) : `${r.track} · ${levelLabel(r)}`);
+      name.scope = "row";
+      row.append(
+        cell("td", String(r.number)),
+        name,
+        cell("td", beatModeLabels[r.mode]),
+        cell("td", format(r.score)),
+        cell("td", time(r.duration)),
+        mark,
+      );
       const date = document.createElement("small");
       date.textContent = r.dailyDate ? r.dailyDate + " UTC" : new Date(r.date).toLocaleDateString();
-      row.cells[1]!.append(date);
+      name.append(date);
       body.append(row);
     }
     el("table-wrap").scrollTop = 0;

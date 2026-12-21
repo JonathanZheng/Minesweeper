@@ -1,4 +1,6 @@
 import { Application, Container, Sprite, type Texture } from "pixi.js";
+// Replaces the shader sync code Pixi builds with new Function, so the CSP can omit unsafe-eval.
+import "pixi.js/unsafe-eval";
 import { CHUNK_SIZE, type CellView, type Cell, type World } from "../contracts/board";
 import type { BoardRenderer, FeelView, Viewport } from "../contracts/render";
 import { gameTheme, type Appearance, type WarmAccent } from "../ui/tokens";
