@@ -126,15 +126,17 @@ it("moves the player's best into the table when the page expands", async () => {
     rank: i + 1, name: "Jo", is_me: i === 74, score: 100 - i, cells: 4, duration: 65,
   }));
   const fetchBoard = vi.fn().mockResolvedValueOnce([...rows.slice(0, 50), rows[74]])
-    .mockResolvedValueOnce(rows).mockResolvedValue([]);
+    .mockResolvedValueOnce(rows).mockResolvedValue([...rows.slice(0, 49), rows[74]]);
   setupHistory(vi.fn(), () => ({ track: "Blue", mode: "soft" }), { ...online, fetchBoard });
   el("global").click();
   await Promise.resolve();
   expect(el("board-rows").children).toHaveLength(50);
   expect(el("board-own").textContent).toBe("Your rank: 75 · 26 points · 4 cells · 1:05");
   expect(el("board-size").hidden).toBe(false);
+  el("board-size").focus();
   el("board-size").click();
   await Promise.resolve();
+  expect(document.activeElement).toBe(el("board-table"));
   expect(fetchBoard).toHaveBeenLastCalledWith(fetchBoard.mock.calls[0]![0], 100);
   expect(el("board-own").hidden).toBe(true);
   expect(el("board-rows").querySelectorAll(".best")).toHaveLength(1);

@@ -83,6 +83,8 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
     const body = el("board-rows");
     const own = el("board-own");
     const size = el("board-size");
+    const resizing = document.activeElement === size;
+    if (resizing) state.focus();
     own.hidden = size.hidden = true;
     own.textContent = "";
     body.replaceChildren();
@@ -97,11 +99,11 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
         own.textContent = `Your rank: ${format(player.rank)} · ${format(player.score)} points · ${format(player.cells)} cells · ${time(player.duration)}`;
         own.hidden = false;
       }
-      size.hidden = rows.length < 50 && limit === 50;
+      const page = rows.filter(r => r.rank <= limit);
+      size.hidden = limit === 50 ? page.length < 50 : page.length <= 50;
       size.textContent = limit === 50 ? "Show top 100" : "Show top 50";
       size.onclick = () => void showBoard(limit === 50 ? 100 : 50);
-      for (const r of rows) {
-        if (r.rank > limit) continue;
+      for (const r of page) {
         const row = document.createElement("tr");
         row.classList.toggle("best", r.is_me);
         const values = [String(r.rank), r.name + (r.is_me ? " (you)" : ""), format(r.score), format(r.cells), time(r.duration)];
@@ -115,11 +117,13 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
       }
       el("board-table").hidden = !rows.length;
       el("board-table").scrollTop = 0;
+      if (resizing && document.activeElement === state && page.length) el("board-table").focus();
     } catch (error) {
       if (id !== request) return;
       const missing = error instanceof Error && error.message === unconfigured;
       state.textContent = missing ? unconfigured : unavailable;
       el("board-retry").hidden = missing;
+      if (resizing && document.activeElement === state && !missing) el("board-retry").focus();
     }
   }
 

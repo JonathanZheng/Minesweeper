@@ -378,7 +378,7 @@
                 <button id="global-daily">Daily</button><button id="global-track">Track</button>
               </div>
               <h2 id="board-title"></h2>
-              <p id="board-state" role="status"></p>
+              <p id="board-state" role="status" tabindex="-1"></p>
               <button id="board-retry" hidden>Retry</button>
               <div id="board-table" tabindex="0" role="region" aria-labelledby="board-title" hidden>
                 <table>
@@ -387,7 +387,7 @@
                 </table>
               </div>
               <p id="board-own" role="status" hidden></p>
-              <button id="board-size" hidden>Show top 100</button>
+              <button id="board-size" type="button" aria-controls="board-rows" hidden>Show top 100</button>
             </div>
             <p id="no-runs" role="status" hidden></p>
             <div id="table-wrap" tabindex="0" role="region" aria-label="Run scores">
