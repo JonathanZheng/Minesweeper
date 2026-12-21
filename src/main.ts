@@ -56,11 +56,13 @@ const tracks = setupTracks(audio, TRACKS);
 // until a gesture, so let explicit track controls take ownership before click.
 const greeting = new AbortController();
 function greet(event?: Event) {
+  if (event instanceof KeyboardEvent && ["Tab", "Shift", "Alt", "Control", "Meta"].includes(event.key)) return;
   const activates = !(event instanceof KeyboardEvent) || event.key === "Enter" || event.key === " ";
   if (activates && event?.target instanceof Element && event.target.closest("#preview, [data-step]")) {
     greeting.abort();
     return;
   }
+  // Gestures may overlap pending unlocks. The first success aborts all other greetings.
   void audio.unlock().then(() => {
     if (greeting.signal.aborted || busy || game) return;
     greeting.abort();
