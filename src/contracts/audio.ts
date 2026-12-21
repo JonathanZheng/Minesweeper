@@ -100,3 +100,12 @@ export interface AudioEngine {
   setMusicVolume(value: number): void;
   setSfxVolume(value: number): void;
 }
+
+/** A prepared track. Its clock supplies tempo, fractional beat position and ticks. */
+export interface MusicSource {
+  readonly clock: BeatClock;
+  /** Start or resume from a user gesture after audio unlock. Safe during playback. */
+  play(): Promise<void>;
+  /** Freeze playback and the grading clock together. No effect before first play. */
+  pause(): void;
+}

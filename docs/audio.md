@@ -30,3 +30,10 @@ Beat and bar counters start at zero and advance continuously. The lab displays t
 Append a unique preset to `TRACKS` in `src/audio/tracks.ts`. Supply the bass tonic as a MIDI note, scale offsets in semitones, and a list of chord roots as zero-based scale degrees. Negative degrees descend into the previous octave. Reveal values use the same scale.
 
 Pass the five section lengths in bars to `arrangement`. It computes contiguous sections and loops from the build. Enter drum steps from 0 to 15 in a four-beat bar. Lead pairs give step and chord-relative scale degree. Bass triples add length in sixteenths. Choose a lead waveform, update the preset expectations in `tests/audio`, run `npm test` and audition both intensity extremes in the lab.
+
+## Music sources
+
+The built-in engine also implements `MusicSource`. After unlock and track selection,
+`await source.play()` starts or resumes playback. Repeating it preserves the beat.
+Use `source.pause()` and the same `source.clock` throughout. Existing callers can
+still use separate start and resume commands. See [music sources](music-sources.md).

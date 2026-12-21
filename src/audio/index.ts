@@ -1,4 +1,4 @@
-import type { AudioEngine, TrackMeta } from "../contracts/audio";
+import type { AudioEngine, MusicSource, TrackMeta } from "../contracts/audio";
 import { Transport } from "./clock";
 import { effect } from "./effects";
 import { musicLayers, scheduleStep } from "./music";
@@ -14,7 +14,7 @@ const clamp = (value: number) => Math.min(1, Math.max(0, value));
 export function createAudioEngine(
   context = new AudioContext(),
   output: AudioNode = context.destination,
-): AudioEngine & { setMaxQuantiseWait(seconds: number): void } {
+): AudioEngine & MusicSource & { setMaxQuantiseWait(seconds: number): void } {
   let track = TRACKS[0]!;
   const clock = new Transport(context, track);
   const synth = new Synth(context);
@@ -100,6 +100,16 @@ export function createAudioEngine(
     node.gain.setTargetAtTime(clamp(value), context.currentTime, 0.015);
   }
 
+  function start() {
+    if (wake !== undefined) return;
+    clock.start(context.currentTime + 0.05);
+    step = 0;
+    layers.setIntensity(intensity);
+    schedule();
+    wake = window.setInterval(schedule, 25);
+    notify();
+  }
+
   return {
     clock,
     async unlock() {
@@ -117,14 +127,11 @@ export function createAudioEngine(
       track = { ...preset, ...meta };
       stop();
     },
-    start() {
-      if (wake !== undefined) return;
-      clock.start(context.currentTime + 0.05);
-      step = 0;
-      layers.setIntensity(intensity);
-      schedule();
-      wake = window.setInterval(schedule, 25);
-      notify();
+    start,
+    // MusicSource callers use play. Existing engine callers keep start and resume.
+    play() {
+      start();
+      return resume();
     },
     pause,
     resume,

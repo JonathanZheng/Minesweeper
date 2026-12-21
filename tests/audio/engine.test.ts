@@ -1,3 +1,4 @@
+import type { MusicSource } from "../../src/contracts/audio";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createAudioEngine, TRACKS } from "../../src/audio";
 
@@ -199,4 +200,34 @@ it("keeps a new pause active when a previous resume settles", async () => {
   expect(context.state).toBe("running");
   engine.playSfx("flag");
   expect(starts.length).toBeGreaterThan(0);
+});
+
+it.each(TRACKS)("plays $name through the shared music clock", async track => {
+  const { context, engine, starts } = setup();
+  const source: MusicSource = engine;
+  const tick = vi.fn();
+  const unsubscribe = source.clock.onBeat(tick);
+  await engine.loadTrack(track);
+  expect(source.clock.bpm).toBe(track.bpm);
+  source.pause();
+  expect(context.suspend).not.toHaveBeenCalled();
+  expect(source.clock.beatPosition()).toBe(0);
+  await source.play();
+  const origin = starts[0]!;
+  context.currentTime = origin + 30 / track.bpm;
+  const frame = vi.mocked(requestAnimationFrame).mock.calls.at(-1)![0];
+  frame(0);
+  expect(tick).toHaveBeenCalledWith(expect.objectContaining({ beat: 0, audioTime: origin }));
+  unsubscribe();
+  source.pause();
+  expect(source.clock.beatPosition()).toBeCloseTo(0.5);
+  await source.play();
+  await source.play();
+  expect(context.resume).toHaveBeenCalledOnce();
+  context.currentTime = origin + 60 / track.bpm;
+  frame(0);
+  expect(tick).toHaveBeenCalledOnce();
+  expect(source.clock.beatPosition()).toBeCloseTo(1);
+  expect(source.clock.grade(source.clock.now()).grade).toBe("perfect");
+  engine.stop();
 });
