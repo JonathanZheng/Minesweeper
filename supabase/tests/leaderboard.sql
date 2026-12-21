@@ -80,6 +80,28 @@ update public.runs set created_at = now() - interval '1 minute';
 set local role authenticated;
 select public.submit_run('Test Track','hard','standard','2026-12-21',150,12,6,1,40,public._replay(20261221,'standard','Test Track'));
 
+select public._expect($q$ update public.runs set verification = 'verified' $q$, '42501');
+reset role;
+do $$
+begin
+  if exists (select from public.leaderboard('standard', null, 'Test Track', 'medium'))
+    or exists (select from public.leaderboard('standard', '2026-12-21')) then
+    raise exception 'pending scores visible';
+  end if;
+end;
+$$;
+set local role service_role;
+update public.runs set verification = 'rejected' where track = 'Test Track' and score = 500;
+reset role;
+do $$
+begin
+  if exists (select from public.leaderboard('standard', null, 'Test Track', 'medium')) then
+    raise exception 'rejected score visible';
+  end if;
+end;
+$$;
+update public.runs set verification = 'verified' where track = 'Test Track';
+
 -- A visitor who is not signed in can read boards but cannot submit.
 select set_config('request.jwt.claims', '', true);
 set local role anon;

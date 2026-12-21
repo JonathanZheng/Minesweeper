@@ -31,12 +31,26 @@ It refuses a run when:
 - the replay's board difficulty or track differ from the run, or for a daily run its seed is not the date written as digits (2026-12-21 is 20261221),
 - the player already submitted in the last 10 seconds or 500 times in the last day.
 
-These checks stop impossible and abusive submissions. They do not prove a score is honest, because the client reports the score. Every run keeps its replay so scores can be verified by playing the replay back later.
+## Replay verification
+
+New and existing runs start as `pending`. Both boards select only `verified` rows before ranking. A pending or rejected personal best cannot displace a verified score. Submission success means the replay is queued.
+
+Run one scheduled Node worker on a trusted host every minute, without overlapping invocations. This keeps engine work outside database transactions and isolates each replay in a child process. Each invocation checks up to 25 pending rows, oldest first. A conditional update records the verdict only while the row is pending. Database or worker startup failures leave rows queued for retry.
+
+Enable the scheduler's no-overlap setting or use `flock -n /var/lock/minesweeper-verifier.lock npm run verify:runs` on Linux with a writable lock path. A batch of 25 timeouts can take over six minutes.
+
+Check progress in the SQL editor with `select verification, count(*) from public.runs group by verification`. Divide the pending count by 25 and round up for the estimated minutes to clear the current backlog if a full batch completes each minute. Skipped invocations and retries increase the wait.
+
+1. Apply all migrations in order. Expect empty boards until the worker processes the backlog.
+2. On the worker host run `npm ci` and `npm run build:verifier` from the game checkout. Rebuild when game rules change. The bundle uses the same world, game and time bank as the browser with recorded audio seconds and no renderer or Web Audio context.
+3. Inject `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the host secret store into the scheduled command `npm run verify:runs`. Keep the service key out of browser builds and source control. Monitor failures and the number of pending rows.
+
+The worker checks the track grid using the recorded timing error to infer device offset. It replays moves, hints and mode changes, requires game over and compares final mode, score, cells, best combo, perfect count and whole elapsed seconds. A timeout allows 250 ms for frame delay. Mismatches and replays exceeding the 15 second or 256 MiB heap budget are rejected. Long stalls or changes to engine rules can invalidate honest recordings. This checks consistency only. A fabricated sequence of legal inputs can still pass.
 
 ## Setup
 
 1. Turn on anonymous sign-ins: Supabase dashboard, Authentication, Sign In / Providers, Allow anonymous sign-ins.
-2. Apply the migration. With the Supabase CLI: `supabase db push --db-url <connection string>`. Or run the file in the SQL editor.
+2. Apply the migrations in order. With the Supabase CLI: `supabase db push --db-url <connection string>`. Or run the file in the SQL editor.
 3. Check the rules by running `supabase/tests/leaderboard.sql` against the database. It rolls itself back and prints `leaderboard checks passed`.
 
 The game only needs the project URL and the publishable key, which are safe to ship in the browser. The secret key and database password must never reach client code.
