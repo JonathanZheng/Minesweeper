@@ -28,7 +28,7 @@ as $$
   with best as (
     select distinct on (r.player_id) r.*
     from public.runs r
-    where r.difficulty = p_difficulty
+    where r.verification = 'verified' and r.difficulty = p_difficulty
       and (
         (p_daily_date is not null and r.daily_date = p_daily_date)
         or (p_daily_date is null and r.daily_date is null and r.track = p_track and r.mode = p_mode)

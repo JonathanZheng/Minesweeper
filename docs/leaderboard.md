@@ -11,7 +11,7 @@ Players are anonymous Supabase auth users with a display name of 1 to 20 charact
 | `set_player_name(p_name)` | signed in | Creates or renames the caller's player. Names are trimmed and cannot hold control characters. |
 | `submit_run(p_track, p_mode, p_difficulty, p_daily_date, p_score, p_cells, p_combo, p_perfect, p_duration, p_replay)` | signed in, name set | Saves one finished run and returns its id. |
 | `leaderboard(p_difficulty, p_daily_date, p_track, p_mode, p_limit)` | anyone | Returns each player's best run on a board, best first, with `rank` and `is_me`. |
-| `leaderboard_with_me(p_difficulty, p_daily_date, p_track, p_mode, p_limit)` | anyone | Returns the caller's best run with its full board rank plus the requested leading rows, without duplicates. |
+| `leaderboard_with_me(p_difficulty, p_daily_date, p_track, p_mode, p_limit)` | anyone | Returns the caller's best verified run with its full board rank plus the requested leading rows, without duplicates. |
 
 ## Boards
 
