@@ -2,41 +2,10 @@ import type { MusicSource } from "../../src/contracts/audio";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createAudioEngine, TRACKS } from "../../src/audio";
 
-function parameter() {
-  return {
-    value: 0, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(),
-    linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
-  };
-}
+import { audioContext } from "./context";
 
 function setup() {
-  const starts: number[] = [];
-  const node = () => ({
-    context,
-    connect: (target: unknown) => target,
-    disconnect: vi.fn(),
-  });
-  const source = () => ({
-    ...node(), frequency: parameter(),
-    start: (at: number) => starts.push(at), stop: vi.fn(),
-  });
-  const context = {
-    currentTime: 1, sampleRate: 8000, baseLatency: 0, outputLatency: 0,
-    state: "running",
-    suspend: vi.fn(async () => { context.state = "suspended"; }),
-    resume: vi.fn(async () => { context.state = "running"; }),
-    get destination() { return node(); },
-    createGain: vi.fn(() => ({ ...node(), gain: parameter() })),
-    createOscillator: vi.fn(source),
-    createBufferSource: vi.fn(source),
-    createBiquadFilter: vi.fn(() => ({ ...node(), Q: parameter(), frequency: parameter() })),
-    createDynamicsCompressor: vi.fn(() => ({
-      ...node(), threshold: parameter(), knee: parameter(), ratio: parameter(),
-      attack: parameter(), release: parameter(),
-    })),
-    createWaveShaper: vi.fn(node),
-    createBuffer: vi.fn(() => ({ getChannelData: () => new Float32Array(8000) })),
-  };
+  const { context, starts } = audioContext();
   const engine = createAudioEngine(context as unknown as AudioContext);
   return { context, engine, starts };
 }
@@ -230,4 +199,14 @@ it.each(TRACKS)("plays $name through the shared music clock", async track => {
   expect(source.clock.beatPosition()).toBeCloseTo(1);
   expect(source.clock.grade(source.clock.now()).grade).toBe("perfect");
   engine.stop();
+});
+
+it("starts the selected track after unlocking a fresh context", async () => {
+  const { context, engine, starts } = setup();
+  context.state = "suspended";
+  await engine.unlock();
+  await engine.loadTrack(TRACKS[1]!);
+  engine.start();
+  expect(context.state).toBe("running");
+  expect(starts.length).toBeGreaterThan(0);
 });
