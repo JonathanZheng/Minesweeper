@@ -105,7 +105,7 @@
 #board-rows th {
   overflow-wrap: anywhere;
 }
-#post-info, #name-error, #post-status {
+#post-info, #name-rules, #name-error, #post-status {
   font-size: 14px;
   color: var(--sub);
 }

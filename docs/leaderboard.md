@@ -62,3 +62,21 @@ Copy `.env.example` to `.env` in the project root. Fill in `SUPABASE_URL` and `S
 The browser loads Supabase on demand. Global reads need no sign-in. Posting starts off. Enable it in Settings with a display name. On submission the library restores the anonymous session or signs in, then the client sets the name and sends track, beat mode, difficulty, daily date if applicable, score, cells, combo, perfect count, duration in seconds and the replay with its seed and every move. The game sends no email or device identifiers. Clearing browser storage can lose the anonymous identity.
 
 The outbox keeps up to 20 pending runs in `sweep.outbox.v1`, oldest dropped first. Storage failures leave changes in memory only. With posting enabled, a page load or finished game retries pending runs in order under the current name. A sign-in failure, network error or rate limit stops the pass. Invalid runs are discarded. Turning posting off pauses retries. Replay playback never posts. An interrupted response after a successful insert can cause a duplicate submission, but only one best appears per player.
+
+## Display name moderation
+
+The owner must apply all migrations in filename order to hosted Supabase before deploying the client. The old database cannot return the blocked name error. The database replaces existing blocked names with Player. It rejects new matches against a short English word list after folding case and common substitutions. Spaces and punctuation other than mapped symbols separate words. This can miss variants and catch innocent substrings. Review reports manually. Rejected names leave scores queued for retry after the player changes their name.
+
+To add a word, copy the definition of `public.blocked_player_name` into a new migration using `create or replace function`. Add a lowercase alternative separated by `|` inside the pattern. Use the whole word group for terms that occur inside ordinary names. Add blocked and allowed examples to `supabase/tests/leaderboard.sql` and run it before deploying.
+
+In the Supabase SQL editor, find the player by name and check the score and track to distinguish duplicate names. Use the matching UUID in the owner commands below.
+
+```sql
+select p.id, p.name, p.name_locked, r.track, r.score, r.created_at
+from public.players p left join public.runs r on r.player_id = p.id
+where p.name = 'Reported name';
+
+select public.moderate_player_name('00000000-0000-0000-0000-00000000000a', 'Player');
+```
+
+The replacement applies to all boards and stays in place when the game resends a saved name. Pass null in place of 'Player' to allow player edits again. The next accepted name will then replace the owner name.

@@ -40,6 +40,32 @@ select public._expect($q$ select public.submit_run('Test Track','medium','standa
 select public._expect($q$ select public.set_player_name('   ') $q$, '22023');
 select public._expect($q$ select public.set_player_name(repeat('x', 21)) $q$, '22023');
 select public._expect($q$ select public.set_player_name(E'bad\nname') $q$, '22023');
+select public.set_player_name('雪');
+select public.set_player_name('Classic');
+select public.set_player_name('Push It');
+select public.set_player_name('Mis Hit');
+select public.set_player_name('Pas Hit');
+select public.set_player_name('Class Hole');
+select public.set_player_name('Push.It');
+select public.set_player_name('Grape');
+select public._expect($q$ select public.set_player_name('NAZI') $q$, '22023');
+select public._expect($q$ select public.set_player_name('FuCk42') $q$, '22023');
+select public._expect($q$ select public.set_player_name('sh1t') $q$, '22023');
+select public._expect($q$ select public.moderate_player_name(auth.uid(), 'Other') $q$, '42501');
+reset role;
+select public.moderate_player_name(auth.uid(), 'Player');
+set local role authenticated;
+select public.set_player_name('Classic');
+reset role;
+do $$
+begin
+  if (select name from public.players where id = auth.uid()) is distinct from 'Player' then
+    raise exception 'saved name replaced owner rename';
+  end if;
+end;
+$$;
+select public.moderate_player_name(auth.uid(), null);
+set local role authenticated;
 select public.set_player_name('  Alex  ');
 
 -- Impossible or mismatched runs are refused.
@@ -105,6 +131,7 @@ update public.runs set verification = 'verified' where track = 'Test Track';
 -- A visitor who is not signed in can read boards but cannot submit.
 select set_config('request.jwt.claims', '', true);
 set local role anon;
+select public._expect($q$ select public.moderate_player_name(null, 'Other') $q$, '42501');
 select public._expect($q$ select public.submit_run('Test Track','medium','standard',null,100,10,5,1,30,public._replay(1,'standard','Test Track')) $q$, '42501');
 select public._expect($q$ select public.set_player_name('Eve') $q$, '42501');
 
