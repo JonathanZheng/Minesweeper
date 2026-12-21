@@ -3,8 +3,18 @@
 Recommend [local files for #29](https://github.com/JonathanZheng/Minesweeper/issues/29)
 with tap correction. A single Web Audio context can schedule both a decoded file
 and its beat grid, suspend them together and grade input against the sound.
-The owner should decide whether custom grids qualify for shared scores. Keep
-them in personal results by default because players can choose easier grids.
+
+## Global scores
+
+The [server verifier](../server/verify.ts) from #105 looks up the replay's
+track by name in `TRACKS`. It rejects unknown names and checks move timing
+against one shared beat origin and the built-in track's BPM. Custom files
+and tap grids have no verifiable entry and stay off the global boards.
+
+For #29, I recommend personal scores only. To support global scores, the
+owner would need to choose a verifiable grid format stored with each run
+and extend the server to validate the grid and recompute grades against it.
+A player-supplied grid alone cannot establish that the beats match the song.
 
 ## Streaming services
 
@@ -28,8 +38,9 @@ I found no public YouTube Music playback or beat API in Google's
 The [Data API](https://developers.google.com/youtube/v3) covers resources
 such as videos and playlists. The [embedded player](https://developers.google.com/youtube/iframe_api_reference)
 offers playback position and controls. Neither documents a beat grid or
-sample stream. [YouTube developer policies, section III.I](https://developers.google.com/youtube/terms/developer-policies)
-forbid isolating audio from audiovisual content and background players.
+sample stream. [YouTube developer policies](https://developers.google.com/youtube/terms/developer-policies)
+forbid clients to “separate, isolate, or modify the audio or video components”
+of YouTube audiovisual content and prohibit background players.
 Do not extract sound or hide an embed for gameplay. I could not confirm
 a partner exception or permission for a visible synchronized game.
 
@@ -52,7 +63,11 @@ a partner exception or permission for a visible synchronized game.
 ## Contract boundary
 
 A prepared MusicSource provides play, pause and the existing BeatClock.
-For #29 map file seconds to the scheduled audio origin. Derive current bpm,
+For #29 the file source owns the detected beat map and builds a BeatClock
+from it, mapping file seconds to the scheduled audio origin. The proposed
+file source supports tempo changes within a song. Its single bpm reading
+describes the current beat interval. The manual grid stays fixed.
+Derive tempo,
 fractional beatPosition, phase, subdivisions and BeatTick.audioTime from
 adjacent beat times. Map detected sections to SectionName and publish changes
 through onSection. Keep the map stable during a run and freeze it on pause.

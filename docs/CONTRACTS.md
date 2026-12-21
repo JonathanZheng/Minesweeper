@@ -29,6 +29,7 @@ Each worker edits only the folders it owns, to keep parallel branches mergeable.
 
 - `AudioContext.currentTime` is the only clock for gameplay and visuals. No `setTimeout`, `setInterval` or frame timestamps for beat logic.
 - Input actions carry `at` in audio time, captured in the DOM event handler.
+- `MusicSource` pairs play and pause with a shared `BeatClock`. Scoring and rendering depend only on the clock for music timing.
 - `AudioEngine.pause()` freezes music and grading time and discards effects requested while paused. Await `resume()` to continue from the paused beat. Calling it during playback has no effect.
 - Sound effects quantise to the track grid and stay in the track key.
 

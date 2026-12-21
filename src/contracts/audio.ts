@@ -106,6 +106,6 @@ export interface MusicSource {
   readonly clock: BeatClock;
   /** Start or resume from a user gesture after audio unlock. Safe during playback. */
   play(): Promise<void>;
-  /** Freeze playback and the grading clock together. */
+  /** Freeze playback and the grading clock together. No effect before first play. */
   pause(): void;
 }

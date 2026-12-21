@@ -128,6 +128,7 @@ export function createAudioEngine(
       stop();
     },
     start,
+    // MusicSource callers use play. Existing engine callers keep start and resume.
     play() {
       start();
       return resume();

@@ -209,6 +209,9 @@ it.each(TRACKS)("plays $name through the shared music clock", async track => {
   const unsubscribe = source.clock.onBeat(tick);
   await engine.loadTrack(track);
   expect(source.clock.bpm).toBe(track.bpm);
+  source.pause();
+  expect(context.suspend).not.toHaveBeenCalled();
+  expect(source.clock.beatPosition()).toBe(0);
   await source.play();
   const origin = starts[0]!;
   context.currentTime = origin + 30 / track.bpm;
