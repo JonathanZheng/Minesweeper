@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import html from "../../index.html?raw";
-import { online, outbox, rejected, limited, unavailable, unconfigured } from "../../src/online";
+import { message, online, outbox, rejected, limited, unavailable, unconfigured } from "../../src/online";
 import { setupPosting } from "../../src/ui/online";
 import { setupHistory } from "../../src/ui/results";
 
@@ -46,6 +46,27 @@ it("disables posting without taking focus back when leaving an invalid name", ()
   expect(el("name-error").hidden).toBe(false);
   expect(toggle.checked).toBe(false);
   expect(JSON.parse(localStorage.getItem("sweep.online.v1")!)).toEqual({ enabled: false, name: "" });
+});
+
+it("keeps a blocked player's run queued until they choose another name", async () => {
+  const status = message({ code: "22023", message: "blocked display name" });
+  const api = {
+    ...online, signIn: vi.fn(), submitRun: vi.fn(),
+    setName: vi.fn().mockRejectedValueOnce(new Error(status)),
+  };
+  const settings = { track: "Blue", mode: "soft", difficulty: "standard" } as const;
+  const entry = {
+    replay: { ...settings, events: [], seed: 1 },
+    run: { ...settings, score: 10, date: "", cells: 4, combo: 1, perfect: 0, duration: 4 },
+  };
+  const pending = () => JSON.parse(localStorage.getItem("sweep.outbox.v1")!);
+  expect(await outbox(() => "Blocked", api)(entry)).toBe("Choose a different display name in Settings.");
+  expect(api.submitRun).not.toHaveBeenCalled();
+  expect(pending()).toEqual([entry]);
+
+  await outbox(() => "Push It", api)();
+  expect(api.submitRun).toHaveBeenCalledWith(entry.run, entry.replay);
+  expect(pending()).toEqual([]);
 });
 
 it("skips playback, bounds failed sign-ins, retries transient errors and drops rejected runs", async () => {

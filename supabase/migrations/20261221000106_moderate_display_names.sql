@@ -5,10 +5,9 @@ create function public.blocked_player_name(p_name text)
 returns boolean language sql immutable strict
 set search_path = ''
 as $$
-  select regexp_replace(
-    translate(lower(normalize(p_name, NFKC)), '013457@$!', 'oieastasi'),
-    '[^a-z]', '', 'g'
-  ) ~ '(fuck|shit|bitch|asshole|dickhead|nigg(er|a)|faggot|heilhitler|whitepower)'
+  -- Preserve word boundaries. Match ambiguous terms only as whole words.
+  select translate(lower(normalize(p_name, NFKC)), '013457@$!', 'oieastasi')
+    ~ '(fuck|shit|bitch|asshole|dickhead|nigg(er|a)|faggot|heilhitler|whitepower|cunt|whore|\m(retard(ed)?|kike|nazi|rape)\M)'
 $$;
 revoke execute on function public.blocked_player_name(text) from public, anon, authenticated;
 

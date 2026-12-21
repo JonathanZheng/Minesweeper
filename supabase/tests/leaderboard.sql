@@ -42,7 +42,14 @@ select public._expect($q$ select public.set_player_name(repeat('x', 21)) $q$, '2
 select public._expect($q$ select public.set_player_name(E'bad\nname') $q$, '22023');
 select public.set_player_name('雪');
 select public.set_player_name('Classic');
-select public._expect($q$ select public.set_player_name('F.u.C.k42') $q$, '22023');
+select public.set_player_name('Push It');
+select public.set_player_name('Mis Hit');
+select public.set_player_name('Pas Hit');
+select public.set_player_name('Class Hole');
+select public.set_player_name('Push.It');
+select public.set_player_name('Grape');
+select public._expect($q$ select public.set_player_name('NAZI') $q$, '22023');
+select public._expect($q$ select public.set_player_name('FuCk42') $q$, '22023');
 select public._expect($q$ select public.set_player_name('sh1t') $q$, '22023');
 select public._expect($q$ select public.moderate_player_name(auth.uid(), 'Other') $q$, '42501');
 reset role;
