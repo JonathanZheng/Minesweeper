@@ -32,21 +32,6 @@ let input: ReturnType<typeof createInput> | undefined;
 let busy = false;
 const audio = createAudioEngine();
 const { clock } = audio;
-// Browsers block audio until the first gesture, so the home screen track starts on it.
-let greeted = false;
-for (const event of ["pointerdown", "keydown"])
-  window.addEventListener(
-    event,
-    () => {
-      void audio.unlock().then(() => {
-        if (greeted || busy || game) return;
-        greeted = true;
-        tracks.play();
-      }, () => {});
-    },
-    { once: true },
-  );
-
 setupSettings(audio);
 const tapHint = setupTapHint(el("tap-hint"));
 const post = setupPosting();
@@ -67,6 +52,27 @@ function applyMotion() {
 }
 motion.addEventListener("change", applyMotion);
 const tracks = setupTracks(audio, TRACKS);
+// Try immediately where autoplay is allowed. A blocked resume can stay pending
+// until a gesture, so let explicit track controls take ownership before click.
+const greeting = new AbortController();
+function greet(event?: Event) {
+  if (event instanceof KeyboardEvent && ["Tab", "Shift", "Alt", "Control", "Meta"].includes(event.key)) return;
+  const activates = !(event instanceof KeyboardEvent) || event.key === "Enter" || event.key === " ";
+  if (activates && event?.target instanceof Element && event.target.closest("#preview, [data-step]")) {
+    greeting.abort();
+    return;
+  }
+  // Gestures may overlap pending unlocks. The first success aborts all other greetings.
+  void audio.unlock().then(() => {
+    if (greeting.signal.aborted || busy || game) return;
+    greeting.abort();
+    tracks.play();
+  }, () => {});
+}
+for (const event of ["pointerdown", "keydown", "click"])
+  window.addEventListener(event, greet, { signal: greeting.signal });
+greet();
+
 function applyBindings() {
   input?.setBindings(settings.value.bindings);
   el("board-help").textContent = boardHelp(settings.value.bindings);
@@ -204,6 +210,7 @@ async function start(isDaily = false, replay?: Replay) {
   busy = true;
   el("error").textContent = "";
   try {
+    greeting.abort();
     tracks.stop();
     el("links").inert = el("menu").inert = true;
     dispose();

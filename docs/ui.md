@@ -1,6 +1,10 @@
 # Start and settings
 
-Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause. Run history opens the score chart and recent runs. Switch to Personal bests for regular records by track, beat mode and board difficulty, highest score first. Both tables show each run's time in minutes and seconds. All, Relaxed, Standard and Tricky filter either table. The chart and totals stay global. Trophies mark those scores. Tab to the table and use arrow keys to scroll. Escape returns home or cancels a pending clear.
+The home screen starts the selected track automatically when the browser allows playback. Otherwise the first click or keypress unlocks audio. Tab and modifier keys alone do not start music.
+
+Select the track name to start or stop a preview. Previous and Next wrap around the catalogue and play the selection. The dial samples the audio clock's beat phase. New run starts the track from its intro. Choose Easy, Medium or Hard before starting or from Pause.
+
+Run history opens the score chart and recent runs. Switch to Personal bests for regular records by track, beat mode and board difficulty, highest score first. Both tables show each run's time in minutes and seconds. All, Relaxed, Standard and Tricky filter either table. The chart and totals stay global. Trophies mark those scores. Tab to the table and use arrow keys to scroll. Escape returns home or cancels a pending clear.
 
 Settings opens from Start and Pause. Back or Escape returns to the previous screen. Appearance changes apply immediately, including to a paused run. Touch action picks the default tap action; the caption notes that a long press opens Dig, Flag, Chord and Hint. The accent expand button shows the current accent name. Activating it reveals the five swatches in place. Arrow keys move between swatches, Enter or Space selects a colour, and Escape collapses the swatches and returns focus to the expand button.
 
