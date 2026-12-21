@@ -37,6 +37,10 @@ New and existing runs start as `pending`. Both boards select only `verified` row
 
 Run one scheduled Node worker on a trusted host every minute, without overlapping invocations. This keeps engine work outside database transactions and isolates each replay in a child process. Each invocation checks up to 25 pending rows, oldest first. A conditional update records the verdict only while the row is pending. Database or worker startup failures leave rows queued for retry.
 
+Enable the scheduler's no-overlap setting or use `flock -n /var/lock/minesweeper-verifier.lock npm run verify:runs` on Linux with a writable lock path. A batch of 25 timeouts can take over six minutes.
+
+Check progress in the SQL editor with `select verification, count(*) from public.runs group by verification`. Divide the pending count by 25 and round up for the estimated minutes to clear the current backlog if a full batch completes each minute. Skipped invocations and retries increase the wait.
+
 1. Apply all migrations in order. Expect empty boards until the worker processes the backlog.
 2. On the worker host run `npm ci` and `npm run build:verifier` from the game checkout. Rebuild when game rules change. The bundle uses the same world, game and time bank as the browser with recorded audio seconds and no renderer or Web Audio context.
 3. Inject `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from the host secret store into the scheduled command `npm run verify:runs`. Keep the service key out of browser builds and source control. Monitor failures and the number of pending rows.

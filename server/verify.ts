@@ -18,7 +18,9 @@ const coordinate = (n: number) => Number.isSafeInteger(n) && Math.abs(n) <= 0x7f
 
 // The database already checks daily seeds, board keys and replay size.
 export function verify(run: Submission): boolean {
+  if (!run?.replay) return false;
   const { seed, difficulty, mode, events, track } = run.replay;
+  if (!Array.isArray(events) || !events.length || events.length > 50000) return false;
   const music = TRACKS.find(t => t.name === track);
   if (!music || track !== run.track || difficulty !== run.difficulty || !validMode(mode) ||
       !Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) return false;

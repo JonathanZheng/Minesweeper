@@ -45,3 +45,20 @@ it("rejects incomplete runs, altered timing and padded timeouts", () => {
   altered.events[0] = [0.1, "reveal", 0, 0, { grade: "perfect", errorSeconds: 0.15 }];
   expect(verify(altered)).toBe(false);
 });
+
+it.each([
+  { name: "non-array events", events: {} },
+  { name: "non-array entry", events: [42] },
+  { name: "null entry", events: [null] },
+  { name: "unknown action", events: [[0, "teleport"]] },
+])("rejects $name without throwing", ({ events }) => {
+  const run = honest();
+  expect(verify({ ...run, replay: { ...run.replay, events } as Replay })).toBe(false);
+});
+
+it("rejects a missing replay or a log over the database event limit", () => {
+  const run = honest();
+  expect(verify({ ...run, replay: null } as unknown as typeof run)).toBe(false);
+  run.events.unshift(...Array<Replay["events"][number]>(49999).fill([0, "hint"]));
+  expect(verify(run)).toBe(false);
+});

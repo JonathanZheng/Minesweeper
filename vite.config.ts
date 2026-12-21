@@ -27,7 +27,7 @@ export default defineConfig(({ command, mode }) => ({
   },
   test: {
     css: { include: /tokens\.css/ },
-    include: ["tests/**/*.test.ts", "src/**/*.test.ts"],
+    include: ["tests/**/*.test.{ts,mjs}", "src/**/*.test.ts"],
     environment: "node",
   },
 }));
