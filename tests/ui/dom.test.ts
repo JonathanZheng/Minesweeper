@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import html from "../../index.html?raw";
 import { DEFAULT_BINDINGS } from "../../src/contracts/input";
 import { boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "../../src/ui/labels";
@@ -103,6 +103,48 @@ it("labels the final score in the results dialog through a nameable role", async
   const final = document.getElementById("final-score")!;
   expect(final.getAttribute("role")).toBe("group");
   expect(final.getAttribute("aria-label")).toBe("Final score " + (1234).toLocaleString());
+});
+
+it("renders tampered history fields as text and never creates elements from them", async () => {
+  const payload = "<img src=x onerror=alert(1)>";
+  const run = (number: number, extra = {}) => ({
+    date: "2026-12-20T00:00:00.000Z",
+    track: payload,
+    mode: "medium",
+    score: 1234,
+    cells: 10,
+    combo: 4,
+    perfect: 2,
+    duration: 65,
+    number,
+    ...extra,
+  });
+  const store = { recent: [run(1), run(2, { dailyDate: "2026-12-20" })], bests: [run(1)], mostCells: 10, bestCombo: 4 };
+  HTMLDialogElement.prototype.showModal ??= () => {};
+  const saved = new Map<string, string>();
+  vi.stubGlobal("localStorage", { getItem: (k: string) => saved.get(k) ?? null, setItem: (k: string, v: string) => saved.set(k, v) });
+  localStorage.setItem("sweep.history.v2", JSON.stringify(store));
+  document.body.innerHTML = doc.body.innerHTML;
+  vi.resetModules();
+  const { setupHistory } = await import("../../src/ui/results");
+  setupHistory(() => {}, () => ({ track: "Prism", mode: "medium" }));
+  document.getElementById("show-history")!.click();
+  const rows = document.getElementById("rows")!;
+  expect(rows.children).toHaveLength(2);
+  expect(rows.querySelector("img")).toBeNull();
+  expect(rows.textContent).toContain(payload);
+  expect(rows.querySelectorAll('svg[aria-label="Personal best"]')).toHaveLength(2);
+  expect(rows.querySelectorAll("th[scope=row]")).toHaveLength(2);
+
+  document.body.innerHTML = doc.body.innerHTML;
+  localStorage.setItem("sweep.history.v2", JSON.stringify({ ...store, recent: [run(payload as never)] }));
+  vi.resetModules();
+  const fresh = await import("../../src/ui/results");
+  fresh.setupHistory(() => {}, () => ({ track: "Prism", mode: "medium" }));
+  document.getElementById("show-history")!.click();
+  expect(document.getElementById("rows")!.querySelector("img")).toBeNull();
+  expect(document.getElementById("empty")!.hidden).toBe(false);
+  vi.unstubAllGlobals();
 });
 
 it("builds specific labels for score, lives, combo and the live announcement", () => {
