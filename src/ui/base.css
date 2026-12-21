@@ -53,6 +53,11 @@ button:active,a:active { transform: scale(.98) }
 .palette-swatches[hidden] { display: none }
 .palette-swatches button:focus-visible { outline-offset: -1px }
 .palette-swatches button { display: grid; place-items: center; width: 40px; height: 44px; border-radius: 50% }
+.palette-swatches [data-colour="ochre"] { --swatch: var(--ochre) }
+.palette-swatches [data-colour="sage"] { --swatch: var(--sage) }
+.palette-swatches [data-colour="clay"] { --swatch: var(--clay) }
+.palette-swatches [data-colour="dustyBlue"] { --swatch: var(--dusty-blue) }
+.palette-swatches [data-colour="bone"] { --swatch: var(--bone) }
 .palette-swatches button::before { content: ""; width: 21px; height: 21px; background: var(--swatch); border-radius: 50%; transition: transform .14s }
 .palette-swatches button:hover::before { transform: scale(1.1) }
 .palette-swatches [aria-pressed=true]::before { outline: 1.5px solid var(--swatch); outline-offset: 4px }
