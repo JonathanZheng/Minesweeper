@@ -17,11 +17,13 @@ export const unavailable = "Online scores are not available right now";
 export const unconfigured = "Online scores are not configured.";
 export const rejected = "The leaderboard rejected this run.";
 export const limited = "Too many scores. Try again later.";
+const blockedName = "Choose a different display name in Settings.";
 const signedOut = "You are not signed in.";
 
 export function message(error: { code?: string; message?: string; status?: number }) {
   if (error.status === 429 || error.code === "54000") return limited;
   if (error.code === "28000" || error.code === "42501" || error.status === 401) return signedOut;
+  if (error.message === "blocked display name") return blockedName;
   if (error.message?.includes("name")) return "Choose a display name first.";
   if (/^(22|23)/.test(error.code ?? "")) return rejected;
   return unavailable;
@@ -100,6 +102,7 @@ export function outbox(name: () => string, api = online) {
       if (name() !== player) return "";
       await api.setName(player);
     } catch (error) {
+      if (error instanceof Error && error.message === blockedName) return blockedName;
       return error instanceof Error && error.message === unavailable ? retry : unavailable;
     }
     for (const item of batch) {

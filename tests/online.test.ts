@@ -42,6 +42,7 @@ it("uses anonymous auth only for writes without a session and maps RPC arguments
 
 it("maps database and transport failures", () => {
   expect(message({ code: "54000" })).toBe(limited);
+  expect(message({ code: "22023", message: "blocked display name" })).toContain("different display name");
   expect(message({ code: "23514" })).toBe(rejected);
   expect(message({ code: "22023", message: "choose a display name first" })).toContain("display name");
   expect(message({ code: "28000" })).toContain("signed in");
