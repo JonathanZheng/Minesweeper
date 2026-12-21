@@ -174,5 +174,60 @@ end;
 $$;
 
 reset role;
+-- Only the 50 verified players should move Alex down the board.
+-- The two higher scores must stay out of both the page and the rank.
+insert into auth.users (id, aud, role)
+select md5('rank-test-' || i)::uuid, 'authenticated', 'authenticated' from generate_series(1, 52) i;
+insert into public.players (id, name)
+select md5('rank-test-' || i)::uuid, 'Player ' || i from generate_series(1, 52) i;
+insert into public.runs (player_id, track, mode, difficulty, score, cells, combo, perfect, duration, replay, verification)
+select md5('rank-test-' || i)::uuid, 'Test Track', 'medium', 'standard', 400 + i, 10, 1, 1, 12,
+  public._replay(i, 'standard', 'Test Track'),
+  case i when 51 then 'pending' when 52 then 'rejected' else 'verified' end
+from generate_series(1, 52) i;
+
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into strict v from public.leaderboard_with_me('standard', null, 'Test Track', 'medium');
+  if v.rank <> 52 or v.score <> 300 or not v.is_me then raise exception 'wrong own run: %', v; end if;
+  if (select count(*) from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 50)) <> 51
+    or (select count(*) from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 100)) <> 52
+    or (select count(*) from public.leaderboard('standard', null, 'Test Track', 'medium')) <> 50
+    then raise exception 'incorrect page size or duplicate own rank'; end if;
+  if exists (select from public.leaderboard_with_me('tricky', null, 'Test Track', 'medium'))
+    then raise exception 'unexpected own run on another board'; end if;
+end;
+$$;
+reset role;
+
+select set_config('request.jwt.claims', '', true);
+set local role anon;
+do $$
+begin
+  if exists (select from public.leaderboard_with_me('standard', null, 'Test Track', 'medium'))
+    or (select count(*) from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 50)) <> 50
+    or (select count(*) from public.leaderboard('standard', null, 'Test Track', 'medium')) <> 50
+    then raise exception 'visitor should get only the requested page'; end if;
+  if exists (select from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 100)
+             where score in (451, 452) or is_me)
+    then raise exception 'visitor saw an unverified score or an own row'; end if;
+end;
+$$;
+reset role;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}', true);
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into strict v from public.leaderboard_with_me('standard', '2026-12-21');
+  if v.rank <> 1 or v.score <> 150 or v.is_me is not true then
+    raise exception 'wrong daily best for Blair: %', v;
+  end if;
+end;
+$$;
+reset role;
 rollback;
 select 'leaderboard checks passed' as result;

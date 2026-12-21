@@ -114,8 +114,33 @@ it("shows Global without local runs, handles failures and highlights the player 
   expect(el("board-state").textContent).toBe("No runs on this board yet.");
   el("global-track").click();
   await Promise.resolve();
-  expect(fetchBoard).toHaveBeenLastCalledWith({ difficulty: "standard", track: "Blue", mode: "soft" });
+  expect(fetchBoard).toHaveBeenLastCalledWith({ difficulty: "standard", track: "Blue", mode: "soft" }, 50);
   expect(el("board-rows").querySelector(".best th")?.textContent).toBe("<b> (you)");
   el("recent").click();
   expect(el("history-levels").querySelector("button")!.hidden).toBe(false);
+});
+
+it("moves the player's best into the table when the page expands", async () => {
+  document.body.innerHTML = html;
+  const rows = Array.from({ length: 75 }, (_, i) => ({
+    rank: i + 1, name: "Jo", is_me: i === 74, score: 100 - i, cells: 4, duration: 65,
+  }));
+  const fetchBoard = vi.fn().mockResolvedValueOnce([...rows.slice(0, 50), rows[74]])
+    .mockResolvedValueOnce(rows).mockResolvedValue([...rows.slice(0, 49), rows[74]]);
+  setupHistory(vi.fn(), () => ({ track: "Blue", mode: "soft" }), { ...online, fetchBoard });
+  el("global").click();
+  await Promise.resolve();
+  expect(el("board-rows").children).toHaveLength(50);
+  expect(el("board-own").textContent).toBe("Your rank: 75 · 26 points · 4 cells · 1:05");
+  expect(el("board-size").hidden).toBe(false);
+  el("board-size").focus();
+  el("board-size").click();
+  await Promise.resolve();
+  expect(document.activeElement).toBe(el("board-table"));
+  expect(fetchBoard).toHaveBeenLastCalledWith(fetchBoard.mock.calls[0]![0], 100);
+  expect(el("board-own").hidden).toBe(true);
+  expect(el("board-rows").querySelectorAll(".best")).toHaveLength(1);
+  el("global-track").click();
+  await Promise.resolve();
+  expect(el("board-size").hidden).toBe(true);
 });

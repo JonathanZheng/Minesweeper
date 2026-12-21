@@ -112,3 +112,9 @@
 #display-name {
   cursor: text;
 }
+#board-size {
+  padding: 10px 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

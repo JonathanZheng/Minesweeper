@@ -22,7 +22,7 @@ it("uses anonymous auth only for writes without a session and maps RPC arguments
   const track = "Stream";
   const mode = "soft";
   await api.fetchBoard({ track, mode, difficulty: "tricky" });
-  expect(rpc).toHaveBeenCalledWith("leaderboard", {
+  expect(rpc).toHaveBeenCalledWith("leaderboard_with_me", {
     p_track: track, p_mode: mode, p_difficulty: "tricky", p_daily_date: null, p_limit: 50,
   });
   expect(auth.getSession).not.toHaveBeenCalled();
