@@ -57,9 +57,9 @@ export function createOnline(getClient = load) {
       p_daily_date: run.dailyDate ?? null, p_score: run.score, p_cells: run.cells,
       p_combo: run.combo, p_perfect: run.perfect, p_duration: run.duration, p_replay: replay,
     }),
-    fetchBoard(board: Board): Promise<Row[]> {
-      return rpc("leaderboard", {
-        p_difficulty: board.difficulty, p_limit: 50,
+    fetchBoard(board: Board, limit = 50): Promise<Row[]> {
+      return rpc("leaderboard_with_me", {
+        p_difficulty: board.difficulty, p_limit: limit,
         p_daily_date: "dailyDate" in board ? board.dailyDate : null,
         p_track: "track" in board ? board.track : null,
         p_mode: "mode" in board ? board.mode : null,

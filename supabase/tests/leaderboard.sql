@@ -174,5 +174,29 @@ end;
 $$;
 
 reset role;
+-- Put Alex beyond the first page with 50 more players ahead of them.
+insert into auth.users (id, aud, role)
+select md5('rank-test-' || i)::uuid, 'authenticated', 'authenticated' from generate_series(1, 50) i;
+insert into public.players (id, name)
+select md5('rank-test-' || i)::uuid, 'Player ' || i from generate_series(1, 50) i;
+insert into public.runs (player_id, track, mode, difficulty, score, cells, combo, perfect, duration, replay)
+select md5('rank-test-' || i)::uuid, 'Test Track', 'medium', 'standard', 400, 10, 1, 1, 12,
+  public._replay(i, 'standard', 'Test Track') from generate_series(1, 50) i;
+
+set local role authenticated;
+do $$
+declare v record;
+begin
+  select * into strict v from public.leaderboard_with_me('standard', null, 'Test Track', 'medium');
+  if v.rank <> 52 or v.score <> 300 or not v.is_me then raise exception 'wrong own run: %', v; end if;
+  if (select count(*) from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 50)) <> 51
+    or (select count(*) from public.leaderboard_with_me('standard', null, 'Test Track', 'medium', 100)) <> 52
+    or (select count(*) from public.leaderboard('standard', null, 'Test Track', 'medium')) <> 50
+    then raise exception 'incorrect page size or duplicate own rank'; end if;
+  if exists (select from public.leaderboard_with_me('tricky', null, 'Test Track', 'medium'))
+    then raise exception 'unexpected own run on another board'; end if;
+end;
+$$;
+reset role;
 rollback;
 select 'leaderboard checks passed' as result;

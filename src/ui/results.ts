@@ -71,7 +71,7 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
   let request = 0;
   let difficulty: NonNullable<Run["difficulty"]> = "standard";
 
-  async function showBoard() {
+  async function showBoard(limit = 50) {
     const id = ++request;
     const selected = selection();
     const dailyDate = new Date().toISOString().slice(0, 10);
@@ -81,14 +81,27 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
       : selected.track + " · " + beatModeLabels[selected.mode];
     const state = el("board-state");
     const body = el("board-rows");
+    const own = el("board-own");
+    const size = el("board-size");
+    own.hidden = size.hidden = true;
+    own.textContent = "";
     body.replaceChildren();
     state.textContent = "Loading scores...";
     el("board-retry").hidden = el("board-table").hidden = true;
     try {
-      const rows = await api.fetchBoard(daily ? { difficulty, dailyDate } : { difficulty, ...selected });
+      const rows = await api.fetchBoard(daily ? { difficulty, dailyDate } : { difficulty, ...selected }, limit);
       if (id !== request) return;
       state.textContent = rows.length ? "" : "No runs on this board yet.";
+      const player = rows.find(r => r.is_me && r.rank > limit);
+      if (player) {
+        own.textContent = `Your rank: ${format(player.rank)} · ${format(player.score)} points · ${format(player.cells)} cells · ${time(player.duration)}`;
+        own.hidden = false;
+      }
+      size.hidden = rows.length < 50 && limit === 50;
+      size.textContent = limit === 50 ? "Show top 100" : "Show top 50";
+      size.onclick = () => void showBoard(limit === 50 ? 100 : 50);
       for (const r of rows) {
+        if (r.rank > limit) continue;
         const row = document.createElement("tr");
         row.classList.toggle("best", r.is_me);
         const values = [String(r.rank), r.name + (r.is_me ? " (you)" : ""), format(r.score), format(r.cells), time(r.duration)];
@@ -173,7 +186,7 @@ export function setupHistory(start: () => void, selection: () => Pick<Run, "trac
   el("global").onclick = () => render(false, true);
   el("global-daily").onclick = () => { daily = true; void showBoard(); };
   el("global-track").onclick = () => { daily = false; void showBoard(); };
-  el("board-retry").onclick = showBoard;
+  el("board-retry").onclick = () => void showBoard();
   el("recent").onclick = () => render();
   el("bests").onclick = () => render(true);
   el("history-back").onclick = () => dialog.close();

@@ -4,13 +4,14 @@ Finished runs can be saved to a Supabase project so players can compare scores. 
 
 ## Who can do what
 
-Players are anonymous Supabase auth users with a display name of 1 to 20 characters. Nobody touches the tables directly: row level security is on, there are no policies, and every table grant is revoked from `anon` and `authenticated`. The whole public API is three functions, called through PostgREST (`/rest/v1/rpc/<name>`).
+Players are anonymous Supabase auth users with a display name of 1 to 20 characters. Nobody touches the tables directly: row level security is on, there are no policies, and every table grant is revoked from `anon` and `authenticated`. The public functions are called through PostgREST (`/rest/v1/rpc/<name>`).
 
 | Function | Who can call it | What it does |
 | --- | --- | --- |
 | `set_player_name(p_name)` | signed in | Creates or renames the caller's player. Names are trimmed and cannot hold control characters. |
 | `submit_run(p_track, p_mode, p_difficulty, p_daily_date, p_score, p_cells, p_combo, p_perfect, p_duration, p_replay)` | signed in, name set | Saves one finished run and returns its id. |
 | `leaderboard(p_difficulty, p_daily_date, p_track, p_mode, p_limit)` | anyone | Returns each player's best run on a board, best first, with `rank` and `is_me`. |
+| `leaderboard_with_me(p_difficulty, p_daily_date, p_track, p_mode, p_limit)` | anyone | Returns the caller's best run with its full board rank plus the requested leading rows, without duplicates. |
 
 ## Boards
 
@@ -20,6 +21,8 @@ A board is always one board difficulty (`relaxed`, `standard` or `tricky`) plus 
 - **Track:** leave `p_daily_date` null and pass `p_track` and `p_mode` (`soft`, `medium` or `hard`).
 
 Each player appears once per board with their highest score. `p_limit` defaults to 50 and is capped at 100.
+
+For `leaderboard_with_me`, the limit defaults to zero for an own-rank lookup. Visitors and players without a run get only the requested leading rows. Global starts with 50 and lets players switch to 100 on a full page. A personal best outside the page appears below the table. Equal scores sort by earliest submission, then player ID.
 
 ## What `submit_run` checks
 
@@ -50,7 +53,7 @@ The worker checks the track grid using the recorded timing error to infer device
 ## Setup
 
 1. Turn on anonymous sign-ins: Supabase dashboard, Authentication, Sign In / Providers, Allow anonymous sign-ins.
-2. Apply the migrations in order. With the Supabase CLI: `supabase db push --db-url <connection string>`. Or run the file in the SQL editor.
+2. Apply the migrations in filename order. With the Supabase CLI: `supabase db push --db-url <connection string>`. Or run the file in the SQL editor.
 3. Check the rules by running `supabase/tests/leaderboard.sql` against the database. It rolls itself back and prints `leaderboard checks passed`.
 
 The game only needs the project URL and the publishable key, which are safe to ship in the browser. The secret key and database password must never reach client code.
