@@ -1,6 +1,8 @@
 # Infinite Minesweeper
 
-[![CI status](https://img.shields.io/github/actions/workflow/status/JonathanZheng/Minesweeper/deploy.yml?branch=main&label=CI)](https://github.com/JonathanZheng/Minesweeper/actions/workflows/deploy.yml) · [Play the demo on GitHub Pages](https://jonathanzheng.github.io/Minesweeper/)
+[![CI status](https://img.shields.io/github/actions/workflow/status/JonathanZheng/Minesweeper/deploy.yml?branch=main&label=CI)](https://github.com/JonathanZheng/Minesweeper/actions/workflows/deploy.yml)
+
+[Try the demo!](https://jonathanzheng.github.io/Minesweeper/)
 
 An endless Minesweeper that you play to the beat. The board never ends, every move is graded against the music, and there is always a provably safe move nearby, so you never have to guess.
 
