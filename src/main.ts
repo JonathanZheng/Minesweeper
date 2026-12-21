@@ -32,11 +32,17 @@ let input: ReturnType<typeof createInput> | undefined;
 let busy = false;
 const audio = createAudioEngine();
 const { clock } = audio;
+// Browsers block audio until the first gesture, so the home screen track starts on it.
+let greeted = false;
 for (const event of ["pointerdown", "keydown"])
   window.addEventListener(
     event,
     () => {
-      void audio.unlock().catch(() => {});
+      void audio.unlock().then(() => {
+        if (greeted || busy || game) return;
+        greeted = true;
+        tracks.play();
+      }, () => {});
     },
     { once: true },
   );
