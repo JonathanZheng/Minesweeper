@@ -5,18 +5,20 @@ import { recorder, playback, saveReplay, type Replay } from "./replay";
 import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
 import { createAudioEngine, DEFAULT_MUSIC_INTENSITY, TRACKS } from "./audio";
-import { BIOMES, trackBiome, type Biome } from "./biomes";
+import { BIOMES, paletteForBiome, trackBiome, type Biome } from "./biomes";
 import { DEFAULT_GAME_CONFIG, type BeatMode } from "./contracts/events";
 import { createWorld } from "./engine";
 import { createGame } from "./game";
 import { createInput } from "./input";
 import { createBoardRenderer } from "./render";
-import { beatModeLabels, boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel } from "./ui/labels";
+import {
+  beatModeLabels, biomeAnnouncement, boardHelp, chainLabel, hudAnnouncement, livesLabel, scoreLabel,
+} from "./ui/labels";
 import { setupSettingsMotion } from "./ui/motion";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 import { setupTapHint } from "./ui/tapHint";
-import { applyPalette, paletteTheme } from "./ui/tokens";
+import { applyPalette, paletteTheme, type Appearance, type WarmAccent } from "./ui/tokens";
 
 const el = (id: string) => document.getElementById(id)!;
 const board = el("board");
@@ -48,10 +50,14 @@ const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let feedback: ReturnType<typeof mountFeel> | undefined;
 let biomeTracker = trackBiome();
 let activeBiome: Biome = BIOMES[0]!;
+function applyBiomeLook(biome: Biome, appearance: Appearance, accent: WarmAccent) {
+  const palette = paletteForBiome(biome, appearance, accent);
+  renderer?.setPalette(palette ? paletteTheme(palette) : null);
+  applyPalette(document.documentElement, palette);
+}
 function applyBiome(biome: Biome, immediate: boolean) {
   activeBiome = biome;
-  renderer?.setPalette(paletteTheme(biome.palette));
-  applyPalette(document.documentElement, biome.palette);
+  applyBiomeLook(biome, settings.value.theme, settings.value.accent);
   feedback?.feel.setShakeStyle(biome.shake);
   if (immediate) audio.setIntensity(biome.musicLayer.intensity);
   else audio.setMusicIntensityOnBeat(biome.musicLayer.intensity);
@@ -92,6 +98,7 @@ function applyBindings() {
 settings.subscribe((s) => {
   renderer?.setTheme(s.theme, s.accent);
   renderer?.setLook(s.boardLook);
+  applyBiomeLook(activeBiome, s.theme, s.accent);
   applyMotion();
   applyBindings();
 });
@@ -114,7 +121,11 @@ function selectMode(next: BeatMode) {
 function update() {
   if (!game) return;
   const transition = biomeTracker.observe(game.state.depth);
-  if (transition.changed) applyBiome(transition.to, false);
+  if (transition.changed) {
+    applyBiome(transition.to, false);
+    el("announce").textContent = biomeAnnouncement(transition.to.name);
+    nextAnnouncement = clock.now() + 1;
+  }
   const s = game.state;
   el("health").ariaLabel = livesLabel(s.lives);
   el("hint-cost").textContent = " · Hint " + (s.hint ? "free" : DEFAULT_GAME_CONFIG.hintCost);

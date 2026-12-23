@@ -46,7 +46,7 @@ A touch long press opens the cell menu near the press point, clamped to the view
 
 Settings offers Warm (default), Paper and High contrast. Each changes the full interface and board palette. Both palette buttons keep the same five accent choices, with darker shades on Paper and brighter ones on High contrast. The theme and accent persist independently in sweep.settings.v1. The head script restores both before the first paint. Missing, unreadable or unknown settings fall back to Warm and Ochre.
 
-While a run is active, the current biome palette overrides the selected theme using inline colour variables and the renderer palette hook. Returning to the menu or starting a new run clears the inline values and restores the saved appearance. The biome name appears in the run HUD beside the beat mode and track. See [biomes](biomes.md).
+In Warm, Topsoil keeps the player's chosen Warm theme and accent. Cavern and Abyss apply their biome background and digit palette while keeping the player's chosen Warm accent, including live changes from Settings. Paper and High contrast never take a biome palette; they keep their selected appearance and accent in every biome. Returning to the menu or starting a new run clears the inline values and restores the saved appearance. The biome name appears in the run HUD beside the beat mode and track, and entering a biome announces its name in the live region. See [biomes](biomes.md).
 
 Keep the gameTheme colours in src/ui/tokens.ts aligned with the root variables in src/ui/tokens.css. The accessibility tests check normal text and all eight digits at 4.5 to 1 or higher.
 

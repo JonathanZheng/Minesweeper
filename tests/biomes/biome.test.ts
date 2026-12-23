@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it } from "vitest";
-import { BIOMES, biomeForDepth, depthOf, trackBiome } from "../../src/biomes";
-import { applyPalette, paletteTheme } from "../../src/ui/tokens";
+import { BIOMES, biomeForDepth, depthOf, paletteForBiome, trackBiome } from "../../src/biomes";
+import { applyPalette, paletteTheme, warmAccents, type WarmAccent } from "../../src/ui/tokens";
 
 function luminance(hex: string) {
   const channels = [0, 2, 4].map((i) => {
@@ -31,6 +31,8 @@ it("defines three biomes with distinct data in one place", () => {
     expect(biome.musicLayer.intensity).toBeGreaterThanOrEqual(0);
     expect(biome.musicLayer.intensity).toBeLessThanOrEqual(1);
   }
+  expect(BIOMES[0]!.musicLayer.intensity).toBeGreaterThan(0.45);
+  expect(BIOMES[2]!.shake.frequency).toBeLessThanOrEqual(3);
 });
 
 it("measures depth as Chebyshev distance from the origin", () => {
@@ -56,7 +58,7 @@ it("reports biome transitions only when the deepest reach crosses a boundary", (
   const [topsoil, cavern, abyss] = BIOMES;
   const tracker = trackBiome();
   expect(tracker.biome).toBe(topsoil);
-  expect(tracker.depth).toBe(1);
+  expect(tracker.depth).toBe(0);
   expect(tracker.observe(4)).toMatchObject({ changed: false, from: topsoil, to: topsoil, toDepth: 4 });
   expect(tracker.observe(3)).toMatchObject({ changed: false, from: topsoil, to: topsoil, toDepth: 4 });
   expect(tracker.observe(cavern!.minDepth)).toMatchObject({
@@ -97,6 +99,30 @@ it("keeps text and every board digit readable in every biome palette", () => {
   }
 });
 
+it("only applies biome palettes in Warm and keeps the selected accent", () => {
+  const [, cavern, abyss] = BIOMES;
+  expect(paletteForBiome(BIOMES[0]!, "warm", "sage")).toBeNull();
+  for (const appearance of ["paper", "contrast"] as const) {
+    for (const biome of BIOMES) {
+      expect(paletteForBiome(biome, appearance, "sage"), appearance).toBeNull();
+    }
+  }
+  for (const choice of Object.keys(warmAccents) as WarmAccent[]) {
+    for (const biome of [cavern!, abyss!]) {
+      const palette = paletteForBiome(biome, "warm", choice)!;
+      expect(palette.base).toBe(biome.palette.base);
+      expect(palette.numbers).toEqual(biome.palette.numbers);
+      expect(palette.accent).toBe("#" + warmAccents[choice].toString(16).padStart(6, "0"));
+      for (const background of [palette.base, palette.surface, palette.cover.from]) {
+        expect(contrast(palette.accent, background), biome.id + " " + choice + " on " + background)
+          .toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(palette.base, palette.accent), biome.id + " " + choice + " button")
+        .toBeGreaterThanOrEqual(4.5);
+    }
+  }
+});
+
 it("applies and clears a biome palette through CSS custom properties", () => {
   const root = document.documentElement;
   const cavern = BIOMES[1]!;
@@ -104,10 +130,12 @@ it("applies and clears a biome palette through CSS custom properties", () => {
   expect(root.style.getPropertyValue("--base")).toBe(cavern.palette.base);
   expect(root.style.getPropertyValue("--ink")).toBe(cavern.palette.ink);
   expect(root.style.getPropertyValue("--accent")).toBe(cavern.palette.accent);
-  expect(root.style.getPropertyValue("--cover")).toContain("linear-gradient");
+  expect(root.style.getPropertyValue("--cover")).toBe(cavern.palette.cover.from);
+  expect(root.style.getPropertyValue("--cover")).toMatch(/^#[0-9a-f]{6}$/);
   expect(root.style.getPropertyValue("--one")).toBe(cavern.palette.numbers[1]);
   expect(root.style.getPropertyValue("--eight")).toBe(cavern.palette.numbers[8]);
   applyPalette(root, null);
   expect(root.style.getPropertyValue("--base")).toBe("");
+  expect(root.style.getPropertyValue("--cover")).toBe("");
   expect(root.style.getPropertyValue("--one")).toBe("");
 });

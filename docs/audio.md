@@ -15,7 +15,7 @@ Import `createAudioEngine` and `TRACKS` from `src/audio`. Call `await engine.unl
 
 During playback, call `engine.pause()` to freeze music and `clock.now()` together. Web Audio suspension keeps scheduled notes, the track origin and the next beat intact. Effects requested during the pause are discarded. Call `await engine.resume()` from a user gesture before accepting input again. Repeated calls are safe. Stopping or loading a track clears the pause. Suspension affects the whole audio context, so use a dedicated context if other audio must keep playing.
 
-`engine.setMusicIntensityOnBeat(value)` queues a new music layer mix for the next beat on the shared clock. The change does not move the track origin or beat phase, and stopping clears any pending mix. `engine.setIntensity(value)` applies a mix immediately. Biomes use the queued form so changes land on the beat without changing the player's track. See [biomes](biomes.md).
+`engine.setMusicIntensityOnBeat(value)` schedules a new music layer mix at the next beat's AudioContext time as soon as it is called. Web Audio automation applies the change on that beat, so output latency and animation frame timing do not delay it. A second request before that beat replaces the scheduled change, and stopping cancels any future pending change. `engine.setIntensity(value)` applies a mix immediately. Biomes use the scheduled form so changes land on the beat without changing the player's track. See [biomes](biomes.md).
 
 ## Timing
 

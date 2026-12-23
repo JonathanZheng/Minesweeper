@@ -1,6 +1,8 @@
-import type { Cell } from "../contracts/board";
+import type { Cell, World } from "../contracts/board";
 import type { ShakeStyle } from "../feel";
-import type { PaletteColors, TileGradient } from "../ui/tokens";
+import {
+  warmAccentColor, type Appearance, type PaletteColors, type TileGradient, type WarmAccent,
+} from "../ui/tokens";
 
 export type BiomeId = "topsoil" | "cavern" | "abyss";
 export type MusicLayerName = "pad" | "groove" | "drive";
@@ -57,13 +59,13 @@ export const BIOMES: readonly Biome[] = [
         5: "#ffd87f", 6: "#82e8ef", 7: "#ffa6c9", 8: "#fff2da",
       },
     },
-    musicLayer: { name: "pad", intensity: 0.28 },
+    musicLayer: { name: "pad", intensity: 0.55 },
     shake: { name: "sway", frequency: 2, drift: 0.25, strength: 0.75, duration: 1.15 },
   },
   {
     id: "cavern",
     name: "Cavern",
-    minDepth: 8,
+    minDepth: 12,
     palette: {
       base: "#08181e",
       surface: "#0e232b",
@@ -74,7 +76,7 @@ export const BIOMES: readonly Biome[] = [
       veil: "#9be6dd0e",
       grid: "#08181e",
       open: "#0d242c",
-      cover: { from: "#16414b", to: "#10333c", angle: 165 },
+      cover: { from: "#133a44", to: "#0f3039", angle: 165 },
       hover: "#215661",
       point: "#b3d0cc",
       flag: { from: "#16414b", to: "#10333c", angle: 165 },
@@ -93,13 +95,13 @@ export const BIOMES: readonly Biome[] = [
         5: "#ffe08b", 6: "#7ef2f5", 7: "#ffb1d0", 8: "#f2fff9",
       },
     },
-    musicLayer: { name: "groove", intensity: 0.62 },
+    musicLayer: { name: "groove", intensity: 0.75 },
     shake: { name: "rumble", frequency: 3, drift: 0.63, strength: 1, duration: 1 },
   },
   {
     id: "abyss",
     name: "Abyss",
-    minDepth: 16,
+    minDepth: 20,
     palette: {
       base: "#100a1c",
       surface: "#19122b",
@@ -130,13 +132,53 @@ export const BIOMES: readonly Biome[] = [
       },
     },
     musicLayer: { name: "drive", intensity: 1 },
-    shake: { name: "jolt", frequency: 5, drift: 1.35, strength: 1.2, duration: 0.8 },
+    shake: { name: "jolt", frequency: 3, drift: 1.35, strength: 1.2, duration: 0.8 },
   },
 ];
 
 /** Deepest reach is the furthest opened or exploded cell measured with Chebyshev distance. */
 export function depthOf(cell: Cell, origin: Cell = { x: 0, y: 0 }): number {
   return Math.max(Math.abs(cell.x - origin.x), Math.abs(cell.y - origin.y));
+}
+
+function opened(world: Pick<World, "view">, x: number, y: number): boolean {
+  const kind = world.view({ x, y }).kind;
+  return kind === "revealed" || kind === "exploded";
+}
+
+/** Depth already opened around the origin when the world is created. */
+export function initialDepth(world: Pick<World, "view" | "origin">): number {
+  const { origin } = world;
+  let depth = 0;
+  // The initial opening is a connected flood, so an empty ring ends the opened area.
+  for (let ring = 0; ; ring++) {
+    let found = false;
+    if (ring === 0) {
+      found = opened(world, origin.x, origin.y);
+    } else {
+      for (let dx = -ring; dx <= ring && !found; dx++) {
+        found = opened(world, origin.x + dx, origin.y - ring) ||
+          opened(world, origin.x + dx, origin.y + ring);
+      }
+      for (let dy = -ring + 1; dy < ring && !found; dy++) {
+        found = opened(world, origin.x - ring, origin.y + dy) ||
+          opened(world, origin.x + ring, origin.y + dy);
+      }
+    }
+    if (!found) break;
+    depth = ring;
+  }
+  return depth;
+}
+
+/** Paper and High contrast keep the player's appearance; Warm keeps the chosen accent. */
+export function paletteForBiome(
+  biome: Biome,
+  appearance: Appearance,
+  accent: WarmAccent,
+): PaletteColors | null {
+  if (appearance !== "warm" || biome.id === "topsoil") return null;
+  return { ...biome.palette, accent: warmAccentColor(accent) };
 }
 
 export function biomeForDepth(depth: number): Biome {
@@ -162,7 +204,7 @@ export interface BiomeTracker {
 }
 
 /** Follows the deepest reach so biomes only advance as the player goes deeper. */
-export function trackBiome(initialDepth = 1): BiomeTracker {
+export function trackBiome(initialDepth = 0): BiomeTracker {
   let depth = initialDepth;
   let current = biomeForDepth(initialDepth);
   return {

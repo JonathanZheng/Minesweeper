@@ -4,7 +4,7 @@ import type { BeatClock, BeatTick } from "../contracts/audio";
 import type { Cell, World } from "../contracts/board";
 import type { InputAction } from "../contracts/input";
 import { createEventBus, DEFAULT_GAME_CONFIG, type BeatMode } from "../contracts/events";
-import { depthOf } from "../biomes";
+import { depthOf, initialDepth } from "../biomes";
 import { initialChain, scoreMove } from "./scoring";
 
 export function createGame(
@@ -25,7 +25,7 @@ export function createGame(
     hint: null as Cell | null,
     seconds: bank.START_BANK_SECONDS,
     feedback: "",
-    depth: 1,
+    depth: initialDepth(world),
   };
   let last = 0;
   let elapsed = 0;

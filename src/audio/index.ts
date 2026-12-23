@@ -26,7 +26,7 @@ export function createAudioEngine(
   let layers = musicLayers(music);
   let sounds = level(effects);
   let intensity = DEFAULT_MUSIC_INTENSITY;
-  let queuedIntensity: number | undefined;
+  let pendingIntensity: { value: number; at: number } | undefined;
   let maxQuantiseWait = MAX_QUANTISE_WAIT_SECONDS;
   let wake: number | undefined;
   let frame: number;
@@ -35,11 +35,10 @@ export function createAudioEngine(
   let paused = false;
   let resuming: Promise<void> | undefined;
 
-  clock.onBeat(() => {
-    if (paused || queuedIntensity === undefined) return;
-    intensity = queuedIntensity;
-    queuedIntensity = undefined;
-    layers.setIntensity(intensity);
+  clock.onBeat((tick) => {
+    if (!pendingIntensity || tick.audioTime + 1e-6 < pendingIntensity.at) return;
+    intensity = pendingIntensity.value;
+    pendingIntensity = undefined;
   });
 
   function pause() {
@@ -92,7 +91,11 @@ export function createAudioEngine(
     window.clearInterval(wake);
     wake = undefined;
     cancelAnimationFrame(frame);
-    queuedIntensity = undefined;
+    if (pendingIntensity) {
+      if (pendingIntensity.at <= context.currentTime) intensity = pendingIntensity.value;
+      else layers.cancelScheduled(pendingIntensity.at);
+      pendingIntensity = undefined;
+    }
     if (paused) {
       if (!resuming) void context.resume().catch(() => {});
       unfreeze();
@@ -163,9 +166,20 @@ export function createAudioEngine(
       maxQuantiseWait = Math.max(0, seconds);
     },
     setMusicIntensityOnBeat(value) {
-      queuedIntensity = clamp(value);
+      const next = clamp(value);
+      const at = clock.nextSubdivisionTime(1, context.currentTime);
+      if (pendingIntensity) {
+        if (pendingIntensity.at <= context.currentTime) intensity = pendingIntensity.value;
+        else layers.cancelScheduled(pendingIntensity.at);
+      }
+      layers.setIntensity(next, at);
+      pendingIntensity = { value: next, at };
     },
     setIntensity(value) {
+      if (pendingIntensity) {
+        if (pendingIntensity.at > context.currentTime) layers.cancelScheduled(pendingIntensity.at);
+        pendingIntensity = undefined;
+      }
       intensity = clamp(value);
       layers.setIntensity(intensity);
     },

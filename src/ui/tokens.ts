@@ -88,9 +88,13 @@ function flat(ink: string): TileGradient {
   return { from: ink, to: ink, angle: 0 };
 }
 
+export function warmAccentColor(accentName: WarmAccent): string {
+  return "#" + warmAccents[accentName].toString(16).padStart(6, "0");
+}
+
 /** Keep hex colour roles compatible with the other three themes. */
 export function warmTheme(accentName: WarmAccent = "ochre") {
-  const accent = "#" + warmAccents[accentName].toString(16).padStart(6, "0");
+  const accent = warmAccentColor(accentName);
   return {
     ...lunaria,
     accents: warmAccents,
@@ -193,7 +197,8 @@ export function applyPalette(root: HTMLElement, palette: PaletteColors | null) {
     return;
   }
   for (const role of colorRoles) {
-    root.style.setProperty("--" + role, cssFill(palette[role]));
+    // --cover is also used as a border colour, which cannot accept a gradient.
+    root.style.setProperty("--" + role, role === "cover" ? palette.cover.from : cssFill(palette[role]));
   }
   Object.values(palette.numbers).forEach((value, index) => {
     root.style.setProperty("--" + numberNames[index], value);

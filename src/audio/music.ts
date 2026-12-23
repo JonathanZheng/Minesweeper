@@ -11,16 +11,21 @@ export function musicLayers(output: AudioNode) {
   const rhythm = level(bus);
   const bass = level(filter);
   const lead = level(filter);
-  function setIntensity(amount: number) {
-    const now = output.context.currentTime;
-    rhythm.gain.setTargetAtTime(Math.min(1, amount * 2), now, 0.025);
-    bass.gain.setTargetAtTime(Math.max(0, (amount - 0.2) / 0.8), now, 0.025);
-    lead.gain.setTargetAtTime(Math.max(0, (amount - 0.45) / 0.55), now, 0.025);
-    filter.frequency.setTargetAtTime(550 * 10 ** amount, now, 0.05);
+  function setIntensity(amount: number, at = output.context.currentTime) {
+    rhythm.gain.setTargetAtTime(Math.min(1, amount * 2), at, 0.025);
+    bass.gain.setTargetAtTime(Math.max(0, (amount - 0.2) / 0.8), at, 0.025);
+    lead.gain.setTargetAtTime(Math.max(0, (amount - 0.45) / 0.55), at, 0.025);
+    filter.frequency.setTargetAtTime(550 * 10 ** amount, at, 0.05);
+  }
+  function cancelScheduled(at: number) {
+    rhythm.gain.cancelScheduledValues(at);
+    bass.gain.cancelScheduledValues(at);
+    lead.gain.cancelScheduledValues(at);
+    filter.frequency.cancelScheduledValues(at);
   }
   rhythm.gain.value = bass.gain.value = lead.gain.value = 0;
   filter.frequency.value = 550;
-  return { bus, rhythm, bass, lead, filter, setIntensity };
+  return { bus, rhythm, bass, lead, filter, setIntensity, cancelScheduled };
 }
 
 type Layers = ReturnType<typeof musicLayers>;

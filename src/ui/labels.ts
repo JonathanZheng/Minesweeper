@@ -44,3 +44,7 @@ export function hudAnnouncement(score: number, lives: number, multiplier: number
   const base = score + " points, " + lives + (lives === 1 ? " life" : " lives");
   return combo ? base + ", " + multiplier + " multiplier, " + combo + " combo" : base;
 }
+
+export function biomeAnnouncement(name: string) {
+  return "Entered " + name;
+}
