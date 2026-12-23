@@ -5,11 +5,11 @@ import { audioContext } from "../audio/context";
 
 vi.mock("../../src/render", () => ({
   createBoardRenderer: () => ({
-    setTheme() {}, setLook() {}, setReducedMotion() {}, mount() {}, setHint() {},
+    setTheme() {}, setPalette() {}, setLook() {}, setReducedMotion() {}, mount() {}, setHint() {},
   }),
 }));
 vi.mock("../../src/feel/mount", () => ({
-  mountFeel: () => ({ feel: { configure() {} } }),
+  mountFeel: () => ({ feel: { configure() {}, setShakeStyle() {} } }),
 }));
 
 function setup(state = "suspended") {

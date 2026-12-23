@@ -8,20 +8,25 @@ import { TRACKS } from "./tracks";
 export { TRACKS, type Track } from "./tracks";
 
 export const MAX_QUANTISE_WAIT_SECONDS = 0.07;
+export const DEFAULT_MUSIC_INTENSITY = 0.7;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export function createAudioEngine(
   context = new AudioContext(),
   output: AudioNode = context.destination,
-): AudioEngine & MusicSource & { setMaxQuantiseWait(seconds: number): void } {
+): AudioEngine & MusicSource & {
+  setMaxQuantiseWait(seconds: number): void;
+  setMusicIntensityOnBeat(value: number): void;
+} {
   let track = TRACKS[0]!;
   const clock = new Transport(context, track);
   const synth = new Synth(context);
   const { music, effects, master } = mix(output);
   let layers = musicLayers(music);
   let sounds = level(effects);
-  let intensity = 0.7;
+  let intensity = DEFAULT_MUSIC_INTENSITY;
+  let pendingIntensity: { value: number; at: number } | undefined;
   let maxQuantiseWait = MAX_QUANTISE_WAIT_SECONDS;
   let wake: number | undefined;
   let frame: number;
@@ -29,6 +34,12 @@ export function createAudioEngine(
 
   let paused = false;
   let resuming: Promise<void> | undefined;
+
+  clock.onBeat((tick) => {
+    if (!pendingIntensity || tick.audioTime + 1e-6 < pendingIntensity.at) return;
+    intensity = pendingIntensity.value;
+    pendingIntensity = undefined;
+  });
 
   function pause() {
     if (wake === undefined || (paused && !resuming)) return;
@@ -80,6 +91,11 @@ export function createAudioEngine(
     window.clearInterval(wake);
     wake = undefined;
     cancelAnimationFrame(frame);
+    if (pendingIntensity) {
+      if (pendingIntensity.at <= context.currentTime) intensity = pendingIntensity.value;
+      else layers.cancelScheduled(pendingIntensity.at);
+      pendingIntensity = undefined;
+    }
     if (paused) {
       if (!resuming) void context.resume().catch(() => {});
       unfreeze();
@@ -149,7 +165,21 @@ export function createAudioEngine(
     setMaxQuantiseWait(seconds) {
       maxQuantiseWait = Math.max(0, seconds);
     },
+    setMusicIntensityOnBeat(value) {
+      const next = clamp(value);
+      const at = clock.nextSubdivisionTime(1, context.currentTime);
+      if (pendingIntensity) {
+        if (pendingIntensity.at <= context.currentTime) intensity = pendingIntensity.value;
+        else layers.cancelScheduled(pendingIntensity.at);
+      }
+      layers.setIntensity(next, at);
+      pendingIntensity = { value: next, at };
+    },
     setIntensity(value) {
+      if (pendingIntensity) {
+        if (pendingIntensity.at > context.currentTime) layers.cancelScheduled(pendingIntensity.at);
+        pendingIntensity = undefined;
+      }
       intensity = clamp(value);
       layers.setIntensity(intensity);
     },

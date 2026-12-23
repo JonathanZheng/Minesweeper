@@ -8,6 +8,8 @@ A downbeat or perfect move brightens the ochre edge. Perfect chords add a small 
 
 Use `mountFeel(...).feel.configure({ shakeEnabled, animationSpeed, reducedMotion })` for settings. Speed clamps to 0.5 through 1.5 and affects cosmetics only. The lab follows the system motion preference. The game passes null for the motion query to mountFeel and configures reduced motion from both the system and player preferences at mount and on changes. Reduced motion clears moving effects and replaces washes with a stationary coloured edge. The pool has 32 reusable records and matching DOM nodes. Excess particles are skipped.
 
+`setShakeStyle(style)` changes the frequency, drift, strength and duration of later shakes. Biomes supply their own styles through this hook; the default style is unchanged. Reduced motion still clears shake for every style. See [biomes](biomes.md).
+
 ## Frame cadence
 
 Headless Chrome with GPU enabled at 1440 by 900 CSS pixels, device scale 1 and 26 pixels per cell averaged 60.00 fps. The 95th percentile frame interval was 16.7 ms, the maximum was 16.8 ms and zero of 120 intervals exceeded 25 ms.

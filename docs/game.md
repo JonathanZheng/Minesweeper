@@ -29,6 +29,8 @@ Every safe reveal or chord extends the combo. A reveal earns 10 points and a cho
 
 Medium and Hard add 5 points and 0.2 seconds for a perfect (within 45 ms) or good (within 90 ms) opening. This flat award replaces timing specials. Easy skips timing awards. Every tenth safe opening without a hint or mine earns another 100 points in all modes. Neither award is multiplied.
 
+Depth tracks the deepest opened or exploded cell during the run, including the initial opening, without changing scoring, rules, seeds or replay verification. Topsoil starts at depth 0, Cavern at depth 12 and Abyss at depth 20. Each biome adds its own palette, music layer mix and shake style. See [biomes](biomes.md).
+
 A paid hint resets only hint-free progress. Reusing a visible hint is free until a reveal or chord changes the board. Insufficient points leave the score untouched.
 
 ## Completed runs

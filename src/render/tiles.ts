@@ -1,11 +1,9 @@
 import { Texture } from "pixi.js";
 import type { CellView } from "../contracts/board";
 import type { BoardLook } from "../ui/boardLook";
-import { gameTheme } from "../ui/tokens";
+import type { GameTheme } from "../ui/tokens";
 
 export const digitThreshold = 14;
-
-type GameTheme = ReturnType<typeof gameTheme>;
 
 export function makeTiles(theme: GameTheme, look: BoardLook) {
   const half = theme.tileSize / 2;

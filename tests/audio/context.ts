@@ -4,6 +4,7 @@ function parameter() {
   return {
     value: 0, setTargetAtTime: vi.fn(), setValueAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn(),
+    cancelScheduledValues: vi.fn(),
   };
 }
 
