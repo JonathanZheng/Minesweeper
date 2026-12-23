@@ -8,6 +8,7 @@ import type { PaletteColors, WarmAccent } from "../../src/ui/tokens";
 const mocks = vi.hoisted(() => ({
   now: 100,
   opened: [] as Cell[],
+  mine: undefined as Cell | undefined,
   paletteCalls: [] as unknown[],
   action: undefined as ((action: InputAction) => void) | undefined,
   audio: {
@@ -58,7 +59,9 @@ vi.mock("../../src/engine", () => ({
       config: { seed: 1, density: 0.18 },
       origin: { x: 0, y: 0 },
       view,
-      reveal: () => ({ type: "safe" as const, opened: mocks.opened, cascade: false }),
+      reveal: () => mocks.mine
+        ? { type: "mine" as const, cell: mocks.mine }
+        : { type: "safe" as const, opened: mocks.opened, cascade: false },
       chord: () => [],
       toggleFlag: () => "noop" as const,
       nextSafeMove: () => ({ x: 0, y: 0 }),
@@ -115,6 +118,7 @@ function setup() {
   });
   mocks.now = 100;
   mocks.opened = [];
+  mocks.mine = undefined;
   mocks.paletteCalls.length = 0;
   mocks.action = undefined;
   for (const fn of Object.values(mocks.audio)) fn.mockClear();
@@ -177,6 +181,21 @@ it("keeps Warm Topsoil on the chosen theme and enters Cavern on the beat", async
   expect(document.getElementById("announce")!.textContent).toBe("Entered Abyss");
   expect(mocks.audio.setMusicIntensityOnBeat).toHaveBeenLastCalledWith(1);
   expect((mocks.paletteCalls.at(-1) as { color: PaletteColors }).color.base).toBe("#100a1c");
+});
+
+it("keeps the game over announcement when the fatal mine enters a new biome", async () => {
+  await load();
+  await startRun();
+  const hit = (cell: Cell) => {
+    mocks.mine = cell;
+    mocks.action!({ type: "reveal", cell, at: mocks.now });
+  };
+  hit({ x: 1, y: 0 });
+  hit({ x: 2, y: 0 });
+  hit({ x: 12, y: 0 });
+  expect(document.getElementById("heading")!.textContent).toBe("Game over");
+  expect(document.getElementById("difficulty")!.textContent).toContain("Cavern");
+  expect(document.getElementById("announce")!.textContent).toMatch(/^Game over, zero lives/);
 });
 
 it("updates a Warm biome palette live when the accent changes", async () => {

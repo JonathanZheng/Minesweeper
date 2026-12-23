@@ -123,8 +123,11 @@ function update() {
   const transition = biomeTracker.observe(game.state.depth);
   if (transition.changed) {
     applyBiome(transition.to, false);
-    el("announce").textContent = biomeAnnouncement(transition.to.name);
-    nextAnnouncement = clock.now() + 1;
+    // A fatal move must not overwrite the game over announcement.
+    if (game.state.phase !== "over") {
+      el("announce").textContent = biomeAnnouncement(transition.to.name);
+      nextAnnouncement = clock.now() + 1;
+    }
   }
   const s = game.state;
   el("health").ariaLabel = livesLabel(s.lives);
