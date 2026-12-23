@@ -175,7 +175,7 @@ it("repaints the mounted board when the theme changes with the same accent", asy
 
 it("uses a biome palette until it is cleared and restores the theme palette", async () => {
   const { board, fills, draw, tile } = await setup();
-  const biome = paletteTheme(BIOMES[1]!.palette);
+  const biome = paletteTheme(BIOMES[1]!.palette!);
   board.setPalette(biome);
   draw();
   expect(fills.get(tile(0))).toBe(biome.color.open);
@@ -183,5 +183,32 @@ it("uses a biome palette until it is cleared and restores the theme palette", as
   board.setPalette(null);
   draw();
   expect(fills.get(tile(0))).toBe(warmTheme().color.open);
+  board.dispose();
+});
+
+it("rebuilds biome textures only when the colours they use change", async () => {
+  const { board, fills, draw, tile, world } = await setup();
+  const color = BIOMES[1]!.palette!;
+  board.setPalette(paletteTheme(color));
+  draw();
+  const open = tile(0);
+  const count = fills.size;
+  board.setPalette(paletteTheme({ ...color }));
+  draw();
+  expect(tile(0)).toBe(open);
+  expect(fills.size).toBe(count);
+
+  world.toggleFlag({ x: 15, y: 15 });
+  draw();
+  board.setAccent("sage");
+  board.setPalette(paletteTheme({ ...color, accent: warmTheme("sage").color.accent }));
+  draw();
+  expect(fills.size).toBe(count + 2);
+  expect(tile(0)).toBe(open);
+  expect(fills.get(tile(255))).toBe(warmTheme("sage").color.accent);
+
+  board.setPalette(paletteTheme(BIOMES[2]!.palette!));
+  draw();
+  expect(tile(0)).not.toBe(open);
   board.dispose();
 });

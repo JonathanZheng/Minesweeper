@@ -23,7 +23,9 @@ it("defines three biomes with distinct data in one place", () => {
     expect(BIOMES[i]!.minDepth).toBeGreaterThan(BIOMES[i - 1]!.minDepth);
   }
   expect(new Set(BIOMES.map((biome) => biome.name)).size).toBe(3);
-  expect(new Set(BIOMES.map((biome) => JSON.stringify(biome.palette))).size).toBe(3);
+  // Topsoil has no palette: it keeps the player's chosen theme.
+  expect(BIOMES[0]!.palette).toBeNull();
+  expect(new Set(BIOMES.slice(1).map((biome) => JSON.stringify(biome.palette))).size).toBe(2);
   expect(new Set(BIOMES.map((biome) => biome.musicLayer.name)).size).toBe(3);
   expect(new Set(BIOMES.map((biome) => biome.musicLayer.intensity)).size).toBe(3);
   expect(new Set(BIOMES.map((biome) => biome.shake.name)).size).toBe(3);
@@ -82,8 +84,8 @@ it("jumps straight to the deepest biome crossed in one step", () => {
 });
 
 it("keeps text and every board digit readable in every biome palette", () => {
-  for (const biome of BIOMES) {
-    const { color } = paletteTheme(biome.palette);
+  for (const biome of BIOMES.slice(1)) {
+    const { color } = paletteTheme(biome.palette!);
     for (const background of [color.base, color.surface, color.cover.from]) {
       for (const ink of [color.ink, color.sub, color.accent]) {
         expect(contrast(ink, background), biome.id + " " + ink + " on " + background)
@@ -110,8 +112,8 @@ it("only applies biome palettes in Warm and keeps the selected accent", () => {
   for (const choice of Object.keys(warmAccents) as WarmAccent[]) {
     for (const biome of [cavern!, abyss!]) {
       const palette = paletteForBiome(biome, "warm", choice)!;
-      expect(palette.base).toBe(biome.palette.base);
-      expect(palette.numbers).toEqual(biome.palette.numbers);
+      expect(palette.base).toBe(biome.palette!.base);
+      expect(palette.numbers).toEqual(biome.palette!.numbers);
       expect(palette.accent).toBe("#" + warmAccents[choice].toString(16).padStart(6, "0"));
       for (const background of [palette.base, palette.surface, palette.cover.from]) {
         expect(contrast(palette.accent, background), biome.id + " " + choice + " on " + background)
@@ -126,14 +128,15 @@ it("only applies biome palettes in Warm and keeps the selected accent", () => {
 it("applies and clears a biome palette through CSS custom properties", () => {
   const root = document.documentElement;
   const cavern = BIOMES[1]!;
-  applyPalette(root, cavern.palette);
-  expect(root.style.getPropertyValue("--base")).toBe(cavern.palette.base);
-  expect(root.style.getPropertyValue("--ink")).toBe(cavern.palette.ink);
-  expect(root.style.getPropertyValue("--accent")).toBe(cavern.palette.accent);
-  expect(root.style.getPropertyValue("--cover")).toBe(cavern.palette.cover.from);
+  const colors = cavern.palette!;
+  applyPalette(root, colors);
+  expect(root.style.getPropertyValue("--base")).toBe(colors.base);
+  expect(root.style.getPropertyValue("--ink")).toBe(colors.ink);
+  expect(root.style.getPropertyValue("--accent")).toBe(colors.accent);
+  expect(root.style.getPropertyValue("--cover")).toBe(colors.cover.from);
   expect(root.style.getPropertyValue("--cover")).toMatch(/^#[0-9a-f]{6}$/);
-  expect(root.style.getPropertyValue("--one")).toBe(cavern.palette.numbers[1]);
-  expect(root.style.getPropertyValue("--eight")).toBe(cavern.palette.numbers[8]);
+  expect(root.style.getPropertyValue("--one")).toBe(colors.numbers[1]);
+  expect(root.style.getPropertyValue("--eight")).toBe(colors.numbers[8]);
   applyPalette(root, null);
   expect(root.style.getPropertyValue("--base")).toBe("");
   expect(root.style.getPropertyValue("--cover")).toBe("");

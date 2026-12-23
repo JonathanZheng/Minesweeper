@@ -9,7 +9,8 @@ cell. Returning toward the origin does not decrease depth, so a run never moves
 back to an earlier biome.
 
 All biome data lives in `src/biomes/index.ts`. `BIOMES` defines the depth boundary,
-palette, music layer mix and shake style for each biome.
+music layer mix and shake style for each biome, plus a palette for Cavern and
+Abyss.
 
 | Biome | Starts at depth | Music layer | Shake style |
 | --- | ---: | --- | --- |
@@ -30,8 +31,8 @@ restores `DEFAULT_MUSIC_INTENSITY`.
 
 ## Palette
 
-Each biome supplies every colour role plus all eight digit colours. Paper and High
-contrast keep the player's selected appearance and accent in every biome. In Warm,
+Cavern and Abyss each supply every colour role plus all eight digit colours.
+Topsoil has no palette of its own. Paper and High contrast keep the player's selected appearance and accent in every biome. In Warm,
 Topsoil uses the player's Warm theme and chosen accent. Cavern and Abyss apply
 their biome background and digits while keeping the player's chosen Warm accent,
 including when the accent is changed from Settings during a run.
@@ -42,7 +43,7 @@ for `--cover` because CSS borders cannot take a gradient. Returning to the menu 
 starting a new run clears the inline palette, restoring the player's selected
 appearance. Tests check every palette combination at 4.5 to 1 or higher for text
 and digits and 3 to 1 for focus. The renderer rebuilds its textures and repaints
-visible chunks when the palette changes.
+visible chunks only when the colours they use change.
 
 ## Shake style
 
@@ -53,7 +54,8 @@ up to 3 Hz. Reduced motion, including the system preference and the Settings
 switch, still suppresses shake for every biome. Screen shake off also suppresses
 it.
 
-Entering a biome announces the biome name in the run's live region. That
+Entering a biome announces the biome name in the run's live region. If the move
+that enters it also ends the run, the game over announcement is kept instead. That
 announcement replaces the regular HUD update for one second so it is not
 overwritten immediately.
 
