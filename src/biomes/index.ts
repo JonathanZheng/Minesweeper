@@ -12,7 +12,8 @@ export interface Biome {
   readonly name: string;
   /** Deepest Chebyshev distance from the origin at which this biome starts. */
   readonly minDepth: number;
-  readonly palette: PaletteColors;
+  /** Null keeps the player's chosen theme. */
+  readonly palette: PaletteColors | null;
   readonly musicLayer: {
     readonly name: MusicLayerName;
     /** Maps to AudioEngine.setIntensity, which mixes the rhythm, bass and lead layers. */
@@ -30,35 +31,7 @@ export const BIOMES: readonly Biome[] = [
     id: "topsoil",
     name: "Topsoil",
     minDepth: 0,
-    palette: {
-      base: "#171a12",
-      surface: "#1f2418",
-      ink: "#f1ecda",
-      sub: "#b8b49c",
-      accent: "#e0bd6e",
-      rule: "#4a513b",
-      veil: "#e8dfbd0a",
-      grid: "#171a12",
-      open: "#1e2418",
-      cover: { from: "#303a28", to: "#273021", angle: 155 },
-      hover: "#3b4731",
-      point: "#c8c2a8",
-      flag: { from: "#303a28", to: "#273021", angle: 155 },
-      cursor: { from: "#5a4e32", to: "#453c28", angle: 145 },
-      focus: "#fff6d8",
-      hint: "#294234",
-      safe: "#a8e8bf",
-      life: "#ffb09b",
-      spent: "#8a8672",
-      burst: "#9a3d2e",
-      hit: "#ffe0bb",
-      danger: "#ff9a84",
-      wash: "#e07a5a24",
-      numbers: {
-        1: "#a9d6f5", 2: "#8fe3bd", 3: "#ffb296", 4: "#e2c0ff",
-        5: "#ffd87f", 6: "#82e8ef", 7: "#ffa6c9", 8: "#fff2da",
-      },
-    },
+    palette: null,
     musicLayer: { name: "pad", intensity: 0.55 },
     shake: { name: "sway", frequency: 2, drift: 0.25, strength: 0.75, duration: 1.15 },
   },
@@ -177,7 +150,7 @@ export function paletteForBiome(
   appearance: Appearance,
   accent: WarmAccent,
 ): PaletteColors | null {
-  if (appearance !== "warm" || biome.id === "topsoil") return null;
+  if (appearance !== "warm" || !biome.palette) return null;
   return { ...biome.palette, accent: warmAccentColor(accent) };
 }
 
