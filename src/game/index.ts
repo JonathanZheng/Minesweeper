@@ -4,6 +4,7 @@ import type { BeatClock, BeatTick } from "../contracts/audio";
 import type { Cell, World } from "../contracts/board";
 import type { InputAction } from "../contracts/input";
 import { createEventBus, DEFAULT_GAME_CONFIG, type BeatMode } from "../contracts/events";
+import { depthOf } from "../biomes";
 import { initialChain, scoreMove } from "./scoring";
 
 export function createGame(
@@ -24,6 +25,7 @@ export function createGame(
     hint: null as Cell | null,
     seconds: bank.START_BANK_SECONDS,
     feedback: "",
+    depth: 1,
   };
   let last = 0;
   let elapsed = 0;
@@ -84,6 +86,13 @@ export function createGame(
     }
     const chord = type === "chord";
     const results = chord ? world.chord(cell) : [world.reveal(cell)];
+    for (const result of results) {
+      if (result.type === "safe") {
+        for (const opened of result.opened) state.depth = Math.max(state.depth, depthOf(opened, world.origin));
+      } else if (result.type === "mine") {
+        state.depth = Math.max(state.depth, depthOf(result.cell, world.origin));
+      }
+    }
     const opened = results.reduce((n, r) => (r.type === "safe" ? n + r.opened.length : n), 0);
     const mines = results.filter((r) => r.type === "mine");
     if (tracing) trace("result", `opened=${opened} mines=${mines.length}${!opened && !mines.length ? " noop" : ""}`);

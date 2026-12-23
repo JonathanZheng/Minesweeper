@@ -1,8 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { Container, Sprite, Texture } from "pixi.js";
 import { createWorld } from "../../src/engine";
-import { gameTheme, warmTheme } from "../../src/ui/tokens";
+import { gameTheme, paletteTheme, warmTheme } from "../../src/ui/tokens";
 import { createBoardRenderer } from "../../src/render";
+import { BIOMES } from "../../src/biomes";
 
 const stage = new Container();
 const canvas = Object.assign(new EventTarget(), {
@@ -169,5 +170,18 @@ it("repaints the mounted board when the theme changes with the same accent", asy
   draw();
   expect(tile(0)).not.toBe(initial);
   expect(fills.get(tile(0))).toBe(gameTheme("paper", "ochre").color.open);
+  board.dispose();
+});
+
+it("uses a biome palette until it is cleared and restores the theme palette", async () => {
+  const { board, fills, draw, tile } = await setup();
+  const biome = paletteTheme(BIOMES[1]!.palette);
+  board.setPalette(biome);
+  draw();
+  expect(fills.get(tile(0))).toBe(biome.color.open);
+  expect(stage.children.length).toBeGreaterThan(0);
+  board.setPalette(null);
+  draw();
+  expect(fills.get(tile(0))).toBe(warmTheme().color.open);
   board.dispose();
 });

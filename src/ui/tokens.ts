@@ -139,6 +139,67 @@ export function warmTheme(accentName: WarmAccent = "ochre") {
 
 export const tokens = warmTheme();
 
+export interface PaletteColors {
+  base: string;
+  surface: string;
+  ink: string;
+  sub: string;
+  accent: string;
+  rule: string;
+  veil: string;
+  grid: string;
+  open: string;
+  cover: TileGradient;
+  hover: string;
+  point: string;
+  flag: TileGradient;
+  cursor: TileGradient;
+  focus: string;
+  hint: string;
+  safe: string;
+  life: string;
+  spent: string;
+  burst: string;
+  hit: string;
+  danger: string;
+  wash: string;
+  numbers: Record<1 | 2 | 3 | 4 | 5 | 6 | 7 | 8, string>;
+}
+
+export type GameTheme = Omit<ReturnType<typeof gameTheme>, "color"> & {
+  readonly color: PaletteColors;
+};
+
+const numberNames = ["one", "two", "three", "four", "five", "six", "seven", "eight"] as const;
+const colorRoles = ["base", "surface", "ink", "sub", "accent", "rule", "veil", "grid", "open",
+  "cover", "hover", "point", "flag", "cursor", "focus", "hint", "safe", "life", "spent", "burst",
+  "hit", "danger", "wash"] as const;
+
+export function paletteTheme(palette: PaletteColors): GameTheme {
+  return { ...tokens, color: palette };
+}
+
+function cssFill(value: string | TileGradient) {
+  if (typeof value === "string") return value;
+  const middle = value.via ? `${value.via.color} ${value.via.offset * 100}%, ` : "";
+  return `linear-gradient(${value.angle}deg, ${value.from}, ${middle}${value.to})`;
+}
+
+/** Apply a biome palette inline so it overrides the selected theme until cleared. */
+export function applyPalette(root: HTMLElement, palette: PaletteColors | null) {
+  if (!palette) {
+    for (const role of colorRoles) root.style.removeProperty("--" + role);
+    for (const name of numberNames) root.style.removeProperty("--" + name);
+    return;
+  }
+  for (const role of colorRoles) {
+    root.style.setProperty("--" + role, cssFill(palette[role]));
+  }
+  Object.values(palette.numbers).forEach((value, index) => {
+    root.style.setProperty("--" + numberNames[index], value);
+  });
+}
+
 /** All themes share input timings and a reduced motion policy. */
 export const themes = {
   warm: tokens,

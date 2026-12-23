@@ -33,3 +33,5 @@ Run `node scripts/measure-frames.mjs` to repeat the frame measurement. The scrip
 [Fresh start and edge fade](screenshots/render/render-fresh.png) · [Distant opening](screenshots/render/render-far.png) · [Minimum zoom](screenshots/render/render-out.png) · [Maximum zoom](screenshots/render/render-in.png)
 
 The game calls setTheme with the appearance and accent before mounting and on settings changes. A theme change rebuilds textures, updates the clear colour and repaints visible chunks on the next frame. Accent changes alone refresh flags and hints.
+
+Call `setPalette(theme)` to override the theme while a biome is active. A palette change rebuilds textures, updates the clear colour and repaints visible chunks on the next frame. Call `setPalette(null)` to restore the appearance selected with `setTheme`. See [biomes](biomes.md).

@@ -4,7 +4,8 @@ import { dailyRun } from "./game/daily";
 import { recorder, playback, saveReplay, type Replay } from "./replay";
 import { setupHistory, finish } from "./ui/results";
 import { mountFeel } from "./feel/mount";
-import { createAudioEngine, TRACKS } from "./audio";
+import { createAudioEngine, DEFAULT_MUSIC_INTENSITY, TRACKS } from "./audio";
+import { BIOMES, trackBiome, type Biome } from "./biomes";
 import { DEFAULT_GAME_CONFIG, type BeatMode } from "./contracts/events";
 import { createWorld } from "./engine";
 import { createGame } from "./game";
@@ -15,6 +16,7 @@ import { setupSettingsMotion } from "./ui/motion";
 import { feelOptions, settings } from "./ui/settings";
 import { setupSettings, setupTracks } from "./ui/screens";
 import { setupTapHint } from "./ui/tapHint";
+import { applyPalette, paletteTheme } from "./ui/tokens";
 
 const el = (id: string) => document.getElementById(id)!;
 const board = el("board");
@@ -44,6 +46,16 @@ let started = 0;
 let nextAnnouncement = 0;
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 let feedback: ReturnType<typeof mountFeel> | undefined;
+let biomeTracker = trackBiome();
+let activeBiome: Biome = BIOMES[0]!;
+function applyBiome(biome: Biome, immediate: boolean) {
+  activeBiome = biome;
+  renderer?.setPalette(paletteTheme(biome.palette));
+  applyPalette(document.documentElement, biome.palette);
+  feedback?.feel.setShakeStyle(biome.shake);
+  if (immediate) audio.setIntensity(biome.musicLayer.intensity);
+  else audio.setMusicIntensityOnBeat(biome.musicLayer.intensity);
+}
 function applyMotion() {
   const options = feelOptions(settings.value, motion.matches);
   document.documentElement.dataset.reducedMotion = String(options.reducedMotion);
@@ -101,6 +113,8 @@ function selectMode(next: BeatMode) {
 }
 function update() {
   if (!game) return;
+  const transition = biomeTracker.observe(game.state.depth);
+  if (transition.changed) applyBiome(transition.to, false);
   const s = game.state;
   el("health").ariaLabel = livesLabel(s.lives);
   el("hint-cost").textContent = " · Hint " + (s.hint ? "free" : DEFAULT_GAME_CONFIG.hintCost);
@@ -112,7 +126,7 @@ function update() {
   el("chain").ariaLabel = chainLabel(s.chain.multiplier, s.chain.combo);
   el("difficulty").textContent =
     (player ? "Replay · " : "") + beatModeLabels[s.mode] +
-    " · " + tracks.track.name;
+    " · " + tracks.track.name + " · " + activeBiome.name;
   el("feedback").textContent = s.feedback;
   renderer?.setHint(s.hint);
   showBank(s.seconds);
@@ -192,6 +206,10 @@ function dispose() {
   renderer?.dispose();
   lastCursor = null;
   game = renderer = input = undefined;
+  applyPalette(document.documentElement, null);
+  audio.setIntensity(DEFAULT_MUSIC_INTENSITY);
+  biomeTracker = trackBiome();
+  activeBiome = BIOMES[0]!;
   audio.stop();
 }
 function menu() {
@@ -249,6 +267,8 @@ async function start(isDaily = false, replay?: Replay) {
       null,
     );
     applyMotion();
+    biomeTracker = trackBiome(run.state.depth);
+    applyBiome(biomeTracker.biome, true);
     run.bus.on("paused", (e) => {
       if (e.paused) audio.pause();
       update();

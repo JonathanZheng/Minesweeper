@@ -8,20 +8,25 @@ import { TRACKS } from "./tracks";
 export { TRACKS, type Track } from "./tracks";
 
 export const MAX_QUANTISE_WAIT_SECONDS = 0.07;
+export const DEFAULT_MUSIC_INTENSITY = 0.7;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export function createAudioEngine(
   context = new AudioContext(),
   output: AudioNode = context.destination,
-): AudioEngine & MusicSource & { setMaxQuantiseWait(seconds: number): void } {
+): AudioEngine & MusicSource & {
+  setMaxQuantiseWait(seconds: number): void;
+  setMusicIntensityOnBeat(value: number): void;
+} {
   let track = TRACKS[0]!;
   const clock = new Transport(context, track);
   const synth = new Synth(context);
   const { music, effects, master } = mix(output);
   let layers = musicLayers(music);
   let sounds = level(effects);
-  let intensity = 0.7;
+  let intensity = DEFAULT_MUSIC_INTENSITY;
+  let queuedIntensity: number | undefined;
   let maxQuantiseWait = MAX_QUANTISE_WAIT_SECONDS;
   let wake: number | undefined;
   let frame: number;
@@ -29,6 +34,13 @@ export function createAudioEngine(
 
   let paused = false;
   let resuming: Promise<void> | undefined;
+
+  clock.onBeat(() => {
+    if (paused || queuedIntensity === undefined) return;
+    intensity = queuedIntensity;
+    queuedIntensity = undefined;
+    layers.setIntensity(intensity);
+  });
 
   function pause() {
     if (wake === undefined || (paused && !resuming)) return;
@@ -80,6 +92,7 @@ export function createAudioEngine(
     window.clearInterval(wake);
     wake = undefined;
     cancelAnimationFrame(frame);
+    queuedIntensity = undefined;
     if (paused) {
       if (!resuming) void context.resume().catch(() => {});
       unfreeze();
@@ -148,6 +161,9 @@ export function createAudioEngine(
     },
     setMaxQuantiseWait(seconds) {
       maxQuantiseWait = Math.max(0, seconds);
+    },
+    setMusicIntensityOnBeat(value) {
+      queuedIntensity = clamp(value);
     },
     setIntensity(value) {
       intensity = clamp(value);
