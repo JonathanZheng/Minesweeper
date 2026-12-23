@@ -25,7 +25,7 @@ The reference app leaves most of its hierarchy to a single accent. Here the play
 
 ### Token map
 
-Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tokens.ts) for renderer data. Both default to Warm. `tokens` is `themes.warm`. Set `data-theme="warm"` on the root or leave the attribute off. `warmAccents` holds five numeric RGB values. `warmTheme(name)` resolves the matching accent, hint and life colours. The CSS counterpart is `data-accent` on the root. The theme changes instantly. The danger line, focus outline and number inks stay fixed.
+Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tokens.ts) for renderer data. Both default to Warm. `tokens` is `themes.warm`. Set `data-theme="warm"` on the root or leave the attribute off. `warmAccents` holds five numeric RGB values. `warmTheme(name)` resolves the matching accent, hint and life colours. The CSS counterpart is `data-accent` on the root. The theme changes instantly. The danger colour, focus outline and number inks stay fixed.
 
 | Role | Value | Application |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Intersect horizontal and vertical CSS gradient masks on the viewport with `mask-
 - Drag, scroll on either axis or use WASD or arrows to pan. Shift with a movement key advances five cells.
 - Pinch around the midpoint, or use Ctrl or Cmd with the wheel or the plus and minus keys around the pointer. Without a pointer, use the centre. The lower right control shows the percentage and zooms in 25 percentage point steps. Reset or 0 restores the origin at 100%.
 - Zoom from [50%](screenshots/warm-game-zoomed-out.png) to 250%. Compare the [175% view](screenshots/warm-game-zoomed-in.png). Leave zero empty. Centre one bold digit per numbered tile, sized at half the tile width plus 2 px. This gives 16 px at 28 px and 12 px at 20 px. If a renderer goes below 14 px, hide digits and tint each numbered tile with its number colour.
-- Read the numbers in order using linen, ochre, rust, sage, blue, rose, straw and ivory. Each has a distinct lightness. Contrast against open paper ranges from 5.59:1 to 14.75:1. Keep the digits at full opacity, even near danger.
+- Read the numbers in order using linen, ochre, rust, sage, blue, rose, straw and ivory. Each has a distinct lightness. Contrast against open paper ranges from 5.59:1 to 14.75:1. Keep the digits at full opacity.
 - Use a solid 2 px ivory outline for the keyboard cursor. Deepen it to 3 px on keyboard focus. Preserve the underlying symbol or number. A hint has a dashed accent outline and an outlined four point star. Both indications can occupy one tile.
 - The flag has a notched end and upright mast. A hit replaces the cover with a burnt orange cell and a dark eight spoke mine. Remove one life, clear the combo and keep the crater visible. At zero lives show final score, revealed count, best combo and retry.
 - Inspect the eight three columns left and two rows above centre at `prototypes/warm-game.html?cell=28` or `?cell=36`. Both openings stay visible.
