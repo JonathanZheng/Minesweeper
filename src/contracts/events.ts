@@ -15,7 +15,7 @@ export interface GameConfig {
   /**
    * soft: audio and visuals follow the beat, timing never affects play.
    * medium: on beat reveals build a combo multiplier.
-   * hard: medium plus a danger line that advances on the bar.
+   * hard: medium, and the time bank drains faster.
    * All three modes ship and are switchable at runtime so they can be compared.
    */
   beatMode: BeatMode;
@@ -42,7 +42,6 @@ export type GameEvent =
   | { type: "comboChanged"; combo: number; multiplier: number; broke: boolean }
   | { type: "scoreChanged"; score: number; delta: number }
   | { type: "hintUsed"; cell: Cell; cost: number }
-  | { type: "dangerAdvanced"; line: number; distanceToPlayer: number }
   | { type: "beat"; tick: BeatTick }
   | { type: "section"; name: SectionName }
   | { type: "gameOver"; score: number; cellsRevealed: number; bestCombo: number }

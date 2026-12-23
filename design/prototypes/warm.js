@@ -75,7 +75,7 @@ for (const button of all("[data-step]")) button.onclick = () => audition(Number(
 const modes = {
   Easy: "Play at your own pace with no timing penalty.",
   Medium: "Reveal on the beat to build a combo.",
-  Hard: "Build combos and outrun the danger line."
+  Hard: "The time bank drains 35% faster."
 };
 for (const button of all(".segments button")) button.onclick = () => {
   for (const peer of button.parentNode.children) peer.setAttribute("aria-pressed", peer === button);
