@@ -36,6 +36,8 @@ The game calls setTheme with the appearance and accent before mounting and on se
 
 Call `setPalette(theme)` to override the theme while a biome is active. The game
 only passes a biome palette in Warm for Cavern and Abyss, with the player's chosen
-accent. A palette change rebuilds textures, updates the clear colour and repaints
-visible chunks on the next frame. Call `setPalette(null)` to restore the
+accent. A change to the palette's colours rebuilds textures, updates the clear
+colour and repaints visible chunks on the next frame. Passing the same colours
+again does nothing. A palette that differs only in accent rebuilds just the flag
+and safe hint. Call `setPalette(null)` to restore the
 appearance selected with `setTheme`. See [biomes](biomes.md).

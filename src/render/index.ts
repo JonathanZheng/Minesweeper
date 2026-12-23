@@ -62,6 +62,8 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
   let appearance: Appearance = "warm";
   let accent: WarmAccent = "ochre";
   let palette: GameTheme | null = null;
+  // Palette colours that need every texture rebuilt. The accent only needs setAccent's.
+  let paletteKey = "";
   const currentTheme = () => palette ?? gameTheme(appearance, accent);
   let target: Cell | null = null;
   let reduced: boolean | undefined;
@@ -93,7 +95,7 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
     let paintedTheme = appearance;
     instance.renderer.background.color = currentTheme().color.base;
     let paintedAccent = accent;
-    let paintedPalette = palette;
+    let paintedPalette = paletteKey;
     tiles = makeTiles(currentTheme(), look);
     let paintedLook = look;
     let overview = view.cellSize < digitThreshold;
@@ -126,9 +128,9 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
         frame = requestAnimationFrame(draw);
         return;
       }
-      if (paintedTheme !== appearance || paintedPalette !== palette) {
+      if (paintedTheme !== appearance || paintedPalette !== paletteKey) {
         paintedTheme = appearance;
-        paintedPalette = palette;
+        paintedPalette = paletteKey;
         rebuild = true;
         instance.renderer.background.color = currentTheme().color.base;
       }
@@ -235,7 +237,10 @@ export function createBoardRenderer(world: World): BoardRenderer & FeelView & {
       look = next;
     },
     setTheme(theme, choice) { appearance = theme; accent = choice; },
-    setPalette(theme) { palette = theme; },
+    setPalette(theme) {
+      palette = theme;
+      paletteKey = theme ? JSON.stringify({ ...theme.color, accent: "" }) : "";
+    },
     setAccent(name) { accent = name; },
     panBy(dxPx, dyPx) {
       const { centre, cellSize } = view;
