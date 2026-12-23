@@ -25,7 +25,7 @@ The reference app leaves most of its hierarchy to a single accent. Here the play
 
 ### Token map
 
-Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tokens.ts) for renderer data. Both default to Warm. `tokens` is `themes.warm`. Set `data-theme="warm"` on the root or leave the attribute off. `warmAccents` holds five numeric RGB values. `warmTheme(name)` resolves the matching accent, hint and life colours. The CSS counterpart is `data-accent` on the root. The theme changes instantly. The danger line, focus outline and number inks stay fixed.
+Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tokens.ts) for renderer data. Both default to Warm. `tokens` is `themes.warm`. Set `data-theme="warm"` on the root or leave the attribute off. `warmAccents` holds five numeric RGB values. `warmTheme(name)` resolves the matching accent, hint and life colours. The CSS counterpart is `data-accent` on the root. The theme changes instantly. The danger colour, focus outline and number inks stay fixed.
 
 | Role | Value | Application |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ Use [tokens.css](../src/ui/tokens.css) for the DOM and [tokens.ts](../src/ui/tok
 | Hairline | `#38332d` | Frame and control boundaries |
 | Ink / secondary | `#ece5d6` / `#9a9183` | Headings, values and supporting labels |
 | Hover / cursor | `#35312c` / `#3a352f` | Feedback on plain covers |
-| Danger | `#c0654a` | Mine hit and dashed boundary |
+| Danger | `#c0654a` | Mine hit |
 | Ochre, sage, clay | `#c3a45e`, `#9db39a`, `#d98c6a` | Accent names `ochre`, `sage`, `clay` |
 | Dusty blue, bone | `#8fb0c0`, `#ece5d6` | Accent names `dustyBlue`, `bone` |
 
@@ -62,17 +62,16 @@ Intersect horizontal and vertical CSS gradient masks on the viewport with `mask-
 - Drag, scroll on either axis or use WASD or arrows to pan. Shift with a movement key advances five cells.
 - Pinch around the midpoint, or use Ctrl or Cmd with the wheel or the plus and minus keys around the pointer. Without a pointer, use the centre. The lower right control shows the percentage and zooms in 25 percentage point steps. Reset or 0 restores the origin at 100%.
 - Zoom from [50%](screenshots/warm-game-zoomed-out.png) to 250%. Compare the [175% view](screenshots/warm-game-zoomed-in.png). Leave zero empty. Centre one bold digit per numbered tile, sized at half the tile width plus 2 px. This gives 16 px at 28 px and 12 px at 20 px. If a renderer goes below 14 px, hide digits and tint each numbered tile with its number colour.
-- Read the numbers in order using linen, ochre, rust, sage, blue, rose, straw and ivory. Each has a distinct lightness. Contrast against open paper ranges from 5.59:1 to 14.75:1. Keep the digits at full opacity, even near danger.
+- Read the numbers in order using linen, ochre, rust, sage, blue, rose, straw and ivory. Each has a distinct lightness. Contrast against open paper ranges from 5.59:1 to 14.75:1. Keep the digits at full opacity.
 - Use a solid 2 px ivory outline for the keyboard cursor. Deepen it to 3 px on keyboard focus. Preserve the underlying symbol or number. A hint has a dashed accent outline and an outlined four point star. Both indications can occupy one tile.
 - The flag has a notched end and upright mast. A hit replaces the cover with a burnt orange cell and a dark eight spoke mine. Remove one life, clear the combo and keep the crater visible. At zero lives show final score, revealed count, best combo and retry.
-- Omit the danger line in this static example. A stationary boundary would suggest a last row in an endless field. In live Hard mode the boundary advances on the bar.
 - Inspect the eight three columns left and two rows above centre at `prototypes/warm-game.html?cell=28` or `?cell=36`. Both openings stay visible.
 
 ### Beat, input and motion
 
 Four 18 × 2 px strokes beneath the score advance one at a time. The numbers and cursor never pulse. A board impact travels up to 5 px and settles over 240 ms at normal speed. Leave the HUD fixed. Both the operating system preference and the Reduce motion switch disable pulses and shake, leaving the first tick visible.
 
-The home ring previews Bedrock at 96 BPM, Prism at 118, Switchback at 140 and Tripwire at 160. The board study uses `--beat-ms: 500ms`. In play derive the period from 60000 divided by BPM and the phase from `BeatClock.beatPhase()` on the audio clock. Use one local light cycle per beat, at most 2.67 per second. Easy leaves scoring independent of timing. Medium rewards on beat reveals with a multiplier. Hard adds the moving boundary.
+The home ring previews Bedrock at 96 BPM, Prism at 118, Switchback at 140 and Tripwire at 160. The board study uses `--beat-ms: 500ms`. In play derive the period from 60000 divided by BPM and the phase from `BeatClock.beatPhase()` on the audio clock. Use one local light cycle per beat, at most 2.67 per second. Easy leaves scoring independent of timing. Medium rewards on beat reveals with a multiplier. Hard is Medium with a faster time bank drain.
 
 Sound groups Master, Music, Effects and Sound timing. The last control caps the wait for the next musical subdivision at 70 ms by default. Allow 0 to 150 ms in 5 ms steps. Pass seconds to `setMaxQuantiseWait`. Animation speed ranges from 0 to 150% and changes cosmetic durations only. Play includes Easy dig for a satisfied number, the future touch default of Dig or Flag, vibration and editable key bindings. The Theme row links to **Warm**, Lunaria, Sounding and Opaline, in that order.
 
